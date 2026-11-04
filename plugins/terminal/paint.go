@@ -569,7 +569,15 @@ func (v *view) shapeRun(line *rowCache, text []rune, cols []int16, widths []int8
 	if len(text) == 0 {
 		return
 	}
-	shaped := v.shape(text, variant, 1)
+	// Text whose characters shape as they do alone, as letters and digits
+	// in most fonts, is laid out without the text engine: a screen that
+	// changes in every frame shapes nothing.
+	shaped, alone := ui.AppendShapeAlone(v.alone[:0], text, v.fonts[variant&3])
+	if alone {
+		v.alone = shaped
+	} else {
+		shaped = v.shape(text, variant, 1)
+	}
 	cw, fw := float32(v.cellW)/v.scale, float32(v.fitW)/v.scale
 	out := line.nextRun(fg, 0)
 	// The glyphs of a cell, or of the cells a ligature spans, keep their

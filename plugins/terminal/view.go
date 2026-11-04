@@ -185,6 +185,8 @@ type view struct {
 	graphemes []rune
 	// shapeKey holds the key of text to shape as it is written (shape).
 	shapeKey []byte
+	// alone is room for the glyphs of a run laid out without shaping.
+	alone []ui.Glyph
 	// images are the placements of images that show, and bitmaps their
 	// images' (readImages).
 	images  []shownImage

@@ -151,6 +151,7 @@ func (v *view) paint(p *ui.Painter, r ui.Rect) {
 	// A synchronized update shows when it ends, or after a second.
 	if t.held && time.Since(t.heldSince) > time.Second {
 		t.term.SetMode(vt.ModeSyncOutput, false)
+		t.logPrepend([]byte("\x1b[?2026l"), nil)
 		t.held = false
 	}
 	held := t.held
@@ -161,26 +162,24 @@ func (v *view) paint(p *ui.Painter, r ui.Rect) {
 	v.barStyle = ui.ScrollbarStyle{}.Resolve(p.Theme())
 	contrast := t.opts.MinimumContrast
 	tc, tr := t.term.Size()
-	nearTop := v.nearTop(t, tr)
+	rebuilt := t.rebuilt
+	t.rebuilt = false
 	v.matches, v.matchBuf = t.viewportMatches(v.matches, v.matchBuf, tc, tr)
 	if !held {
 		v.readImages(t.term)
 	}
 	above := v.pull > 0 && v.beginAbove(t.term)
 	t.mu.Unlock()
-	if nearTop {
-		t.opts.OnNearTop()
-	}
 	rs := t.rs
 	if !held {
 		rs.EndUpdate()
 	}
 	colors := rs.Colors()
 	cols, rows := rs.Size()
-	// No row of the last frame is taken when the colors or the number
-	// of rows changed: every row is made again.
+	// No row of the last frame is taken when the emulator was replaced,
+	// or the colors or the number of rows changed: every row is made again.
 	prev := v.lines
-	if colors != v.colors || contrast != v.contrast || len(prev) != rows {
+	if rebuilt || colors != v.colors || contrast != v.contrast || len(prev) != rows {
 		prev = nil
 	}
 	all := prev == nil || rs.Dirty() == vt.Full

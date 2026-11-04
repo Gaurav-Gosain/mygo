@@ -374,6 +374,7 @@ func (v *view) build(c *ui.Context, e ui.Element) {
 	if term != nil && t.held {
 		holdDue = t.heldSince.Add(time.Second)
 	}
+	nearTop := term != nil && v.nearTop(t)
 	t.mu.Unlock()
 	if !holdDue.IsZero() {
 		c.After(max(time.Until(holdDue), 0) + time.Millisecond)
@@ -383,6 +384,9 @@ func (v *view) build(c *ui.Context, e ui.Element) {
 		if t.opts.OnSearch != nil {
 			t.opts.OnSearch(searched)
 		}
+	}
+	if nearTop {
+		t.opts.OnNearTop()
 	}
 	if searching {
 		// The rest of the scrollback, in the frames to come.

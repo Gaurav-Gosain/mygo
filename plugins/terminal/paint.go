@@ -126,6 +126,7 @@ const asciiPrintable = " !\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUV
 // paint updates the rows that changed and draws the terminal.
 func (v *view) paint(p *ui.Painter, r ui.Rect) {
 	t := v.t
+	v.paints++
 	v.layout(r, p.Scale())
 	bg := v.theme.Background
 	t.mu.Lock()
@@ -464,6 +465,7 @@ func contrast(a, b float32) float32 {
 // buildRow makes the cache of the render state's current row, whose
 // cells RowCells returned.
 func (v *view) buildRow(line *rowCache, rs *vt.RenderState, cells []vt.Cell, cols int) {
+	v.rowsBuilt++
 	line.clear()
 	line.ok, line.filled = true, true
 	line.selA, line.selB, line.sel = rs.RowSelection()

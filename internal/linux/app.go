@@ -170,6 +170,7 @@ func (b *Backend) Init(h platform.AppHandler, opts platform.AppOptions) error {
 		bind(libGDK, &b.waylandSurface, "gdk_wayland_window_get_wl_surface")
 	}
 	initCallbacks()
+	installPoll()
 	// Something may have posted while GLib was loading: dispatch it.
 	b.signalable.Store(true)
 	b.Signal()

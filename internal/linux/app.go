@@ -168,6 +168,7 @@ func (b *Backend) Init(h platform.AppHandler, opts platform.AppOptions) error {
 		b.hasServerDecoration = b.onWayland
 	}
 	initCallbacks()
+	installPoll()
 	// Something may have posted while GLib was loading: dispatch it.
 	b.signalable.Store(true)
 	b.Signal()

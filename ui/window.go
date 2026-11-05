@@ -93,6 +93,7 @@ func (v *Content) AttachContent(conn *surface.Conn) {
 	}
 	conn.TitleBarChanged = rt.requestFrame
 	conn.ActiveChanged = rt.activeChanged
+	conn.MenuChosen = func() { rt.typingHidesTip(false) }
 	conn.Changed = rt.changed
 	conn.LocaleChanged = func() {
 		h.textLanguage()

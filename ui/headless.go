@@ -584,7 +584,8 @@ func (t *Tester) SetPreferences(p Preferences) {
 func platformPreferences(p Preferences) platform.Preferences {
 	return platform.Preferences{Accent: platform.Color{R: p.Accent.R, G: p.Accent.G, B: p.Accent.B, A: p.Accent.A}, ReduceMotion: p.ReduceMotion,
 		ReduceTransparency: p.ReduceTransparency, HighContrast: p.HighContrast, TextScale: float64(p.TextScale),
-		Pointer: platform.PointerAccuracy(p.Pointer), AnyPointer: platform.PointerAccuracy(p.AnyPointer), NoHover: p.NoHover, NoAnyHover: p.NoAnyHover}
+		Pointer: platform.PointerAccuracy(p.Pointer), AnyPointer: platform.PointerAccuracy(p.AnyPointer), NoHover: p.NoHover, NoAnyHover: p.NoAnyHover,
+		CaretBlinkTimeout: p.CaretBlinkTimeout}
 }
 
 // SetLocale makes tag the language the app shows, as mygo.App.SetLocale

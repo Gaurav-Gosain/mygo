@@ -1,5 +1,7 @@
 package ui
 
+import "time"
+
 // Preferences are settings of the desktop that the system's own controls
 // follow. The default theme follows them, and Animate follows
 // ReduceMotion; a theme of your own (Context.SetTheme) and drawing of your
@@ -40,6 +42,12 @@ type Preferences struct {
 	// the opposite. Tooltips and what shows on hover alone want a pointer
 	// that hovers.
 	NoHover, NoAnyHover bool
+	// CaretBlinkTimeout is how long a caret blinks after the last key, or
+	// the focus coming, before it stays on and draws nothing more: GTK's
+	// gtk-cursor-blink-timeout; 0 where the desktop does not say, which
+	// CaretBlink reads as DefaultCaretBlinkTimeout. Negative, it blinks for
+	// as long as it has the focus.
+	CaretBlinkTimeout time.Duration
 }
 
 // PointerAccuracy is how accurately a pointing device points.
@@ -63,6 +71,19 @@ func (p Preferences) Hover() bool { return !p.NoHover }
 // Queries 4's any-hover: hover.
 func (p Preferences) AnyHover() bool { return !p.NoAnyHover }
 
+// DefaultCaretBlinkTimeout is Preferences.CaretBlinkTimeout where the
+// desktop does not say, GTK's default.
+const DefaultCaretBlinkTimeout = 10 * time.Second
+
+// CaretBlink returns how long a caret blinks before it stays on:
+// CaretBlinkTimeout, or DefaultCaretBlinkTimeout where that is 0.
+func (p Preferences) CaretBlink() time.Duration {
+	if p.CaretBlinkTimeout == 0 {
+		return DefaultCaretBlinkTimeout
+	}
+	return p.CaretBlinkTimeout
+}
+
 // Preferences returns the settings of the desktop that controls follow.
 // A frame follows their changes.
 func (c *context) Preferences() Preferences { return c.rt.preferences() }
@@ -85,6 +106,7 @@ func (rt *engine) preferences() Preferences {
 		if rt.prefs.TextScale <= 0 {
 			rt.prefs.TextScale = 1
 		}
+		rt.prefs.CaretBlinkTimeout = p.CaretBlinkTimeout
 		rt.prefsKnown = true
 	}
 	return rt.prefs

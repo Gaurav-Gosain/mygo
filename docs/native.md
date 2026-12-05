@@ -200,6 +200,53 @@ fails, it sends the ordinary notification. Windows, Linux and unsupported
 platforms retain their existing behavior. IDs, sound, grouping, click
 handlers, `Close` and `ClearNotifications` use the same notification lifecycle.
 
+### Actions and replies
+
+`Actions` adds buttons to a notification, in order. An action with `Input`
+asks for a line of text, such as a reply to a message. `OnAction` receives
+the action's `ID` and, for an input action, the text; a plain click still
+goes to `OnClick`. `App.OnNotificationAction` receives the actions of every
+notification, those of an earlier run included, as `OnNotificationClick`
+does for clicks.
+
+```go
+n := mygo.NewNotification(mygo.NotificationOptions{
+	ID: "review:12", Title: "Review requested", Body: "Fix the login timeout",
+	Level: mygo.NotificationTimeSensitive,
+	Actions: []mygo.NotificationAction{
+		{ID: "approve", Title: "Approve", Authenticate: true},
+		{ID: "reject", Title: "Reject", Destructive: true},
+		{ID: "reply", Title: "Reply", Input: &mygo.NotificationInput{
+			Placeholder: "Your answer", Button: "Send",
+		}},
+	},
+})
+n.OnAction(func(action, text string) {
+	// action is "approve", "reject" or "reply"; text holds the reply.
+})
+n.Show()
+```
+
+An action ID must not be empty or `"default"`, which the platforms keep for
+a click. `Destructive` shows the action as one that removes or refuses
+something, `Foreground` brings the app to the front when the user picks it,
+and `Authenticate` asks the user to unlock the device first. `Input.Button`
+defaults to "Send".
+
+`Level` tells the system how much the notification may interrupt:
+`NotificationPassive` does not light the screen or make a sound,
+`NotificationActive` is the default, and `NotificationTimeSensitive` may
+break through Focus and scheduled summaries where the user allows it.
+
+macOS shows the actions as the buttons of a notification category, which
+MyGo makes for each set of actions it sees; it needs the
+`com.apple.developer.usernotifications.time-sensitive` entitlement for the
+time-sensitive level. Linux sends the actions to the desktop's notification
+service, which may show them as buttons or not at all; an input action is a
+reply field on desktops that offer the `inline-reply` capability, such as
+KDE Plasma, and is left out on the others. Linux maps the level to the
+urgency hint. Windows does not show actions yet.
+
 ## Clipboard
 
 ```go
@@ -824,3 +871,4 @@ Without a description the desktop shows the accelerator in its place.
 the user changes the keys; it gets them as the desktop writes them, so show
 them as they are. Where the app takes the keys itself (macOS, Windows, X11)
 it is not called, and the shortcut has its accelerator's keys.
+

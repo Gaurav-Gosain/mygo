@@ -72,7 +72,20 @@ func registerNotificationDelegate() {
 		}),
 		method("userNotificationCenter:didReceiveNotificationResponse:withCompletionHandler:", func(self id, _ objc.SEL, center, resp id, handler uintptr) {
 			ident := goString(send(send(send(send(resp, "notification"), "request"), "identifier"), "self"))
-			theBackend.runOnMain(func() { theBackend.h.NotificationClicked(ident) })
+			action := goString(send(resp, "actionIdentifier"))
+			text := ""
+			if hasClass("UNTextInputNotificationResponse") && sendBool(resp, "isKindOfClass:", uintptr(class("UNTextInputNotificationResponse"))) {
+				text = goString(send(resp, "userText"))
+			}
+			theBackend.runOnMain(func() {
+				switch action {
+				case unDefaultAction, "":
+					theBackend.h.NotificationClicked(ident)
+				case unDismissAction:
+				default:
+					theBackend.h.NotificationAction(ident, action, text)
+				}
+			})
 			callBlock(handler)
 		}),
 	})
@@ -165,6 +178,14 @@ func (b *Backend) addNotification(n *platform.Notification, done func(error)) {
 		}
 		if n.Group != "" {
 			send(content, "setThreadIdentifier:", uintptr(nsString(n.Group)))
+		}
+		if len(n.Actions) > 0 {
+			if cat := b.notificationCategory(n.Actions); cat != "" {
+				send(content, "setCategoryIdentifier:", uintptr(nsString(cat)))
+			}
+		}
+		if n.Level != platform.NotificationActive && respondsTo(content, "setInterruptionLevel:") {
+			send(content, "setInterruptionLevel:", uintptr(interruptionLevel(n.Level)))
 		}
 		if len(n.Image) > 0 && attachNotificationImage != nil {
 			done = attachNotificationImage(content, n.Image, done)

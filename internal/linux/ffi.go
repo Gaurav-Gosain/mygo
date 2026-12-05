@@ -166,6 +166,7 @@ var (
 	gVariantGetVariant             func(v ptr) ptr
 	gVariantGetTypeString          func(v ptr) ptr
 	gVariantNewBoolean             func(v bool) ptr
+	gVariantNewByte                func(v byte) ptr
 	gVariantNewDictEntry           func(key, value ptr) ptr
 	gVariantNewVariant             func(v ptr) ptr
 	gVariantNewDouble              func(v float64) ptr
@@ -605,6 +606,7 @@ func load() error {
 	mustBind(g, &gVariantGetVariant, "g_variant_get_variant")
 	mustBind(g, &gVariantGetTypeString, "g_variant_get_type_string")
 	mustBind(g, &gVariantNewBoolean, "g_variant_new_boolean")
+	mustBind(g, &gVariantNewByte, "g_variant_new_byte")
 	mustBind(g, &gVariantNewDictEntry, "g_variant_new_dict_entry")
 	mustBind(g, &gVariantNewVariant, "g_variant_new_variant")
 	mustBind(g, &gVariantNewDouble, "g_variant_new_double")

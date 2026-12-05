@@ -54,6 +54,9 @@ type Backend struct {
 	notifyAnswered  bool
 	notifyWaiting   []waitingNotification
 	notifyPreparing map[string]func()
+	// notifyCategories holds the notification categories of this run, by
+	// identifier (notify_actions.go).
+	notifyCategories map[string]id
 
 	stepping       int
 	quitAfterModal bool

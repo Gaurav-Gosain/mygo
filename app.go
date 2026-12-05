@@ -96,7 +96,8 @@ type Application struct {
 	onOpenFile        listeners[func(string)]
 	onWindowCreated   listeners[func(*Window)]
 
-	onNotificationClick listeners[func(string)]
+	onNotificationClick  listeners[func(string)]
+	onNotificationAction listeners[func(id, action, text string)]
 
 	// fileExtensions is the immutable set of runtime extensions. mu guards
 	// replacing it and taking a snapshot for command-line file delivery.
@@ -688,6 +689,16 @@ func (a *Application) OnNotificationClick(fn func(id string)) (off func()) {
 	return a.onNotificationClick.add(fn, false)
 }
 
+// OnNotificationAction is called when the user picks an action of a
+// notification of the app (NotificationOptions.Actions), with the
+// notification's ID, the action's ID and, for a reply, the text typed,
+// after the notification's OnAction listeners: also for one of an earlier
+// run, such as the one whose action launched the app (macOS). Register it
+// before Run to receive that one.
+func (a *Application) OnNotificationAction(fn func(id, action, text string)) (off func()) {
+	return a.onNotificationAction.add(fn, false)
+}
+
 // OnWindowCreated is called for every new window.
 func (a *Application) OnWindowCreated(fn func(w *Window)) (off func()) {
 	return a.onWindowCreated.add(fn, false)
@@ -841,6 +852,9 @@ func (appHandler) PowerEvent(event string) {
 }
 func (appHandler) HotkeyPressed(id int)          { GlobalShortcut.pressed(id) }
 func (appHandler) NotificationClicked(id string) { notificationClicked(id) }
+func (appHandler) NotificationAction(id, action, text string) {
+	notificationAction(id, action, text)
+}
 
 func (appHandler) NetworkChanged(s platform.NetworkStatus) { Network.changed(networkStatus(s)) }
 func (appHandler) HotkeyBound(id int, keys string)         { GlobalShortcut.bound(id, keys) }

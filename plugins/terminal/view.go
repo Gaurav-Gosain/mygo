@@ -148,6 +148,10 @@ func (t *Terminal) viewOf(c *ui.Context) *view {
 type view struct {
 	t        *Terminal
 	services ui.Services
+	// flash is the sweep over the last copy (Options.CopyFlash), which
+	// lessMotion, the system's ask for less motion, leaves out.
+	flash      copyFlash
+	lessMotion bool
 	// lang is the window's language, for the menu's items.
 	lang string
 
@@ -430,6 +434,7 @@ func (v *view) build(c *ui.Context, e ui.Element) {
 	// and stays on once it has blinked for blinkFor with no key, focus or
 	// move to restart it, as GTK's does: an idle terminal draws nothing.
 	v.blinkFor = c.Preferences().CaretBlink()
+	v.lessMotion = c.Preferences().ReduceMotion
 	if v.focused && v.cursor.Blinking && v.cursor.Visible {
 		since := c.Now().Sub(v.blinkStart)
 		next := blinkPeriod - since%blinkPeriod
@@ -1077,6 +1082,10 @@ func (v *view) copy(clear bool) bool {
 // copied tells Options.OnCopy of text the terminal wrote to the
 // clipboard.
 func (v *view) copied(text string, by CopySource) {
+	if by != CopyProgram && !v.lessMotion {
+		v.noteFlash()
+		v.services.Invalidate()
+	}
 	if on := v.t.opts.OnCopy; on != nil {
 		on(text, by)
 	}

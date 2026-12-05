@@ -772,6 +772,7 @@ func (v *view) draw(p *ui.Painter, r ui.Rect) {
 			p.Fill(ui.Rect{X: ox + float32(line.selA)*cw, Y: ry, W: float32(line.selB-line.selA+1) * cw, H: ch}, selection, 0)
 		}
 	}
+	v.drawFlash(p, ox, oy, cw, ch)
 	match, matchText, selMatch, selMatchText := v.searchColors()
 	for _, m := range v.matches {
 		if m.y < len(v.lines) {

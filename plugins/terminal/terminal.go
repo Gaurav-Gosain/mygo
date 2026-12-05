@@ -235,6 +235,14 @@ type Options struct {
 	// program's (OSC 52), as by tells. An app may say so, as Ghostty's
 	// app-notifications = clipboard-copy does with a toast.
 	OnCopy func(text string, by CopySource)
+	// CopyFlash is how long a band of light takes to sweep over text the
+	// user copies, a cue that the copy happened where the eye already is.
+	// Zero, the default, draws none. A copy by a program (OSC 52) has no
+	// sweep, and nor does a system that asks for less motion.
+	CopyFlash time.Duration
+	// CopyFlashColor is the sweep's light, its alpha how strong it gets.
+	// Zero is the text's color at a little under half.
+	CopyFlashColor ui.Color
 	// OnSearch runs on the main thread as the status of the search
 	// changes (Terminal.Search): as matches are found and selected, and
 	// once the search ends, with a zero status. A find bar shows its

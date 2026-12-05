@@ -1267,7 +1267,7 @@ func (rt *engine) accessAction(ev platform.SurfaceEvent) {
 		if ev.Action == platform.AccessDecrement {
 			k = down
 		}
-		rt.keys = append(rt.keys, keyEvent{key: k})
+		rt.keys = append(rt.keys, pressedKey{keyEvent{key: k}, rt.nextKeySeq(), rt.focused})
 	case platform.AccessExpand, platform.AccessCollapse:
 		// The tree opens or closes the item as it builds it.
 		s.expand = 1

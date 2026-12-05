@@ -31,6 +31,9 @@ func (rt *engine) event(ev platform.SurfaceEvent) (taken bool) {
 		}
 		return false
 	}
+	if rt.holdBehind(ev) {
+		return false
+	}
 	switch ev.Kind {
 	case platform.SurfaceFrame:
 	case platform.PointerMove, platform.PointerLeave:
@@ -152,8 +155,11 @@ func (rt *engine) event(ev platform.SurfaceEvent) (taken bool) {
 	case platform.KeyPressed:
 		rt.modsChanged(Modifiers(ev.Mods))
 		rt.typingHidesTip(Key(ev.Key) == KeyEscape)
+		rt.pressSeq, rt.pressTexted = rt.nextKeySeq(), false
+		rt.pressOf(Key(ev.Key), Key(ev.PhysicalKey), rt.pressSeq)
 		rt.holdKey(Modifiers(ev.Mods), Key(ev.Key), Key(ev.PhysicalKey))
 		taken = rt.keyDownPhysical(Modifiers(ev.Mods), Key(ev.Key), Key(ev.PhysicalKey), KeyCode(ev.Code), ev.Repeat)
+		rt.actedOn(keyEvent{mods: Modifiers(ev.Mods), key: Key(ev.Key)})
 		if ev.Handled != nil {
 			*ev.Handled = rt.keyHandled
 		}
@@ -169,16 +175,17 @@ func (rt *engine) event(ev platform.SurfaceEvent) (taken bool) {
 			key = physical
 		}
 		delete(rt.byPosition, physical)
+		seq := rt.releaseOf(Key(ev.Key), physical)
 		rt.releaseKey(key, physical)
 		if key == KeySpace {
 			rt.spaceReleased()
 		}
-		rt.observeFocus(InputEvent{Kind: InputKeyUp, Key: key, PhysicalKey: physical, Code: KeyCode(ev.Code), Mods: Modifiers(ev.Mods)})
+		rt.observeFocus(InputEvent{Kind: InputKeyUp, Key: key, PhysicalKey: physical, Code: KeyCode(ev.Code), Mods: Modifiers(ev.Mods), Seq: seq})
 		if h := rt.focusHandler(); h != nil {
-			rt.deliver(h, InputEvent{Kind: InputKeyUp, Key: key, PhysicalKey: physical, Code: KeyCode(ev.Code), Mods: Modifiers(ev.Mods)})
+			rt.deliver(h, InputEvent{Kind: InputKeyUp, Key: key, PhysicalKey: physical, Code: KeyCode(ev.Code), Mods: Modifiers(ev.Mods), Seq: seq})
 		}
 	case platform.TextInput:
-		rt.editEvent(rt.replaced(editEvent{kind: editInsert, text: ev.Text}, ev))
+		rt.editEvent(rt.replaced(editEvent{kind: editInsert, text: ev.Text, seq: rt.textSeq()}, ev))
 	case platform.TextComposition:
 		taken = rt.editEvent(rt.replaced(editEvent{kind: editCompose, text: ev.Text, caret: ev.Caret}, ev))
 	case platform.SurfaceCommand:
@@ -187,6 +194,7 @@ func (rt *engine) event(ev platform.SurfaceEvent) (taken bool) {
 		// The system's edit menu closes as its command is chosen.
 		rt.touchText.menu = false
 		rt.editEvent(editEvent{kind: editCommand, text: ev.Text, repeat: ev.Repeat})
+		rt.actedOn(keyEvent{mods: Cmd, key: KeyUnknown})
 	case platform.SurfaceFocus:
 		rt.windowFocused = true
 		rt.blinkStart = rt.now()
@@ -197,6 +205,7 @@ func (rt *engine) event(ev platform.SurfaceEvent) (taken bool) {
 		// Keys let go of elsewhere never come back up here.
 		rt.modsChanged(0)
 		clear(rt.byPosition)
+		clear(rt.pressSeqs)
 		rt.releaseKeys()
 		rt.spacePressed = 0
 		button := -1
@@ -1147,9 +1156,17 @@ func (rt *engine) scrollKey(mods Modifiers, key Key) bool {
 // first.
 func (rt *engine) focusChain() []uint64 { return rt.appendFocusChain(nil) }
 
+// focusChainOf is focusChain for the focus on element id.
+func (rt *engine) focusChainOf(id uint64) []uint64 { return rt.appendChainOf(nil, id) }
+
 // appendFocusChain appends focusChain() to chain.
 func (rt *engine) appendFocusChain(chain []uint64) []uint64 {
-	for s := rt.states[rt.focused]; s != nil; s = rt.states[s.parent] {
+	return rt.appendChainOf(chain, rt.focused)
+}
+
+// appendChainOf appends focusChainOf(id) to chain.
+func (rt *engine) appendChainOf(chain []uint64, id uint64) []uint64 {
+	for s := rt.states[id]; s != nil; s = rt.states[s.parent] {
 		chain = append(chain, s.id)
 		if s.parent == 0 {
 			break
@@ -1226,7 +1243,10 @@ func (rt *engine) keyDownPhysical(mods Modifiers, key, physical Key, code KeyCod
 		rt.keyHandled = true
 		return true
 	}
-	if h := rt.focusHandler(); h != nil && !rt.claimed(k) && rt.deliver(h, InputEvent{Kind: InputKeyDown, Key: key, PhysicalKey: physical, Code: code, Mods: mods, Repeat: repeat}) {
+	if rt.keptWhereTyped(k) {
+		return false
+	}
+	if h := rt.focusHandler(); h != nil && !rt.claimed(k) && rt.deliver(h, InputEvent{Kind: InputKeyDown, Key: key, PhysicalKey: physical, Code: code, Mods: mods, Repeat: repeat, Seq: rt.pressSeq}) {
 		rt.blinkStart = rt.now()
 		// An element taking text itself (TextCaret), as a terminal, takes
 		// the keys that type to wait for their text, which the input
@@ -1321,7 +1341,13 @@ func (rt *engine) keyDownPhysical(mods Modifiers, key, physical Key, code KeyCod
 	if !rt.claimed(k) && !(typesText(k) && rt.focusTakesText()) && rt.scrollKey(mods, key) {
 		return false
 	}
-	rt.keys = append(rt.keys, k)
+	if key == KeyUnknown {
+		// No shortcut has it, as a modifier alone that some senders give
+		// as a key: on the queue, it held the text typed after it until a
+		// frame came (holdBehind).
+		return false
+	}
+	rt.keys = append(rt.keys, pressedKey{k, rt.pressSeq, rt.typedIn()})
 	rt.requestFrame()
 	// The keys that go back, which a shortcut or the overlay on top (a
 	// dialog, a menu) takes in the next frame: the system leaves them alone
@@ -1445,9 +1471,16 @@ func (rt *engine) routeKeys() {
 	}
 	chain := rt.focusChain()
 	wentBack := false
-	route := func(k keyEvent, retried bool) bool {
-		r := shortcutReg{mods: k.mods, key: k.key, retried: retried, repeat: k.repeat}
-		if target, found := routeKey(rt.regs, chain, k); found {
+	route := func(k pressedKey, retried bool) bool {
+		r := shortcutReg{mods: k.mods, key: k.key, retried: retried, repeat: k.repeat, seq: k.seq, focus: k.focus}
+		// A key that waited goes where it was typed, while that element
+		// is still there: the focus may have moved since, as the key
+		// before it moved it.
+		at := chain
+		if k.focus != rt.focused && rt.states[k.focus] != nil {
+			at = rt.focusChainOf(k.focus)
+		}
+		if target, found := routeKey(rt.regs, at, k.keyEvent); found {
 			if slices.ContainsFunc(rt.delivered, func(d shortcutReg) bool { return d.id == target }) {
 				return false
 			}
@@ -1460,7 +1493,7 @@ func (rt *engine) routeKeys() {
 		return true
 	}
 	// Keys retried came before those pressed since.
-	var later []keyEvent
+	var later []pressedKey
 	for i, k := range rt.retried {
 		if !route(k, true) {
 			later = append(later, rt.retried[i:]...)
@@ -1532,8 +1565,12 @@ func (rt *engine) settleKeys() {
 	chain := rt.focusChain()
 	for _, r := range rt.unrouted {
 		k := keyEvent{r.mods, r.key, r.repeat}
-		if _, found := routeKey(rt.nextRegs, chain, k); found && !r.retried {
-			rt.retried = append(rt.retried, k) // runFrame asks for the frame
+		at := chain
+		if r.focus != 0 && r.focus != rt.focused && rt.states[r.focus] != nil {
+			at = rt.focusChainOf(r.focus) // where it was typed (routeKeys)
+		}
+		if _, found := routeKey(rt.nextRegs, at, k); found && !r.retried {
+			rt.retried = append(rt.retried, pressedKey{k, r.seq, r.focus}) // runFrame asks for the frame
 		} else if !found && k.mods == 0 && k.key == KeyEscape {
 			rt.host.escape()
 		}
@@ -1564,6 +1601,7 @@ func (rt *engine) register(r shortcutReg) bool {
 	rt.nextRegs = append(rt.nextRegs, r)
 	for i, d := range rt.delivered {
 		if d.id == id && d.mods == mods && d.key == key {
+			rt.shortcutSeq = d.seq
 			rt.delivered = append(rt.delivered[:i], rt.delivered[i+1:]...)
 			rt.consumed, rt.shortcutRepeat = true, d.repeat
 			return true
@@ -1608,7 +1646,7 @@ func (rt *engine) editEvent(ev editEvent) bool {
 	}
 	if h != nil && h.editor == nil {
 		kind := map[editKind]InputKind{editInsert: InputText, editCompose: InputCompose, editCommand: InputCommand}[ev.kind]
-		handled := kind != 0 && rt.deliver(h, InputEvent{Kind: kind, Text: ev.text, Caret: ev.caret})
+		handled := kind != 0 && rt.deliver(h, InputEvent{Kind: kind, Text: ev.text, Caret: ev.caret, Seq: ev.seq})
 		if !handled && kind == InputCommand && ev.text == "pasteAndMatchStyle" {
 			// A handler of text without styles pastes it as Paste does.
 			handled = rt.deliver(h, InputEvent{Kind: kind, Text: "paste"})
@@ -1664,7 +1702,11 @@ func (rt *engine) commandKey(ev editEvent, ed *editor) bool {
 		return false
 	}
 	k.repeat = ev.repeat
-	rt.keys = append(rt.keys, k)
+	seq := ev.seq
+	if seq == 0 {
+		seq = rt.nextKeySeq() // a menu's command, of no press seen
+	}
+	rt.keys = append(rt.keys, pressedKey{k, seq, rt.typedIn()})
 	rt.requestFrame()
 	return true
 }

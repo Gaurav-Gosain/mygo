@@ -433,9 +433,26 @@ type engine struct {
 	// shortcuts that frame built take in the next one; unrouted, those
 	// the frame being built gave no shortcut, or gave one the view no
 	// longer asks for (routeKeys, settleKeys).
-	keys, retried []keyEvent
+	keys, retried []pressedKey
 	unrouted      []shortcutReg
-	menu          menuState
+	// keySeq numbers the key presses (InputEvent.Seq); pressSeq is the
+	// number of the last press, whose text takes it once (textSeq), and
+	// shortcutSeq that of the key the last Shortcut reporting true matched.
+	keySeq, pressSeq, shortcutSeq uint64
+	pressTexted                   bool
+	// behind is the input that came while a key waited, which the frame
+	// that routes the key replays after it (holdBehind); replayFocus is
+	// the focus as the event replaying came, and replayUntexted that it is
+	// a key down no text came with.
+	behind                    []heldEvent
+	replaying, replayUntexted bool
+	// keyActs is set while a key that acts waits for the frame that shows
+	// its outcome (actedOn).
+	keyActs     bool
+	replayFocus uint64
+	// pressSeqs is the number of each key held down, for its release.
+	pressSeqs map[Key]uint64
+	menu      menuState
 	// windowFocused tells that the window has the keyboard focus, which
 	// windowFocus reads; focusRead, that the last frame read it, so that a
 	// change of it draws a frame.
@@ -715,6 +732,9 @@ type shortcutReg struct {
 	// repeat marks a key delivered that came as the auto-repeat of a key
 	// held down.
 	repeat bool
+	// seq is the number of the press delivered (InputEvent.Seq), focus
+	// the element with the focus as it was pressed (pressedKey).
+	seq, focus uint64
 }
 
 type keyEvent struct {
@@ -722,6 +742,17 @@ type keyEvent struct {
 	key  Key
 	// repeat marks the auto-repeat of a key held down.
 	repeat bool
+}
+
+// pressedKey is a key waiting for the shortcuts, with the number of its
+// press (InputEvent.Seq).
+type pressedKey struct {
+	keyEvent
+	seq uint64
+	// focus is the element that had the focus as the key was pressed: a
+	// key that waits for a later frame goes where it was typed
+	// (routeKeys).
+	focus uint64
 }
 
 func newRuntime(view func(*context), h host) *engine {
@@ -805,6 +836,8 @@ func (rt *engine) runFrame() {
 	rt.aheadDone = false
 	rt.repaintRate, rt.repaintFull, rt.untracked = 0, false, false
 	rt.routeKeys()
+	// The frame shows what the keys that acted since the last one did.
+	rt.keyActs = false
 	rt.glideWheels(now)
 	if touch := touchFuncs.Load(); touch != nil {
 		touch.frame(rt, now)
@@ -1720,6 +1753,13 @@ func (rt *engine) endFrame() {
 	} else if len(rt.dropped) > 0 {
 		rt.closeDropped()
 	}
+	if rt.closed {
+		rt.behind = nil
+		return
+	}
+	// The keys that waited went where the frame sent them: what came
+	// after them goes now.
+	rt.replayBehind(false)
 }
 
 // commit records the laid out frame in the elements' states: their

@@ -686,7 +686,7 @@ func (v *view) input(ev ui.InputEvent) bool {
 	case ui.InputKeyUp:
 		return v.keyUp(ev)
 	case ui.InputText:
-		v.typed(ev.Text)
+		v.typed(ev)
 		return true
 	case ui.InputCompose:
 		if p := v.pending; p != nil && p.sent {
@@ -753,7 +753,7 @@ func (v *view) keyDown(ev ui.InputEvent) bool {
 		return false // a modifier on its own, or a key of no name
 	}
 	t := v.t
-	if on := t.opts.OnKey; on != nil && on(ev.Mods, ev.Key) {
+	if on := t.opts.OnKeyEvent; on != nil && on(ev) || t.opts.OnKeyEvent == nil && t.opts.OnKey != nil && t.opts.OnKey(ev.Mods, ev.Key) {
 		k, _ := vtKey(ev.Key)
 		v.pending = &pendingKey{key: k, taken: true}
 		return true
@@ -931,12 +931,16 @@ func (v *view) keyUp(ev ui.InputEvent) bool {
 }
 
 // typed sends text typed or committed by an input method.
-func (v *view) typed(text string) {
+func (v *view) typed(ev ui.InputEvent) {
+	text := ev.Text
 	v.preedit = ""
 	p := v.pending
 	v.pending = nil
 	if p != nil && (p.taken || p.sent) {
 		return // the text of a key OnKey took, or sent as Alt
+	}
+	if on := v.t.opts.OnText; on != nil && on(ev) {
+		return
 	}
 	if p == nil {
 		// Text without a key: of an input method, or every key typing

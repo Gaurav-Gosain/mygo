@@ -1,6 +1,6 @@
 package mobile
 
-import "github.com/egoist/mygo/ui"
+import "github.com/Gaurav-Gosain/mygo/ui"
 
 // RowOptions are what a ListRow shows.
 type RowOptions struct {

@@ -5,8 +5,8 @@ package render
 import (
 	"strings"
 
-	"github.com/egoist/mygo/internal/gpu/gl"
-	"github.com/egoist/mygo/internal/scene"
+	"github.com/Gaurav-Gosain/mygo/internal/gpu/gl"
+	"github.com/Gaurav-Gosain/mygo/internal/scene"
 )
 
 // glDrawer draws frames with OpenGL in a context of EGL without a

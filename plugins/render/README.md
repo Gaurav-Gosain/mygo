@@ -7,7 +7,7 @@ or the CPU, and encoded with the system's encoders, with sound, into MP4,
 QuickTime or WebM; or into PNGs and JPEGs.
 
 ```go
-import "github.com/egoist/mygo/plugins/render"
+import "github.com/Gaurav-Gosain/mygo/plugins/render"
 
 comp := render.Composition{
 	Width: 1920, Height: 1080, FPS: 30, Frames: 90, Scale: 2,

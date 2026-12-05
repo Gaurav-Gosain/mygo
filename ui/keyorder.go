@@ -1,6 +1,6 @@
 package ui
 
-import "github.com/egoist/mygo/internal/platform"
+import "github.com/Gaurav-Gosain/mygo/internal/platform"
 
 // heldEvent is input that came while a key waited for a frame (keysWait),
 // with the element that had the focus as it came.

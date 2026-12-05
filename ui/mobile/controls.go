@@ -3,8 +3,8 @@ package mobile
 import (
 	"time"
 
-	"github.com/egoist/mygo"
-	"github.com/egoist/mygo/ui"
+	"github.com/Gaurav-Gosain/mygo"
+	"github.com/Gaurav-Gosain/mygo/ui"
 )
 
 // Switch shows a switch of the system's size and color: UISwitch's on

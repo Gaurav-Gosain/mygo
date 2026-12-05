@@ -9,7 +9,7 @@ window holds the app to drag into the list, as
 Swift apps. macOS and Windows; it is all Go.
 
 ```go
-import "github.com/egoist/mygo/plugins/permissionflow"
+import "github.com/Gaurav-Gosain/mygo/plugins/permissionflow"
 
 st, err := permissionflow.Check(permissionflow.Accessibility)
 if err == nil && st != permissionflow.Granted {

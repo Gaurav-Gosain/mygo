@@ -6,7 +6,7 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/egoist/mygo/internal/shaderir"
+	"github.com/Gaurav-Gosain/mygo/internal/shaderir"
 )
 
 // InstanceVariable is the global variable that the functions read in

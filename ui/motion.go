@@ -5,7 +5,7 @@ import (
 	"slices"
 	"time"
 
-	"github.com/egoist/mygo/internal/scene"
+	"github.com/Gaurav-Gosain/mygo/internal/scene"
 )
 
 // Animation says how a value goes to a new target: along an easing curve

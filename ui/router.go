@@ -7,7 +7,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/egoist/mygo/internal/platform"
+	"github.com/Gaurav-Gosain/mygo/internal/platform"
 )
 
 // Router keeps the history of the pages of a window, or of a part of one,

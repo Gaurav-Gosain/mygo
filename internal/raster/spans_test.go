@@ -6,7 +6,7 @@ import (
 	"image"
 	"testing"
 
-	"github.com/egoist/mygo/internal/scene"
+	"github.com/Gaurav-Gosain/mygo/internal/scene"
 )
 
 // referenceFills computes coverage for every pixel, without solid spans. Its

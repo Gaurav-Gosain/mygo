@@ -8,8 +8,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/egoist/mygo/internal/gpu/d3d11"
-	"github.com/egoist/mygo/internal/scene"
+	"github.com/Gaurav-Gosain/mygo/internal/gpu/d3d11"
+	"github.com/Gaurav-Gosain/mygo/internal/scene"
 )
 
 // stressManyBoxes is stressBoxes with n boxes, which go over each other past

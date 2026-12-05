@@ -18,12 +18,12 @@ import (
 	"io"
 	"log"
 
-	"github.com/egoist/mygo"
-	"github.com/egoist/mygo/examples/native-module/modules/language"
-	"github.com/egoist/mygo/examples/native-module/modules/motion"
-	"github.com/egoist/mygo/examples/native-module/modules/places"
-	"github.com/egoist/mygo/native"
-	"github.com/egoist/mygo/ui"
+	"github.com/Gaurav-Gosain/mygo"
+	"github.com/Gaurav-Gosain/mygo/examples/native-module/modules/language"
+	"github.com/Gaurav-Gosain/mygo/examples/native-module/modules/motion"
+	"github.com/Gaurav-Gosain/mygo/examples/native-module/modules/places"
+	"github.com/Gaurav-Gosain/mygo/native"
+	"github.com/Gaurav-Gosain/mygo/ui"
 )
 
 type app struct {

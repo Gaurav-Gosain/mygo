@@ -6,7 +6,7 @@ import (
 	"strconv"
 	"testing"
 
-	"github.com/egoist/mygo/transfer"
+	"github.com/Gaurav-Gosain/mygo/transfer"
 )
 
 func TestOnPaste(t *testing.T) {

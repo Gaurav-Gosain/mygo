@@ -1,6 +1,6 @@
 package mobile
 
-import "github.com/egoist/mygo/ui"
+import "github.com/Gaurav-Gosain/mygo/ui"
 
 // TopBarOptions are what a TopBar shows.
 type TopBarOptions struct {

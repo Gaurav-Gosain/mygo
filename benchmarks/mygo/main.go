@@ -11,8 +11,8 @@ import (
 	"strconv"
 	"time"
 
-	"github.com/egoist/mygo"
-	"github.com/egoist/mygo/ui"
+	"github.com/Gaurav-Gosain/mygo"
+	"github.com/Gaurav-Gosain/mygo/ui"
 )
 
 // recorder times frames and says on standard output how the run goes.

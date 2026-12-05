@@ -19,8 +19,8 @@ import (
 	"strings"
 	"sync"
 
-	"github.com/egoist/mygo/internal/nativegen"
-	"github.com/egoist/mygo/internal/nativelib"
+	"github.com/Gaurav-Gosain/mygo/internal/nativegen"
+	"github.com/Gaurav-Gosain/mygo/internal/nativelib"
 )
 
 // Native modules (docs/native-modules.md): Go packages whose interfaces

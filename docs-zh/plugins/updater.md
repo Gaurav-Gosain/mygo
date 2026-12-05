@@ -10,8 +10,8 @@
 
 ```go
 import (
-	"github.com/egoist/mygo"
-	"github.com/egoist/mygo/plugins/updater"
+	"github.com/Gaurav-Gosain/mygo"
+	"github.com/Gaurav-Gosain/mygo/plugins/updater"
 )
 
 func main() {
@@ -99,7 +99,7 @@ mygo.Use(updater.New(updater.Options{
 
 窗口在检查开始时使用应用当时显示的语言，并在打开期间保持不变。在 `App.SetLocale` 之后，或应用跟随用户语言、用户的语言发生变化之后，下一个窗口会采用新的语言，`MenuItem` 此时返回的菜单项也如此：在 `App.OnLocaleChanged` 中重建菜单的应用会得到新语言的“检查更新…”。
 
-有些文本是格式字符串，例如 `AvailableMessage`，其参数为应用名称、新版本和当前运行的版本；带索引的格式占位符（`%[2]s`）可按不同语言的语序调整参数顺序。格式与参数不匹配时，`mygo.Use` 会失败。`go doc github.com/egoist/mygo/plugins/updater.Strings` 列出了这些文本及格式字符串的参数。
+有些文本是格式字符串，例如 `AvailableMessage`，其参数为应用名称、新版本和当前运行的版本；带索引的格式占位符（`%[2]s`）可按不同语言的语序调整参数顺序。格式与参数不匹配时，`mygo.Use` 会失败。`go doc github.com/Gaurav-Gosain/mygo/plugins/updater.Strings` 列出了这些文本及格式字符串的参数。
 
 从右到左书写的语言，例如阿拉伯语和希伯来语，会得到镜像的窗口，发布说明采用其书写语言的方向。
 
@@ -109,9 +109,9 @@ mygo.Use(updater.New(updater.Options{
 
 ```go
 import (
-	"github.com/egoist/mygo"
-	"github.com/egoist/mygo/plugins/updater"
-	"github.com/egoist/mygo/plugins/updater/native"
+	"github.com/Gaurav-Gosain/mygo"
+	"github.com/Gaurav-Gosain/mygo/plugins/updater"
+	"github.com/Gaurav-Gosain/mygo/plugins/updater/native"
 )
 
 func main() {

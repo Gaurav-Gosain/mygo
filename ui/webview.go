@@ -3,10 +3,10 @@ package ui
 import (
 	"slices"
 
-	"github.com/egoist/mygo/internal/platform"
-	"github.com/egoist/mygo/internal/scene"
-	"github.com/egoist/mygo/internal/surface"
-	"github.com/egoist/mygo/internal/viewhost"
+	"github.com/Gaurav-Gosain/mygo/internal/platform"
+	"github.com/Gaurav-Gosain/mygo/internal/scene"
+	"github.com/Gaurav-Gosain/mygo/internal/surface"
+	"github.com/Gaurav-Gosain/mygo/internal/viewhost"
 )
 
 // NativeWebView is a web view a window made for its content to show,

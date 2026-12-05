@@ -19,8 +19,8 @@ import (
 	"unicode/utf16"
 	"unsafe"
 
+	"github.com/Gaurav-Gosain/mygo/internal/scene"
 	"github.com/ebitengine/purego"
-	"github.com/egoist/mygo/internal/scene"
 	"golang.org/x/text/width"
 )
 

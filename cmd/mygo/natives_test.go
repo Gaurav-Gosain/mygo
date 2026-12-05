@@ -16,7 +16,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/egoist/mygo/internal/nativelib"
+	"github.com/Gaurav-Gosain/mygo/internal/nativelib"
 )
 
 // TestNatives puts the native libraries that a package of the app names in

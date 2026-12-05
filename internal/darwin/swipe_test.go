@@ -5,8 +5,8 @@ package darwin
 import (
 	"testing"
 
+	"github.com/Gaurav-Gosain/mygo/internal/platform"
 	"github.com/ebitengine/purego"
-	"github.com/egoist/mygo/internal/platform"
 )
 
 type swipeStep struct {

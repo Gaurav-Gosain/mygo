@@ -14,9 +14,9 @@ import (
 	"slices"
 	"strings"
 
-	fetch "github.com/egoist/mygo/internal/download"
-	"github.com/egoist/mygo/internal/nativegen"
-	"github.com/egoist/mygo/internal/nativelib"
+	fetch "github.com/Gaurav-Gosain/mygo/internal/download"
+	"github.com/Gaurav-Gosain/mygo/internal/nativegen"
+	"github.com/Gaurav-Gosain/mygo/internal/nativelib"
 )
 
 const nativeBuildUsage = `Usage: mygo native build [flags] [dir]

@@ -7,7 +7,7 @@ import (
 	"testing"
 	"weak"
 
-	"github.com/egoist/mygo/internal/scene"
+	"github.com/Gaurav-Gosain/mygo/internal/scene"
 )
 
 func TestIdleReleasesCollectedImages(t *testing.T) {

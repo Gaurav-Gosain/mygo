@@ -8,9 +8,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/egoist/mygo"
-	win "github.com/egoist/mygo/internal/windows"
-	"github.com/egoist/mygo/ui"
+	"github.com/Gaurav-Gosain/mygo"
+	win "github.com/Gaurav-Gosain/mygo/internal/windows"
+	"github.com/Gaurav-Gosain/mygo/ui"
 )
 
 // cloaked reports whether DWM keeps w out of sight, and whether its first

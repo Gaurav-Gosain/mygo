@@ -3,9 +3,9 @@ package ui
 import (
 	"slices"
 
-	"github.com/egoist/mygo/internal/platform"
+	"github.com/Gaurav-Gosain/mygo/internal/platform"
 
-	transfer "github.com/egoist/mygo/transfer"
+	transfer "github.com/Gaurav-Gosain/mygo/transfer"
 )
 
 // TextInput creates a single-line text input editing *value.

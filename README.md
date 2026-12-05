@@ -1,3 +1,23 @@
+> **This is a fork of [egoist/mygo](https://github.com/egoist/mygo)**, kept for
+> [tuios](https://github.com/Gaurav-Gosain/tuios)'s desktop app. It is upstream's
+> release with these changes on top:
+>
+> - Terminal: scroll the scrollback by pixels on the frame clock (upstream PR: [egoist/mygo#1244](https://github.com/egoist/mygo/pull/1244))
+> - Terminal: add rows above the scrollback and keep the view where it is (upstream PR: [egoist/mygo#1246](https://github.com/egoist/mygo/pull/1246))
+> - Terminal: `HistoryRows`, `SetScrollback`, and rows that `PrependHistory` adds past the scrollback limit
+> - Linux: hand the P off while GLib waits, so an idle app wakes less (upstream PR: [egoist/mygo#1247](https://github.com/egoist/mygo/pull/1247))
+> - Text: lay out a terminal's runs without shaping where each rune keeps its glyph (upstream PR: [egoist/mygo#1248](https://github.com/egoist/mygo/pull/1248))
+> - Linux: keep the decorations GTK draws while they stay the same ([egoist/mygo#1251](https://github.com/egoist/mygo/pull/1251), declined upstream)
+> - Terminal and text fields: stop blinking the caret after the desktop's blink timeout, 10 s by default
+> - UI: hide the tip under the pointer as a key or a menu shortcut runs, until the pointer moves
+> - Glass: compile the group shader on first use, so an app that draws no group links no shader compiler
+> - UI and terminal: number each key press (`InputEvent.Seq`), keep the input typed behind a key that waits in order, and offer typed text to the app first (`terminal.Options.OnText`)
+>
+> The module path is `github.com/Gaurav-Gosain/mygo`. Tags are
+> `v<upstream>-tuios.N`. Each tag is an upstream release tag, the fork's
+> changes on top, and one commit by `scripts/fork-rename.sh`. MIT, as
+> upstream: see [LICENSE](LICENSE).
+
 <p align="center">
 <img width="800" height="360" alt="MyGo!!!!!" src="https://github.com/user-attachments/assets/c3eee9bc-5f22-4032-95b6-776e8381910a" />
 </p>
@@ -122,7 +142,7 @@ bun run dev
 An app of native UI needs Go alone:
 
 ```sh
-go run github.com/egoist/mygo/cmd/mygo@latest init -template native my-app
+go run github.com/Gaurav-Gosain/mygo/cmd/mygo@latest init -template native my-app
 cd my-app
 go tool mygo dev
 ```

@@ -3,7 +3,7 @@ package ui
 import (
 	"strings"
 
-	"github.com/egoist/mygo/internal/platform"
+	"github.com/Gaurav-Gosain/mygo/internal/platform"
 )
 
 // textPoint identifies a rune of a paragraph by its stable element ID.

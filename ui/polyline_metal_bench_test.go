@@ -6,7 +6,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/egoist/mygo/internal/gpu/metal"
+	"github.com/Gaurav-Gosain/mygo/internal/gpu/metal"
 )
 
 // BenchmarkStrokePolylineGPU paints the same changing inputs as

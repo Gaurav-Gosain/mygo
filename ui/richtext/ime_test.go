@@ -3,7 +3,7 @@ package richtext
 import (
 	"testing"
 
-	"github.com/egoist/mygo/ui"
+	"github.com/Gaurav-Gosain/mygo/ui"
 )
 
 func TestBoundsForRangePlain(t *testing.T) {

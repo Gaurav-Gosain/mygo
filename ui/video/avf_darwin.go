@@ -14,8 +14,8 @@ import (
 	"github.com/ebitengine/purego"
 	"github.com/ebitengine/purego/objc"
 
-	"github.com/egoist/mygo/internal/media"
-	"github.com/egoist/mygo/internal/scene"
+	"github.com/Gaurav-Gosain/mygo/internal/media"
+	"github.com/Gaurav-Gosain/mygo/internal/scene"
 )
 
 // On macOS, AVFoundation plays the video: an AVPlayer, which decodes in

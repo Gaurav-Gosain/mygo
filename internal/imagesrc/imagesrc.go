@@ -4,7 +4,7 @@
 // only through Frames, so that apps without one link none of their code.
 package imagesrc
 
-import "github.com/egoist/mygo/internal/scene"
+import "github.com/Gaurav-Gosain/mygo/internal/scene"
 
 // Source is what ui.Image shows.
 type Source interface{ imageSource() }

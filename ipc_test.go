@@ -7,7 +7,7 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/egoist/mygo/internal/wait"
+	"github.com/Gaurav-Gosain/mygo/internal/wait"
 )
 
 // cancelService is a service whose method waits for its context to be

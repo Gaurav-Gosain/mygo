@@ -12,9 +12,9 @@ import (
 	"log"
 	"runtime"
 
-	"github.com/egoist/mygo"
-	"github.com/egoist/mygo/native/internal/roundtrip/check"
-	"github.com/egoist/mygo/ui"
+	"github.com/Gaurav-Gosain/mygo"
+	"github.com/Gaurav-Gosain/mygo/native/internal/roundtrip/check"
+	"github.com/Gaurav-Gosain/mygo/ui"
 )
 
 func main() {

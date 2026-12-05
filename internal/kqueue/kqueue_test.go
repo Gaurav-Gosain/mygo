@@ -9,8 +9,8 @@ import (
 	"syscall"
 	"testing"
 
-	"github.com/egoist/mygo/internal/platform"
-	"github.com/egoist/mygo/internal/wait"
+	"github.com/Gaurav-Gosain/mygo/internal/platform"
+	"github.com/Gaurav-Gosain/mygo/internal/wait"
 )
 
 func TestKqueueWatch(t *testing.T) {

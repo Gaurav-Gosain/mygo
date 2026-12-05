@@ -5,8 +5,8 @@ import (
 	"time"
 	"weak"
 
-	"github.com/egoist/mygo/internal/media"
-	"github.com/egoist/mygo/internal/scene"
+	"github.com/Gaurav-Gosain/mygo/internal/media"
+	"github.com/Gaurav-Gosain/mygo/internal/scene"
 )
 
 // NewEngineVideoPlayer returns a player of a video that e, an engine of

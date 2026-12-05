@@ -5,7 +5,7 @@ import (
 	"image"
 	"testing"
 
-	"github.com/egoist/mygo/ui"
+	"github.com/Gaurav-Gosain/mygo/ui"
 )
 
 // hoverControls is a view of controls that look at their hover as they

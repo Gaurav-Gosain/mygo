@@ -13,8 +13,8 @@ import (
 	_runtime "runtime"
 	"time"
 
-	"github.com/egoist/mygo/native"
-	_native "github.com/egoist/mygo/native"
+	"github.com/Gaurav-Gosain/mygo/native"
+	_native "github.com/Gaurav-Gosain/mygo/native"
 )
 
 // _module describes the module to the runtime.

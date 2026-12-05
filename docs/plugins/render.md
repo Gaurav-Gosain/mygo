@@ -15,7 +15,7 @@ package, nothing to `mygo.Use`, and no window or `mygo.App` needed.
 sound, and plays it in a window with `-preview`.
 
 ```go
-import "github.com/egoist/mygo/plugins/render"
+import "github.com/Gaurav-Gosain/mygo/plugins/render"
 
 comp := render.Composition{
 	Width: 1920, Height: 1080, FPS: 30, Frames: 90, Scale: 2,
@@ -163,7 +163,7 @@ sound in each frame it is heard, as it shows an element in each frame it
 is seen:
 
 ```go
-music, err := render.OpenSound("music.mp3") // with _ "github.com/egoist/mygo/audio/mp3"
+music, err := render.OpenSound("music.mp3") // with _ "github.com/Gaurav-Gosain/mygo/audio/mp3"
 ...
 f.Audio(music, render.AudioOptions{Volume: f.Interpolate([]float64{0, 30}, []float64{0, 1})})
 ```

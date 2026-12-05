@@ -3,7 +3,7 @@ package mobile
 import (
 	"time"
 
-	"github.com/egoist/mygo/internal/mobile/wire"
+	"github.com/Gaurav-Gosain/mygo/internal/mobile/wire"
 )
 
 // Go finds no local time zone on phones, whose /etc/localtime it can't reach

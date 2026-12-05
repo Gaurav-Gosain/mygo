@@ -1,6 +1,6 @@
 package mobile
 
-import "github.com/egoist/mygo/ui"
+import "github.com/Gaurav-Gosain/mygo/ui"
 
 // ZoomState is how a Zoomable shows its content, kept in the app's state.
 type ZoomState struct {

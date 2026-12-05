@@ -13,7 +13,7 @@
 `game.Game` 有两个方法：`Update` 根据玩家的输入把世界推进一步，`Draw` 把世界绘制出来。`game.View` 在元素中运行游戏：
 
 ```go
-import "github.com/egoist/mygo/plugins/game"
+import "github.com/Gaurav-Gosain/mygo/plugins/game"
 
 type farm struct {
 	x, y   float32 // the player, in the world
@@ -106,7 +106,7 @@ func (f *farm) Draw(p *ui.Painter, r ui.Rect, alpha float64) {
 `plugins/game/gamepad` 包读取游戏控制器，适用于原生 UI 应用和网页，覆盖 MyGo 运行的每个平台，包括浏览器。无论哪种手柄，都按同一种布局读取，即 W3C Gamepad API 和 SDL 游戏控制器数据库的标准布局：按位置排列的按钮、两个摇杆、模拟扳机和方向键。
 
 ```go
-import "github.com/egoist/mygo/plugins/game/gamepad"
+import "github.com/Gaurav-Gosain/mygo/plugins/game/gamepad"
 
 var last gamepad.State
 

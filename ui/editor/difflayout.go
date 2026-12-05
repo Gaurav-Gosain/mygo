@@ -5,7 +5,7 @@ import (
 	"slices"
 	"sort"
 
-	"github.com/egoist/mygo/internal/rope"
+	"github.com/Gaurav-Gosain/mygo/internal/rope"
 )
 
 // diffPrepared is what the blocks and hidden lines were made of.

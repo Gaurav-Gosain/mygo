@@ -3,7 +3,7 @@ package mygo
 import (
 	"errors"
 
-	"github.com/egoist/mygo/internal/platform"
+	"github.com/Gaurav-Gosain/mygo/internal/platform"
 )
 
 // TabItem is a tab of Tabs: its title, its icon and the window it shows.

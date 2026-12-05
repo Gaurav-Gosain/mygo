@@ -7,7 +7,7 @@ import (
 	"testing"
 	time "time"
 
-	"github.com/egoist/mygo/internal/text"
+	"github.com/Gaurav-Gosain/mygo/internal/text"
 )
 
 // codeLines returns n lines of code, as a text area of a code editor or a

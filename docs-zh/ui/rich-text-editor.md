@@ -14,7 +14,7 @@
 它只对视口中的段落排版和绘制，因此编辑长文稿与短文稿的开销相近。
 
 ```go
-import "github.com/egoist/mygo/ui/richtext"
+import "github.com/Gaurav-Gosain/mygo/ui/richtext"
 
 // Kept by the app, as its other state.
 app.doc = richtext.NewDocument(richtext.NewText("Hello"))

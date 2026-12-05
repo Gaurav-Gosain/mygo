@@ -7,7 +7,7 @@ loading 插件将 Jakub Krehel 为 React 编写的 `loading-dev` 中的 29 种 [
 <!-- app loading 480 -->
 
 ```go
-import "github.com/egoist/mygo/plugins/loading"
+import "github.com/Gaurav-Gosain/mygo/plugins/loading"
 
 ui.Row(c).Gap(8).AlignItems(ui.Center).Children(func() {
 	loading.Arc(c).Label("Saving")

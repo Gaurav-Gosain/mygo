@@ -4,7 +4,7 @@ import (
 	"reflect"
 	"testing"
 
-	"github.com/egoist/mygo/internal/platform"
+	"github.com/Gaurav-Gosain/mygo/internal/platform"
 )
 
 // A view sees every finger on an element, by an ID that stays the same

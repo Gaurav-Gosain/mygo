@@ -6,7 +6,7 @@ symbols the running system has, drawn by AppKit and handed over as an
 image.
 
 ```go
-import "github.com/egoist/mygo/plugins/sfsymbols"
+import "github.com/Gaurav-Gosain/mygo/plugins/sfsymbols"
 
 sfsymbols.Symbol(c, "gearshape")
 sfsymbols.Symbol(c, "trash").Size(20).Color(t.Accent).Weight(sfsymbols.Semibold).Fill()

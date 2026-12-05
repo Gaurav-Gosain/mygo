@@ -5,7 +5,7 @@ render 插件把原生 UI 做成视频：合成（composition）是 `ui` 包的�
 [examples/render](../../examples/render) 制作一段带声音的六秒宣传视频，加上 `-preview` 时在窗口中播放它。
 
 ```go
-import "github.com/egoist/mygo/plugins/render"
+import "github.com/Gaurav-Gosain/mygo/plugins/render"
 
 comp := render.Composition{
 	Width: 1920, Height: 1080, FPS: 30, Frames: 90, Scale: 2,
@@ -74,7 +74,7 @@ comp.MotionBlur = render.MotionBlur{Samples: 6}
 `f.Audio(sound)` 在这一帧播放一段声音，从它在合成（或播放它的序列）的这一帧所处的位置开始：在 `Sequence` 中播放的声音随序列一起开始。视图在每个听得到声音的帧里播放它，就像在每个看得到元素的帧里显示它：
 
 ```go
-music, err := render.OpenSound("music.mp3") // with _ "github.com/egoist/mygo/audio/mp3"
+music, err := render.OpenSound("music.mp3") // with _ "github.com/Gaurav-Gosain/mygo/audio/mp3"
 ...
 f.Audio(music, render.AudioOptions{Volume: f.Interpolate([]float64{0, 30}, []float64{0, 1})})
 ```

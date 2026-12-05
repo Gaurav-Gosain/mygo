@@ -5,7 +5,7 @@ import (
 	"slices"
 	"sync"
 
-	"github.com/egoist/mygo/internal/text"
+	"github.com/Gaurav-Gosain/mygo/internal/text"
 )
 
 // testerTexts are the text systems of Testers that ended, which the next

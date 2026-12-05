@@ -43,9 +43,9 @@ import (
 	"sync/atomic"
 	"time"
 
-	"github.com/egoist/mygo"
-	"github.com/egoist/mygo/internal/update"
-	"github.com/egoist/mygo/plugins/updater/internal/frontend"
+	"github.com/Gaurav-Gosain/mygo"
+	"github.com/Gaurav-Gosain/mygo/internal/update"
+	"github.com/Gaurav-Gosain/mygo/plugins/updater/internal/frontend"
 )
 
 // Options configure the plugin.

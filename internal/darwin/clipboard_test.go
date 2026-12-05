@@ -13,8 +13,8 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/Gaurav-Gosain/mygo/transfer"
 	"github.com/ebitengine/purego/objc"
-	"github.com/egoist/mygo/transfer"
 )
 
 func TestClipboardNativeAliasesAndFileList(t *testing.T) {

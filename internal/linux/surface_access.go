@@ -13,7 +13,7 @@ import (
 
 	"github.com/ebitengine/purego"
 
-	"github.com/egoist/mygo/internal/platform"
+	"github.com/Gaurav-Gosain/mygo/internal/platform"
 )
 
 // Assistive technology, such as Orca, reads applications through AT-SPI,
@@ -345,7 +345,7 @@ func loadAccessNames() {
 		platform.RoleNavigation: {"landmark", "panel"}, platform.RoleRegion: {"landmark", "panel"},
 		platform.RoleSearch: {"landmark", "panel"}, platform.RoleMain: {"landmark", "panel"},
 		platform.RoleBanner: {"landmark", "panel"}, platform.RoleContentInfo: {"landmark", "panel"}, platform.RoleComplementary: {"landmark", "panel"},
-		platform.RoleForm: {"landmark", "panel"},
+		platform.RoleForm:    {"landmark", "panel"},
 		platform.RoleArticle: {"article", "panel"},
 		// Live regions, which their object attributes say how to read.
 		platform.RoleLog: {"log", "panel"}, platform.RoleTimer: {"timer", "panel"},

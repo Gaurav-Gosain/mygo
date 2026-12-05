@@ -1,6 +1,6 @@
 package ui
 
-import "github.com/egoist/mygo/internal/platform"
+import "github.com/Gaurav-Gosain/mygo/internal/platform"
 
 // HostMove moves the pointer to (x, y) as a window's surface does: the
 // frame the move asks for, if any, comes as the surface's next, which

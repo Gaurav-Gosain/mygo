@@ -15,8 +15,8 @@ import (
 
 	"github.com/ebitengine/purego"
 
-	"github.com/egoist/mygo/internal/media"
-	"github.com/egoist/mygo/internal/scene"
+	"github.com/Gaurav-Gosain/mygo/internal/media"
+	"github.com/Gaurav-Gosain/mygo/internal/scene"
 )
 
 // On Linux, GStreamer plays the video: a playbin, which demuxes, decodes

@@ -3,7 +3,7 @@ package ui
 import (
 	"sync"
 
-	"github.com/egoist/mygo/internal/platform"
+	"github.com/Gaurav-Gosain/mygo/internal/platform"
 )
 
 // MenuPresentation is how a window shows its popup menus

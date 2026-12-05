@@ -5,8 +5,8 @@ import (
 	"math"
 	"sync"
 
-	"github.com/egoist/mygo/ui"
-	"github.com/egoist/mygo/ui/shader"
+	"github.com/Gaurav-Gosain/mygo/ui"
+	"github.com/Gaurav-Gosain/mygo/ui/shader"
 )
 
 // Group is a row of elements on one pane of glass, whose corners merge

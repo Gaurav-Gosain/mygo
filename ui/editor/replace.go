@@ -5,7 +5,7 @@ import (
 	"sort"
 	"strconv"
 
-	"github.com/egoist/mygo/ui"
+	"github.com/Gaurav-Gosain/mygo/ui"
 )
 
 // Replacement shows bytes Start to End of the text as something else in

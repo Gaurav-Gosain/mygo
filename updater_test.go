@@ -27,8 +27,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/egoist/mygo/internal/update"
-	"github.com/egoist/mygo/internal/wait"
+	"github.com/Gaurav-Gosain/mygo/internal/update"
+	"github.com/Gaurav-Gosain/mygo/internal/wait"
 )
 
 // updateServer serves a signed update whose app holds main with content,

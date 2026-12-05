@@ -9,7 +9,7 @@ import (
 	"strconv"
 	"testing"
 
-	"github.com/egoist/mygo/internal/wait"
+	"github.com/Gaurav-Gosain/mygo/internal/wait"
 )
 
 // Systems New makes, as each Tester's window does, give back their Pango

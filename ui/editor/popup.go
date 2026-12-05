@@ -1,6 +1,6 @@
 package editor
 
-import "github.com/egoist/mygo/ui"
+import "github.com/Gaurav-Gosain/mygo/ui"
 
 // popup is what ShowPopup shows: the app's panel below the caret at an
 // offset, which takes the keyboard while it is open.

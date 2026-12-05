@@ -14,9 +14,9 @@ package main
 import (
 	"log"
 
-	"github.com/egoist/mygo"
-	"github.com/egoist/mygo/examples/rust-native/adder"
-	"github.com/egoist/mygo/ui"
+	"github.com/Gaurav-Gosain/mygo"
+	"github.com/Gaurav-Gosain/mygo/examples/rust-native/adder"
+	"github.com/Gaurav-Gosain/mygo/ui"
 )
 
 type state struct {

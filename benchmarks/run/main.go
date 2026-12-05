@@ -198,7 +198,7 @@ func build(root, bin, f string) (string, error) {
 	var cmd *exec.Cmd
 	if f == "mygo" {
 		cmd = exec.Command("go", "build", "-trimpath", "-tags", "mygo_noinspector",
-			"-ldflags", "-s -w -X github.com/egoist/mygo.production=1", "-o", path, "./benchmarks/mygo")
+			"-ldflags", "-s -w -X github.com/Gaurav-Gosain/mygo.production=1", "-o", path, "./benchmarks/mygo")
 		cmd.Dir = root
 	} else {
 		cmd = exec.Command("cargo", "build", "--release", "--locked")

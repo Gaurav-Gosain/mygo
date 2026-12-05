@@ -113,7 +113,7 @@ export default defineConfig({
 [updater 插件](plugins/updater.md)为应用提供 Mac 用户熟悉的 Sparkle 式更新窗口，而且每个平台都有：它在后台检查是否有更新，显示新版本的发布说明，并提供安装、跳过或稍后提醒的选项。
 
 ```go
-import "github.com/egoist/mygo/plugins/updater"
+import "github.com/Gaurav-Gosain/mygo/plugins/updater"
 
 mygo.Use(updater.Plugin)
 ```

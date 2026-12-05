@@ -1,6 +1,6 @@
 package mygo
 
-import "github.com/egoist/mygo/internal/mobile"
+import "github.com/Gaurav-Gosain/mygo/internal/mobile"
 
 func javaVM() uintptr { return mobile.JavaVM() }
 

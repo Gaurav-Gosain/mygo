@@ -1,6 +1,6 @@
 package mobile
 
-import "github.com/egoist/mygo/internal/mobile/wire"
+import "github.com/Gaurav-Gosain/mygo/internal/mobile/wire"
 
 // The text of native UI on Android, which the host's Paint measures and
 // draws (internal/text's engine): any goroutine but the UI thread. It goes

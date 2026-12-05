@@ -7,8 +7,8 @@ import (
 	"net/url"
 	"unsafe"
 
+	"github.com/Gaurav-Gosain/mygo/internal/platform"
 	"github.com/ebitengine/purego"
-	"github.com/egoist/mygo/internal/platform"
 )
 
 // Downloads: the web context reports them, WebKit asks each where to save

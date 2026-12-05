@@ -6,7 +6,7 @@ import (
 	"time"
 	"weak"
 
-	"github.com/egoist/mygo/internal/scene"
+	"github.com/Gaurav-Gosain/mygo/internal/scene"
 )
 
 // A leaving element paints into a layer of its own when what it holds

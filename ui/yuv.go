@@ -4,8 +4,8 @@ import (
 	"encoding/binary"
 	"fmt"
 
-	"github.com/egoist/mygo/internal/media"
-	"github.com/egoist/mygo/internal/scene"
+	"github.com/Gaurav-Gosain/mygo/internal/media"
+	"github.com/Gaurav-Gosain/mygo/internal/scene"
 )
 
 // A YUVImage is a picture in Y′CbCr with its chroma at half the size both

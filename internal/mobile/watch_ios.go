@@ -3,8 +3,8 @@
 package mobile
 
 import (
-	"github.com/egoist/mygo/internal/kqueue"
-	"github.com/egoist/mygo/internal/platform"
+	"github.com/Gaurav-Gosain/mygo/internal/kqueue"
+	"github.com/Gaurav-Gosain/mygo/internal/platform"
 )
 
 func (*Backend) NewFileWatch(notify func(platform.FileWatchNotice)) (platform.FileWatch, error) {

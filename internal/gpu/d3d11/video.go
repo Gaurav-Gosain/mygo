@@ -5,7 +5,7 @@ package d3d11
 import (
 	"unsafe"
 
-	"github.com/egoist/mygo/internal/scene"
+	"github.com/Gaurav-Gosain/mygo/internal/scene"
 )
 
 // Frames of video (scene.Surface) reach the GPU as the decoder left them:

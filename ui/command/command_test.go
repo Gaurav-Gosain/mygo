@@ -6,8 +6,8 @@ import (
 	"strings"
 	"testing"
 
-	_ "github.com/egoist/mygo/locales/zh-Hans"
-	"github.com/egoist/mygo/ui"
+	_ "github.com/Gaurav-Gosain/mygo/locales/zh-Hans"
+	"github.com/Gaurav-Gosain/mygo/ui"
 )
 
 func TestRanking(t *testing.T) {

@@ -9,8 +9,8 @@ import (
 	"testing"
 	"weak"
 
-	"github.com/egoist/mygo/internal/text"
-	"github.com/egoist/mygo/internal/wait"
+	"github.com/Gaurav-Gosain/mygo/internal/text"
+	"github.com/Gaurav-Gosain/mygo/internal/wait"
 )
 
 // testerTextsMade returns how many text systems Testers made so far.

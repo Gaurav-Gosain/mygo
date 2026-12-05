@@ -5,7 +5,7 @@ sfsymbols 插件为 macOS 上的原生 UI 绘制 Apple 的 SF Symbols。符号�
 显示一个符号，就像 SwiftUI 的 `Image(systemName:)` 那样：
 
 ```go
-import "github.com/egoist/mygo/plugins/sfsymbols"
+import "github.com/Gaurav-Gosain/mygo/plugins/sfsymbols"
 
 sfsymbols.Symbol(c, "gearshape")
 sfsymbols.Symbol(c, "trash").Size(20).Color(t.Accent).Weight(sfsymbols.Semibold).Fill()

@@ -3,8 +3,8 @@ package text
 import (
 	"unicode/utf16"
 
-	"github.com/egoist/mygo/internal/mobile"
-	"github.com/egoist/mygo/internal/scene"
+	"github.com/Gaurav-Gosain/mygo/internal/mobile"
+	"github.com/Gaurav-Gosain/mygo/internal/scene"
 )
 
 func newEngine() engine {

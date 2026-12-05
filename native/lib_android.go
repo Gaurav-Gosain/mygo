@@ -8,7 +8,7 @@ import (
 	"fmt"
 	"sync/atomic"
 
-	"github.com/egoist/mygo/internal/nativehost"
+	"github.com/Gaurav-Gosain/mygo/internal/nativehost"
 )
 
 // On Android a module is implemented in Kotlin, which Go calls through

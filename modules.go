@@ -1365,6 +1365,49 @@ type NotificationOptions struct {
 	// the communication fails, it shows the ordinary notification.
 	// Other platforms ignore Sender. NewNotification copies it and Avatar.
 	Sender *NotificationSender
+	// Actions are buttons the notification shows, in order, such as Allow
+	// and Deny for a request the user answers without opening the app. A
+	// click on the notification itself is still a click (OnClick); picking
+	// an action calls Notification.OnAction and App.OnNotificationAction
+	// instead, also after the app has quit and been launched again.
+	//
+	// macOS shows them as buttons and in the notification's menu (the
+	// system shows at most about ten). Linux gives them to the desktop's
+	// notification service, which may show fewer or none; one with Input is
+	// a reply field where the service supports inline replies (KDE Plasma),
+	// and a plain button elsewhere, whose action arrives with no text.
+	// Windows balloons show none. NewNotification copies them.
+	Actions []NotificationAction
+}
+
+// NotificationAction is a button of a notification.
+type NotificationAction struct {
+	// ID names the action to the listeners. It must not be empty, nor
+	// "default", which Linux keeps for a click on the notification.
+	ID string
+	// Title is the button's text.
+	Title string
+	// Destructive marks an action that refuses or deletes, such as Deny;
+	// macOS shows it in red.
+	Destructive bool
+	// Foreground brings the app to the front when the user picks the
+	// action, as for an Open button. Without it the app gets the action in
+	// the background (macOS), and on Linux the app decides what to show.
+	Foreground bool
+	// Authenticate asks the user to unlock the device before the action
+	// runs (macOS, iOS), for an action that changes something.
+	Authenticate bool
+	// Input makes the action a reply: the user types text, which the
+	// listeners receive with the action.
+	Input *NotificationInput
+}
+
+// NotificationInput is the text field of a reply action.
+type NotificationInput struct {
+	// Placeholder is the field's hint, such as "Reply".
+	Placeholder string
+	// Button is the send button's title; empty uses "Send".
+	Button string
 }
 
 // NotificationLevel is how much a notification interrupts the user, as
@@ -1378,7 +1421,8 @@ type NotificationOptions struct {
 // for its notification-area balloons, which it shows as toasts: a passive
 // notification is shown as an ordinary one without sound (as Silent), its
 // toast still pops up, and a time-sensitive one is shown as an active one.
-// Linux ignores the level.
+// Linux gives a passive one low urgency, and a time-sensitive one critical
+// urgency, which most desktops keep on screen until the user acts.
 type NotificationLevel int
 
 const (
@@ -1417,9 +1461,10 @@ type NotificationSender struct {
 
 // Notification is a desktop notification.
 type Notification struct {
-	id      string
-	opts    NotificationOptions
-	onClick listeners[func()]
+	id       string
+	opts     NotificationOptions
+	onClick  listeners[func()]
+	onAction listeners[func(action, text string)]
 }
 
 var notifications struct {
@@ -1499,6 +1544,16 @@ func NewNotification(opts NotificationOptions) *Notification {
 		opts.Sender = &sender
 		enableNotificationSenders()
 	}
+	opts.Actions = slices.Clone(opts.Actions)
+	for i, a := range opts.Actions {
+		if a.ID == "" || a.ID == "default" {
+			panic("mygo: a NotificationAction needs an ID other than \"\" and \"default\"")
+		}
+		if a.Input != nil {
+			input := *a.Input
+			opts.Actions[i].Input = &input
+		}
+	}
 	return &Notification{id: id, opts: opts}
 }
 
@@ -1558,6 +1613,16 @@ func (n *Notification) ShowContext(ctx context.Context) error {
 			Level:    platform.NotificationLevel(n.opts.Level),
 			Group:    n.opts.Group,
 			Image:    n.opts.Image,
+		}
+		for _, a := range n.opts.Actions {
+			pa := platform.NotificationAction{ID: a.ID, Title: a.Title, Destructive: a.Destructive,
+				Foreground: a.Foreground, Authenticate: a.Authenticate}
+			if a.Input != nil {
+				pa.Input = true
+				pa.Placeholder = a.Input.Placeholder
+				pa.Button = cmp.Or(a.Input.Button, "Send")
+			}
+			note.Actions = append(note.Actions, pa)
 		}
 		if s := n.opts.Sender; s != nil {
 			note.Sender = &platform.NotificationSender{ID: s.ID, Name: s.Name, Avatar: s.Avatar}
@@ -1649,4 +1714,24 @@ func notificationClicked(id string) {
 		fire(&n.onClick)
 	}
 	fire1(&App.onNotificationClick, id)
+}
+
+// OnAction is called when the user picks one of the notification's
+// Actions, with its ID and, for a reply, the text typed.
+func (n *Notification) OnAction(fn func(action, text string)) (off func()) {
+	return n.onAction.add(fn, false)
+}
+
+func notificationAction(id, action, text string) {
+	notifications.Lock()
+	n := notifications.byID[id]
+	notifications.Unlock()
+	if n != nil {
+		for _, fn := range n.onAction.snapshot() {
+			fn(action, text)
+		}
+	}
+	for _, fn := range App.onNotificationAction.snapshot() {
+		fn(id, action, text)
+	}
 }

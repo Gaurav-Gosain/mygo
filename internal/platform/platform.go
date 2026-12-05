@@ -298,6 +298,9 @@ type AppHandler interface {
 	// for apps has for one, as it writes them, "" when it bound none.
 	HotkeyBound(id int, keys string)
 	NotificationClicked(id string)
+	// NotificationAction reports an action the user picked on a
+	// notification, with the text typed for a reply.
+	NotificationAction(id, action, text string)
 	// MediaCommand reports a media key or a remote command for what
 	// NowPlaying shows; position is where MediaSeek asks to go.
 	MediaCommand(cmd MediaCommand, position time.Duration)
@@ -1854,8 +1857,18 @@ type Notification struct {
 	// Image is shown with the notification: PNG or JPEG, or nil. The core
 	// links the backend's code of images (LinkNotificationImages) before
 	// it gives one.
-	Image  []byte
-	Sender *NotificationSender
+	Image   []byte
+	Sender  *NotificationSender
+	Actions []NotificationAction
+}
+
+// NotificationAction is a button of a notification. Input makes it a
+// reply, with Placeholder and Button for its field.
+type NotificationAction struct {
+	ID, Title                             string
+	Destructive, Foreground, Authenticate bool
+	Input                                 bool
+	Placeholder, Button                   string
 }
 
 // NotificationLevel is how much a notification interrupts the user, in

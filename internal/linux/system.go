@@ -967,14 +967,21 @@ var (
 	notifications      = map[uint32]string{}
 	notifyDBusIDs      = map[string]uint32{}
 	notificationTokens = map[uint32]string{}
-	notifySubscribed   bool
+	// notifyReplyAction is the action whose reply a notification takes
+	// inline (KDE's inline-reply), by D-Bus ID.
+	notifyReplyAction = map[uint32]string{}
+	notifySubscribed  bool
+	// notifyCaps are the capabilities of the notification service, asked
+	// once.
+	notifyCaps map[string]bool
 )
 
 // notificationSignal handles the signals of the notifications daemon:
 // ActivationToken, which the spec sends just before ActionInvoked, holds
 // the token to present the window with as the action is invoked, which
 // Mutter's focus-stealing prevention refuses to present without (#2907),
-// as the tray's click does; ActionInvoked is a click on the notification.
+// as the tray's click does; ActionInvoked is a click on the notification,
+// or on one of its actions, and NotificationReplied an inline reply.
 func notificationSignal(signal string, params ptr) {
 	switch signal {
 	case "ActivationToken":
@@ -991,11 +998,85 @@ func notificationSignal(signal string, params ptr) {
 		child := gVariantGetChildValue(params, 0)
 		dbusID := gVariantGetUint32(child)
 		gVariantUnref(child)
-		if id, ok := notifications[dbusID]; ok {
-			withActivationToken(notificationTokens[dbusID], func() { theBackend.h.NotificationClicked(id) })
-			delete(notificationTokens, dbusID)
+		child = gVariantGetChildValue(params, 1)
+		arg := goStr(gVariantGetString(child, nil))
+		gVariantUnref(child)
+		id, ok := notifications[dbusID]
+		if !ok || arg == "inline-reply" {
+			// An inline reply itself comes as NotificationReplied.
+			return
+		}
+		withActivationToken(notificationTokens[dbusID], func() {
+			if arg == "default" {
+				theBackend.h.NotificationClicked(id)
+			} else {
+				theBackend.h.NotificationAction(id, arg, "")
+			}
+		})
+		delete(notificationTokens, dbusID)
+	case "NotificationReplied":
+		child := gVariantGetChildValue(params, 0)
+		dbusID := gVariantGetUint32(child)
+		gVariantUnref(child)
+		child = gVariantGetChildValue(params, 1)
+		text := goStr(gVariantGetString(child, nil))
+		gVariantUnref(child)
+		if id, ok := notifications[dbusID]; ok && notifyReplyAction[dbusID] != "" {
+			theBackend.h.NotificationAction(id, notifyReplyAction[dbusID], text)
 		}
 	}
+}
+
+// notifyCapabilities returns what the notification service says it can
+// do, such as "actions" and "inline-reply".
+func notifyCapabilities() map[string]bool {
+	if notifyCaps != nil {
+		return notifyCaps
+	}
+	notifyCaps = map[string]bool{}
+	res, err := dbusCall("org.freedesktop.Notifications", "/org/freedesktop/Notifications", "org.freedesktop.Notifications", "GetCapabilities", 0, "(as)")
+	if err != nil {
+		return notifyCaps
+	}
+	list := gVariantGetChildValue(res, 0)
+	for i := range gVariantNChildren(list) {
+		v := gVariantGetChildValue(list, i)
+		notifyCaps[goStr(gVariantGetString(v, nil))] = true
+		gVariantUnref(v)
+	}
+	gVariantUnref(list)
+	gVariantUnref(res)
+	return notifyCaps
+}
+
+// notifyActions returns the actions array of Notify, key and label in
+// turn, and the hints for a reply, with the action that takes the reply
+// inline, "" when none does. The service takes one inline reply; other
+// actions with input are plain buttons.
+func notifyActions(n *platform.Notification) (actions, hints []ptr, reply string) {
+	actions = []ptr{gVariantNewString(cs("default")), gVariantNewString(cs("Open"))}
+	inline := len(n.Actions) > 0 && notifyCapabilities()["inline-reply"]
+	for _, a := range n.Actions {
+		if a.Input && inline && reply == "" {
+			reply = a.ID
+			actions = append(actions, gVariantNewString(cs("inline-reply")), gVariantNewString(cs(a.Title)))
+			if a.Placeholder != "" {
+				hints = append(hints, vardictEntry("x-kde-reply-placeholder-text", gVariantNewString(cs(a.Placeholder))))
+			}
+			if a.Button != "" {
+				hints = append(hints, vardictEntry("x-kde-reply-submit-button-text", gVariantNewString(cs(a.Button))))
+			}
+			continue
+		}
+		actions = append(actions, gVariantNewString(cs(a.ID)), gVariantNewString(cs(a.Title)))
+	}
+	switch n.Level {
+	case platform.NotificationPassive:
+		hints = append(hints, vardictEntry("urgency", gVariantNewByte(0)))
+	case platform.NotificationTimeSensitive:
+		hints = append(hints, vardictEntry("urgency", gVariantNewByte(2)))
+	}
+	return actions, hints, reply
 }
 
 func (b *Backend) NotificationsSupported() bool {
@@ -1025,9 +1106,10 @@ func (b *Backend) showNotification(n *platform.Notification) error {
 			cs("ActionInvoked"), cs("/org/freedesktop/Notifications"), nil, 0, cbNotification, 0, 0)
 		gDBusConnectionSignalSubscribe(conn, cs("org.freedesktop.Notifications"), cs("org.freedesktop.Notifications"),
 			cs("ActivationToken"), cs("/org/freedesktop/Notifications"), nil, 0, cbNotification, 0, 0)
+		gDBusConnectionSignalSubscribe(conn, cs("org.freedesktop.Notifications"), cs("org.freedesktop.Notifications"),
+			cs("NotificationReplied"), cs("/org/freedesktop/Notifications"), nil, 0, cbNotification, 0, 0)
 	}
-	actions := []ptr{gVariantNewString(cs("default")), gVariantNewString(cs("Open"))}
-	var hints []ptr
+	actions, hints, reply := notifyActions(n)
 	if n.Silent {
 		hints = append(hints, gVariantNewDictEntry(gVariantNewString(cs("suppress-sound")), gVariantNewVariant(gVariantNewBoolean(true))))
 	}
@@ -1061,6 +1143,11 @@ func (b *Backend) showNotification(n *platform.Notification) error {
 	gVariantUnref(res)
 	notifications[dbusID] = n.ID
 	notifyDBusIDs[n.ID] = dbusID
+	if reply != "" {
+		notifyReplyAction[dbusID] = reply
+	} else {
+		delete(notifyReplyAction, dbusID)
+	}
 	return nil
 }
 
@@ -1072,6 +1159,7 @@ func (b *Backend) RemoveNotification(id string) {
 	delete(notifyDBusIDs, id)
 	delete(notifications, dbusID)
 	delete(notificationTokens, dbusID)
+	delete(notifyReplyAction, dbusID)
 	if res, err := dbusCall("org.freedesktop.Notifications", "/org/freedesktop/Notifications", "org.freedesktop.Notifications", "CloseNotification", tuple(gVariantNewUint32(dbusID)), ""); err == nil {
 		gVariantUnref(res)
 	}

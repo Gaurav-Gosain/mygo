@@ -3,6 +3,7 @@ package glass
 import (
 	"fmt"
 	"math"
+	"sync"
 
 	"github.com/egoist/mygo/ui"
 	"github.com/egoist/mygo/ui/shader"
@@ -95,7 +96,7 @@ func (g *Group) PaintMaterial(p *ui.Painter, box ui.Rect, _ [4]float32) {
 	if g.Tint.A > 0 {
 		tint = [4]float32{float32(g.Tint.R) / 255, float32(g.Tint.G) / 255, float32(g.Tint.B) / 255, float32(g.Tint.A) / 255 * 0.88}
 	}
-	groupShader.Draw(p, box, shader.Options{
+	groupShader().Draw(p, box, shader.Options{
 		Uniforms: map[string]any{
 			"Count":      len(rects),
 			"Rects":      groupRects(rects),
@@ -148,7 +149,22 @@ const maxGroupPanes = 8
 
 // groupShader draws the union of the panes: one bezel around the whole
 // surface, as the panes merge.
-var groupShader = shader.MustCompile(`package main
+// It compiles on first use, so that apps that draw no group link no shader
+// compiler and compile nothing as they start. A package variable holding
+// the compiled shader, or a sync.OnceValue made in one, would keep the
+// compiler linked through the package's init.
+func groupShader() *shader.Shader {
+	groupOnce.Do(func() { groupCompiled = shader.MustCompile(groupSource) })
+	return groupCompiled
+}
+
+var (
+	groupOnce     sync.Once
+	groupCompiled *shader.Shader
+)
+
+// groupSource is the source of groupShader.
+const groupSource = `package main
 
 var Count int
 var Rects [32]float
@@ -250,4 +266,4 @@ func Fragment(dst vec4, pos vec2) vec4 {
 	}
 	return vec4(c.x*a, c.y*a, c.z*a, a)
 }
-`)
+`

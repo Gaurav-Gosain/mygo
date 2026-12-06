@@ -184,6 +184,7 @@ const (
 	EventOpenShare               = 69
 	EventStackPopAttempt         = 70
 	EventSiteDataDone            = 71
+	EventNotificationAction      = 72
 )
 
 // AppInfo is the app's bundle and the system's settings, asked once at start.
@@ -1127,14 +1128,19 @@ func (m *SecretDeleteReply) Decode(r *Reader) {
 
 // Notify is a local notification; NotifyDone answers once the system has it.
 type Notify struct {
-	Req            int
-	NotificationID string
-	Title          string
-	Subtitle       string
-	Body           string
-	Group          string
-	Silent         bool
-	Level          int
+	Req                int
+	NotificationID     string
+	Title              string
+	Subtitle           string
+	Body               string
+	Group              string
+	Silent             bool
+	ActionIDs          []string
+	ActionTitles       []string
+	ActionFlags        []string
+	ActionPlaceholders []string
+	ActionButtons      []string
+	Level              int
 }
 
 func (m *Notify) Encode(w *Writer) {
@@ -1146,6 +1152,11 @@ func (m *Notify) Encode(w *Writer) {
 	w.String(m.Body)
 	w.String(m.Group)
 	w.Bool(m.Silent)
+	w.Strings(m.ActionIDs)
+	w.Strings(m.ActionTitles)
+	w.Strings(m.ActionFlags)
+	w.Strings(m.ActionPlaceholders)
+	w.Strings(m.ActionButtons)
 	w.Int(m.Level)
 }
 
@@ -3244,6 +3255,19 @@ func (m *SiteDataDoneEvent) Decode(r *Reader) {
 	m.Cookies = r.Strings()
 	m.Error = r.String()
 	m.Unsupported = r.Bool()
+}
+
+// NotificationActionEvent is the user picked an action of a notification; Text is the reply typed for an input action.
+type NotificationActionEvent struct {
+	NotificationID string
+	Action         string
+	Text           string
+}
+
+func (m *NotificationActionEvent) Decode(r *Reader) {
+	m.NotificationID = r.String()
+	m.Action = r.String()
+	m.Text = r.String()
 }
 
 // EventWaits reports whether the host waits for the reply of event op.

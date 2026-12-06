@@ -780,6 +780,11 @@ class NotifyCall(
     @JvmField var body: String = "",
     @JvmField var group: String = "",
     @JvmField var silent: Boolean = false,
+    @JvmField var actionIDs: List<String> = emptyList(),
+    @JvmField var actionTitles: List<String> = emptyList(),
+    @JvmField var actionFlags: List<String> = emptyList(),
+    @JvmField var actionPlaceholders: List<String> = emptyList(),
+    @JvmField var actionButtons: List<String> = emptyList(),
     @JvmField var level: Long = 0L,
 ) {
     constructor(r: WireReader) : this() {
@@ -790,6 +795,11 @@ class NotifyCall(
         body = r.string()
         group = r.string()
         silent = r.bool()
+        actionIDs = r.strings()
+        actionTitles = r.strings()
+        actionFlags = r.strings()
+        actionPlaceholders = r.strings()
+        actionButtons = r.strings()
         level = r.int()
     }
 }
@@ -2437,6 +2447,15 @@ object Event {
         w.strings(cookies)
         w.string(error)
         w.bool(unsupported)
+        return w.toByteArray()
+    }
+    /** the user picked an action of a notification; Text is the reply typed for an input action */
+    @JvmStatic fun notificationAction(notificationID: String, action: String, text: String): ByteArray {
+        val w = WireWriter()
+        w.uvarint(72)
+        w.string(notificationID)
+        w.string(action)
+        w.string(text)
         return w.toByteArray()
     }
 }

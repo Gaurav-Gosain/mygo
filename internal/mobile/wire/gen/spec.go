@@ -115,7 +115,12 @@ var calls = []msg{
 
 	{name: "Notify", doc: "a local notification; NotifyDone answers once the system has it",
 		args: []field{f("Req", "int"), f("NotificationID", "string"), f("Title", "string"), f("Subtitle", "string"),
-			f("Body", "string"), f("Group", "string"), f("Silent", "bool"), f("Level", "int")}},
+			f("Body", "string"), f("Group", "string"), f("Silent", "bool"),
+			// Actions, one entry each in every list. ActionFlags holds the
+			// letters of the action's options: d destructive, f foreground,
+			// a authenticate, i input. Level is NotificationLevel.
+			f("ActionIDs", "strings"), f("ActionTitles", "strings"), f("ActionFlags", "strings"),
+			f("ActionPlaceholders", "strings"), f("ActionButtons", "strings"), f("Level", "int")}},
 	{name: "RemoveNotification", args: []field{f("NotificationID", "string")}},
 	{name: "RemoveAllNotifications"},
 	{name: "KeepAwake", doc: "keeps the screen on while the app shows", args: []field{f("On", "bool")}},
@@ -331,4 +336,6 @@ var events = []msg{
 
 	{name: "SiteDataDone", doc: "the answer to a call of a website data store: Cookies are ListCookies' lines; Unsupported tells the store cannot do what was asked",
 		args: []field{f("Req", "int"), f("Cookies", "strings"), f("Error", "string"), f("Unsupported", "bool")}},
+	{name: "NotificationAction", doc: "the user picked an action of a notification; Text is the reply typed for an input action",
+		args: []field{f("NotificationID", "string"), f("Action", "string"), f("Text", "string")}},
 }

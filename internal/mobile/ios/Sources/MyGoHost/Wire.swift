@@ -717,6 +717,12 @@ public struct NotifyCall {
     public var body: String = ""
     public var group: String = ""
     public var silent: Bool = false
+    public var actionIDs: [String] = []
+    public var actionTitles: [String] = []
+    public var actionFlags: [String] = []
+    public var actionPlaceholders: [String] = []
+    public var actionButtons: [String] = []
+    public var level: Int = 0
     public init() {}
     init(_ r: inout WireReader) {
         req = r.int()
@@ -726,6 +732,12 @@ public struct NotifyCall {
         body = r.string()
         group = r.string()
         silent = r.bool()
+        actionIDs = r.strings()
+        actionTitles = r.strings()
+        actionFlags = r.strings()
+        actionPlaceholders = r.strings()
+        actionButtons = r.strings()
+        level = r.int()
     }
 }
 
@@ -2195,6 +2207,15 @@ public enum Event {
         w.int(id)
         w.int(node)
         w.string(action)
+        return w.buf
+    }
+    /// the user picked an action of a notification; Text is the reply typed for an input action
+    public static func notificationAction(notificationID: String, action: String, text: String) -> [UInt8] {
+        var w = WireWriter()
+        w.uvarint(63)
+        w.string(notificationID)
+        w.string(action)
+        w.string(text)
         return w.buf
     }
 }

@@ -388,6 +388,8 @@ export interface AndroidConfig {
   appLinks?: string[];
   /** The launcher icon of Android 8.0 and later, which the launcher masks and moves. Without it, launchers show `icon` as it is. */
   adaptiveIcon?: AndroidAdaptiveIcon;
+  /** The PNG of the small icon of the app's notifications, in the status bar. Android draws it in one color from its alpha: MyGo keeps the light, opaque parts of the image and drops its dark lines. Without it, notifications show the launcher icon. */
+  notificationIcon?: string;
   /** The color of the screen the system shows while the app starts, as `#102030` (default: the theme's). */
   splash?: string;
   /**

@@ -81,7 +81,13 @@ class MyGoActivity : ComponentActivity() {
         // the same Intent after Android ends the process.
         intent.getStringExtra("mygo.notification")?.let {
             intent.removeExtra("mygo.notification")
-            Go.send(Event.notificationClicked(it))
+            val action = intent.getStringExtra(NotificationActions.EXTRA_ACTION)
+            if (action != null) {
+                intent.removeExtra(NotificationActions.EXTRA_ACTION)
+                Go.send(Event.notificationAction(it, action, ""))
+            } else {
+                Go.send(Event.notificationClicked(it))
+            }
         }
         val data = intent.data ?: return
         if (intent.action == Intent.ACTION_VIEW) Go.send(Event.openURLs(listOf(data.toString())))

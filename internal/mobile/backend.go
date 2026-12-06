@@ -420,8 +420,31 @@ func (b *Backend) ShowNotification(n *platform.Notification, done func(error)) {
 		e.Decode(&r)
 		done(errorOf(e.Error))
 	})
-	b.call(&wire.Notify{Req: req, NotificationID: n.ID, Title: n.Title, Subtitle: n.Subtitle, Body: n.Body,
-		Group: n.Group, Silent: n.Silent}, nil)
+	m := &wire.Notify{Req: req, NotificationID: n.ID, Title: n.Title, Subtitle: n.Subtitle, Body: n.Body,
+		Group: n.Group, Silent: n.Silent, Level: int(n.Level)}
+	for _, a := range n.Actions {
+		m.ActionIDs = append(m.ActionIDs, a.ID)
+		m.ActionTitles = append(m.ActionTitles, a.Title)
+		m.ActionFlags = append(m.ActionFlags, actionFlags(a))
+		m.ActionPlaceholders = append(m.ActionPlaceholders, a.Placeholder)
+		m.ActionButtons = append(m.ActionButtons, a.Button)
+	}
+	b.call(m, nil)
+}
+
+// actionFlags are the letters the hosts read for an action's options:
+// d destructive, f foreground, a authenticate, i input.
+func actionFlags(a platform.NotificationAction) string {
+	var s []byte
+	for _, f := range []struct {
+		on bool
+		c  byte
+	}{{a.Destructive, 'd'}, {a.Foreground, 'f'}, {a.Authenticate, 'a'}, {a.Input, 'i'}} {
+		if f.on {
+			s = append(s, f.c)
+		}
+	}
+	return string(s)
 }
 
 func (b *Backend) RemoveNotification(id string) {

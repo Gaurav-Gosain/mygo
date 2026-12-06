@@ -185,6 +185,7 @@ See [Linux](distribution.md#linux).
 | `keyAlias` | | the alias of the upload key in the keystore |
 | `appLinks` | | the domains the app opens links of, as `example.com` |
 | `adaptiveIcon` | | the launcher's icon, in layers: `foreground`, a square PNG, and `background`, a color |
+| `notificationIcon` | the launcher icon | the small icon of notifications in the status bar, a PNG: its light, opaque parts make the one-color shape Android draws |
 | `splash` | the theme's | the color that shows as the app launches, as `#102030` |
 | `extractNativeLibs` | `false` | extracts the native libraries on install, so the app can exec an executable it ships as `lib<name>.so` (see [Executables](mobile/building.md#executables)) |
 | `abis` | all three | the ABIs the app is built for, as `arm64`, `arm` or `amd64`: for native modules with prebuilt libraries for some only, as an executable (see [Executables](mobile/building.md#executables)) |

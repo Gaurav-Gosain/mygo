@@ -152,6 +152,8 @@ object HostImpl : HostCalls {
             android.os.Handler(android.os.Looper.getMainLooper()).post {
                 Os.setenv("MYGO_RESOURCES", dir, true)
                 MyGoNative.start(ctx)
+                NotificationActions.goStarted = true
+                NotificationActions.flush(ctx)
             }
         }.start()
     }
@@ -627,22 +629,21 @@ object HostImpl : HostCalls {
 
     private fun post(c: NotifyCall) {
         val nm = app.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-        val channel = if (c.silent) "mygo.silent" else "mygo"
-        if (nm.getNotificationChannel(channel) == null) {
-            val ch = NotificationChannel(channel, appInfo().name, if (c.silent) NotificationManager.IMPORTANCE_LOW else NotificationManager.IMPORTANCE_DEFAULT)
-            nm.createNotificationChannel(ch)
-        }
+        val channel = NotificationActions.channel(nm, appInfo().name, c)
         val id = c.notificationID.ifEmpty { System.nanoTime().toString() }
         val open = Intent(app, MyGoActivity::class.java).putExtra("mygo.notification", id).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP)
         val pi = PendingIntent.getActivity(app, id.hashCode(), open, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
         val b = android.app.Notification.Builder(app, channel)
-            .setSmallIcon(app.applicationInfo.icon)
+            .setSmallIcon(NotificationActions.smallIcon(app))
             .setContentTitle(c.title)
             .setContentText(c.body)
             .setContentIntent(pi)
             .setAutoCancel(true)
         if (c.subtitle.isNotEmpty()) b.setSubText(c.subtitle)
         if (c.group.isNotEmpty()) b.setGroup(c.group)
+        if (c.level == 2L) b.setCategory(android.app.Notification.CATEGORY_REMINDER)
+        if (c.body.contains('\n')) b.setStyle(android.app.Notification.BigTextStyle().bigText(c.body))
+        NotificationActions.addActions(app, b, id, c)
         nm.notify(id, 0, b.build())
         Go.send(Event.notifyDone(c.req, ""))
     }

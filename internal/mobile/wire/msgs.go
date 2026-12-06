@@ -159,6 +159,7 @@ const (
 	EventTextInputEnded      = 60
 	EventAccessibilityTree   = 61
 	EventAccessibilityAction = 62
+	EventNotificationAction  = 63
 )
 
 // AppInfo is the app's bundle and the system's settings, asked once at start.
@@ -1062,13 +1063,19 @@ func (m *SecretDeleteReply) Decode(r *Reader) {
 
 // Notify is a local notification; NotifyDone answers once the system has it.
 type Notify struct {
-	Req            int
-	NotificationID string
-	Title          string
-	Subtitle       string
-	Body           string
-	Group          string
-	Silent         bool
+	Req                int
+	NotificationID     string
+	Title              string
+	Subtitle           string
+	Body               string
+	Group              string
+	Silent             bool
+	ActionIDs          []string
+	ActionTitles       []string
+	ActionFlags        []string
+	ActionPlaceholders []string
+	ActionButtons      []string
+	Level              int
 }
 
 func (m *Notify) Encode(w *Writer) {
@@ -1080,6 +1087,12 @@ func (m *Notify) Encode(w *Writer) {
 	w.String(m.Body)
 	w.String(m.Group)
 	w.Bool(m.Silent)
+	w.Strings(m.ActionIDs)
+	w.Strings(m.ActionTitles)
+	w.Strings(m.ActionFlags)
+	w.Strings(m.ActionPlaceholders)
+	w.Strings(m.ActionButtons)
+	w.Int(m.Level)
 }
 
 // Wait reports whether the caller waits for the host to run it.
@@ -2742,6 +2755,19 @@ type AccessibilityActionReply struct {
 
 func (m *AccessibilityActionReply) Encode(w *Writer) {
 	w.Bool(m.Handled)
+}
+
+// NotificationActionEvent is the user picked an action of a notification; Text is the reply typed for an input action.
+type NotificationActionEvent struct {
+	NotificationID string
+	Action         string
+	Text           string
+}
+
+func (m *NotificationActionEvent) Decode(r *Reader) {
+	m.NotificationID = r.String()
+	m.Action = r.String()
+	m.Text = r.String()
 }
 
 // EventWaits reports whether the host waits for the reply of event op.

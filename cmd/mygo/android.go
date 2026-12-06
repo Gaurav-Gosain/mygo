@@ -317,6 +317,9 @@ func androidManifest(c *Config, plugins mobilePlugins) []byte {
 `, h)
 	}
 	b.WriteString("        </activity>\n")
+	// The buttons of notifications without the app in front
+	// (NotificationActions.kt).
+	b.WriteString("        <receiver android:name=\"dev.mygo.NotificationActionReceiver\" android:exported=\"false\" />\n")
 	for _, x := range plugins.manifestApplication() {
 		b.WriteString(x + "\n")
 	}
@@ -363,6 +366,51 @@ func androidIcons(c *Config, res string) (bool, error) {
 		}
 	}
 	return true, nil
+}
+
+// notificationIconSizes are the sizes of a status bar icon, 24dp, in
+// pixels at each density.
+var notificationIconSizes = map[string]int{"mdpi": 24, "hdpi": 36, "xhdpi": 48, "xxhdpi": 72, "xxxhdpi": 96}
+
+// androidNotificationIcon writes the notification icon, white on its
+// alpha, as drawable ic_stat_mygo at each density. The Kotlin host uses it
+// when it is there.
+func androidNotificationIcon(c *Config, res string) error {
+	if c.Android.NotificationIcon == "" {
+		return nil
+	}
+	src, err := os.ReadFile(c.path(c.Android.NotificationIcon))
+	if err != nil {
+		return err
+	}
+	img, err := png.Decode(bytes.NewReader(src))
+	if err != nil {
+		return fmt.Errorf("%s: %v", c.Android.NotificationIcon, err)
+	}
+	mask := statusMask(img)
+	for density, size := range notificationIconSizes {
+		if err := writeIconPNG(filepath.Join(res, "drawable-"+density, "ic_stat_mygo.png"), resize(mask, size)); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// statusMask is img in white, opaque where img is opaque and light: the
+// dark outlines of a colour icon become the gaps of the one-colour one.
+func statusMask(img image.Image) *image.NRGBA {
+	b := img.Bounds()
+	out := image.NewNRGBA(image.Rect(0, 0, b.Dx(), b.Dy()))
+	for y := b.Min.Y; y < b.Max.Y; y++ {
+		for x := b.Min.X; x < b.Max.X; x++ {
+			c := color.NRGBAModel.Convert(img.At(x, y)).(color.NRGBA)
+			lum := (299*int(c.R) + 587*int(c.G) + 114*int(c.B)) / 1000
+			if c.A >= 128 && lum >= 80 {
+				out.SetNRGBA(x-b.Min.X, y-b.Min.Y, color.NRGBA{255, 255, 255, 255})
+			}
+		}
+	}
+	return out
 }
 
 func writeIconPNG(path string, img image.Image) error {
@@ -494,6 +542,9 @@ func (t *androidToolchain) gradle(ctx context.Context, c, dc *Config, dir, work,
 	os.RemoveAll(res)
 	hasIcon, err := androidIcons(dc, res)
 	if err != nil {
+		return err
+	}
+	if err := androidNotificationIcon(dc, res); err != nil {
 		return err
 	}
 	if dc.Android.Splash != "" {

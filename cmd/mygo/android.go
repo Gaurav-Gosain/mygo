@@ -276,6 +276,13 @@ func androidManifest(c *Config, plugins mobilePlugins) []byte {
 	for _, p := range perms {
 		fmt.Fprintf(&b, "    <uses-permission android:name=%q />\n", p)
 	}
+	if qs := plugins.manifestQueries(); len(qs) > 0 {
+		b.WriteString("    <queries>\n")
+		for _, q := range qs {
+			b.WriteString("        " + q + "\n")
+		}
+		b.WriteString("    </queries>\n")
+	}
 	theme := "Theme.MyGo"
 	if c.Android.Splash != "" {
 		theme = androidSplashTheme

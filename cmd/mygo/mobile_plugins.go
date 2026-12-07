@@ -27,7 +27,8 @@ import (
 //			"sources": ["android/*.kt"], "class": "LocationPlugin",
 //			"permissions": ["ACCESS_FINE_LOCATION"],
 //			"dependencies": ["androidx.biometric:biometric:1.1.0"],
-//			"application": ["<service android:name=\"...\" />"]
+//			"application": ["<service android:name=\"...\" />"],
+//			"queries": ["<intent><action android:name=\"...\" /></intent>"]
 //		}
 //	}}
 //
@@ -63,6 +64,10 @@ type pluginAndroid struct {
 	Dependencies []string `json:"dependencies"`
 	// Application are XML fragments the manifest's <application> takes.
 	Application []string `json:"application"`
+	// Queries are XML fragments the manifest's <queries> takes: the other
+	// apps the plugin must see on Android 11 and later, as an <intent> or a
+	// <package>.
+	Queries []string `json:"queries"`
 }
 
 // mobilePlugins are the plugins of an app, in the order of their ids.
@@ -289,6 +294,20 @@ func (ps mobilePlugins) dependencies() []string {
 			for _, d := range p.Android.Dependencies {
 				if !slices.Contains(out, d) {
 					out = append(out, d)
+				}
+			}
+		}
+	}
+	return out
+}
+
+func (ps mobilePlugins) manifestQueries() []string {
+	var out []string
+	for _, p := range ps {
+		if p.Android != nil {
+			for _, q := range p.Android.Queries {
+				if !slices.Contains(out, q) {
+					out = append(out, q)
 				}
 			}
 		}

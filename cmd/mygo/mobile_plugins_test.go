@@ -28,7 +28,7 @@ func TestMobilePlugins(t *testing.T) {
 			Android: &pluginAndroid{Sources: []string{"android/*.kt"}, Class: "APlugin", Permissions: []string{"CAMERA"}, Dependencies: []string{"x:y:1"}}},
 		{ID: "b", dir: dir,
 			IOS:     &pluginIOS{Class: "BPlugin", Frameworks: []string{"CoreLocation", "Photos"}, InfoPlist: map[string]any{"UIBackgroundModes": []any{"fetch"}}},
-			Android: &pluginAndroid{Class: "BPlugin", Dependencies: []string{"x:y:1", "z:w:2"}, Application: []string{"<service />"}}},
+			Android: &pluginAndroid{Class: "BPlugin", Dependencies: []string{"x:y:1", "z:w:2"}, Application: []string{"<service />"}, Queries: []string{"<intent />"}}},
 	}
 	swift := t.TempDir()
 	if err := ps.writeSwift(swift); err != nil {
@@ -66,6 +66,9 @@ func TestMobilePlugins(t *testing.T) {
 	m := string(androidManifest(&Config{}, ps))
 	if !strings.Contains(m, "android.permission.CAMERA") || !strings.Contains(m, "<service />") {
 		t.Errorf("manifest: %s", m)
+	}
+	if q, app := strings.Index(m, "<queries>\n        <intent />\n    </queries>"), strings.Index(m, "<application"); q < 0 || q > app {
+		t.Errorf("manifest: the queries are not before <application>: %s", m)
 	}
 	// A package may not reach outside itself.
 	bad := &mobilePlugin{ID: "c", dir: dir}

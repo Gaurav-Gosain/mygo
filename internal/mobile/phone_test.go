@@ -373,6 +373,38 @@ func TestFourFingers(t *testing.T) {
 	}
 }
 
+// Each finger reaches the content as touches too, for the views that follow
+// it, and its pointer events name a finger as their device; a mouse's
+// press does neither.
+func TestFingersAsTouches(t *testing.T) {
+	b, h := startBackend(t)
+	w, wh := surfaceWindow(t, b, h)
+	for _, p := range []string{"down", "move", "up"} {
+		onMain(b, func() {
+			w.s.touch(&wire.TouchEvent{ID: w.id, Pointer: 3, Phase: p, Kind: "touch", X: 40, Y: 100 + 10*float64(len(p))})
+		})
+	}
+	onMain(b, func() {
+		w.s.touch(&wire.TouchEvent{ID: w.id, Pointer: 0, Phase: "down", Kind: "mouse", X: 5, Y: 5, Buttons: 1})
+	})
+	for _, k := range []platform.SurfaceEventKind{platform.TouchDown, platform.TouchMove, platform.TouchUp} {
+		if n := wh.kinds(k); n != 1 {
+			t.Errorf("kind %d: %d events, want 1", k, n)
+		}
+	}
+	wh.mu.Lock()
+	defer wh.mu.Unlock()
+	var presses []platform.PointerKind
+	for _, e := range wh.events {
+		if e.Kind == platform.PointerDown {
+			presses = append(presses, e.Pointer)
+		}
+	}
+	if len(presses) != 2 || presses[0] != platform.PointerTouch || presses[1] == platform.PointerTouch {
+		t.Errorf("presses by %v, want a finger's, then a mouse's", presses)
+	}
+}
+
 // The frame rate the content asks for reaches the host, for its display link
 // to tick as often, and 0 has it tick at the display's rate again.
 func TestFrameRateReachesHost(t *testing.T) {

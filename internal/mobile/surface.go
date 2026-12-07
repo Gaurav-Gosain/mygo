@@ -380,6 +380,11 @@ func (s *surface) touch(e *wire.TouchEvent) {
 		s.mouse(e)
 		return
 	}
+	if k, ok := fingerKinds[e.Phase]; ok {
+		// Each finger for the views that follow it (ui.Element.Touches),
+		// besides the pointer events made of the fingers below.
+		s.send(platform.SurfaceEvent{Kind: k, ID: uint64(e.Pointer), X: e.X, Y: e.Y, Pressure: e.Pressure})
+	}
 	switch e.Phase {
 	case "down":
 		s.fingers[e.Pointer] = [2]float64{e.X, e.Y}
@@ -407,8 +412,8 @@ func (s *surface) touch(e *wire.TouchEvent) {
 		} else {
 			s.taps = 1
 		}
-		s.send(platform.SurfaceEvent{Kind: platform.PointerMove, X: e.X, Y: e.Y, Touch: true})
-		s.send(platform.SurfaceEvent{Kind: platform.PointerDown, X: e.X, Y: e.Y, Clicks: s.taps, Touch: true})
+		s.send(platform.SurfaceEvent{Kind: platform.PointerMove, X: e.X, Y: e.Y, Touch: true, Pointer: platform.PointerTouch})
+		s.send(platform.SurfaceEvent{Kind: platform.PointerDown, X: e.X, Y: e.Y, Clicks: s.taps, Touch: true, Pointer: platform.PointerTouch})
 	case "move":
 		if _, ok := s.fingers[e.Pointer]; !ok {
 			return
@@ -418,14 +423,14 @@ func (s *surface) touch(e *wire.TouchEvent) {
 			d := s.spread()
 			if s.pinchDist > 0 && d > 0 {
 				cx, cy := s.center()
-				s.send(platform.SurfaceEvent{Kind: platform.PointerMove, X: cx, Y: cy, Touch: true})
-				s.send(platform.SurfaceEvent{Kind: platform.PointerZoom, X: cx, Y: cy, Scale: d / s.pinchDist, Touch: true})
+				s.send(platform.SurfaceEvent{Kind: platform.PointerMove, X: cx, Y: cy, Touch: true, Pointer: platform.PointerTouch})
+				s.send(platform.SurfaceEvent{Kind: platform.PointerZoom, X: cx, Y: cy, Scale: d / s.pinchDist, Touch: true, Pointer: platform.PointerTouch})
 			}
 			s.pinchDist = d
 			return
 		}
 		if s.touching && e.Pointer == s.primary {
-			s.send(platform.SurfaceEvent{Kind: platform.PointerMove, X: e.X, Y: e.Y, Touch: true})
+			s.send(platform.SurfaceEvent{Kind: platform.PointerMove, X: e.X, Y: e.Y, Touch: true, Pointer: platform.PointerTouch})
 		}
 	case "up", "cancel":
 		delete(s.fingers, e.Pointer)
@@ -442,18 +447,26 @@ func (s *surface) touch(e *wire.TouchEvent) {
 			s.cancel()
 			return
 		}
-		s.send(platform.SurfaceEvent{Kind: platform.PointerUp, X: e.X, Y: e.Y, Clicks: s.taps, Touch: true})
-		s.send(platform.SurfaceEvent{Kind: platform.PointerLeave, Touch: true})
+		s.send(platform.SurfaceEvent{Kind: platform.PointerUp, X: e.X, Y: e.Y, Clicks: s.taps, Touch: true, Pointer: platform.PointerTouch})
+		s.send(platform.SurfaceEvent{Kind: platform.PointerLeave, Touch: true, Pointer: platform.PointerTouch})
 		s.lastTapX, s.lastTapY, s.lastTapTime = e.X, e.Y, e.Time
 	}
+}
+
+// fingerKinds are the touch events of a finger's phases.
+var fingerKinds = map[string]platform.SurfaceEventKind{
+	"down":   platform.TouchDown,
+	"move":   platform.TouchMove,
+	"up":     platform.TouchUp,
+	"cancel": platform.TouchCancel,
 }
 
 // cancel ends the finger's press without a click: it lets go far outside
 // what it pressed.
 func (s *surface) cancel() {
 	s.touching = false
-	s.send(platform.SurfaceEvent{Kind: platform.PointerUp, X: -1e6, Y: -1e6, Touch: true, Canceled: true})
-	s.send(platform.SurfaceEvent{Kind: platform.PointerLeave, Touch: true})
+	s.send(platform.SurfaceEvent{Kind: platform.PointerUp, X: -1e6, Y: -1e6, Touch: true, Pointer: platform.PointerTouch, Canceled: true})
+	s.send(platform.SurfaceEvent{Kind: platform.PointerLeave, Touch: true, Pointer: platform.PointerTouch})
 	s.taps = 0
 }
 

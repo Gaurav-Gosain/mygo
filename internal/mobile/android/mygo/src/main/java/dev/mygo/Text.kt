@@ -298,9 +298,23 @@ object Text {
         val r = RegisterFontReply()
         try {
             val f = File.createTempFile("font", ".ttf", HostImpl.app.cacheDir)
-            f.writeBytes(c.data)
-            val face = Typeface.createFromFile(f)
-            f.delete()
+            // Typeface.createFromFile gives the default face for data it
+            // cannot read, and the text then draws in the wrong font with
+            // no error. A Builder with no fallback gives null instead.
+            val face = try {
+                f.writeBytes(c.data)
+                Typeface.Builder(f).build()
+            } finally {
+                f.delete()
+            }
+            if (face == null) {
+                r.error = if (isWoff(c.data)) {
+                    "mygo: Android cannot read WOFF or WOFF2 fonts: register TrueType or OpenType data"
+                } else {
+                    "mygo: Android cannot read this font data"
+                }
+                return r
+            }
             val family = c.family.ifEmpty { "font${registered.size + 1}" }
             registered.getOrPut(family) { ArrayList() }.add(face)
             faces.clear()
@@ -309,5 +323,12 @@ object Text {
             r.error = "mygo: ${e.message}"
         }
         return r
+    }
+
+    /** Whether data is a WOFF or WOFF2 font, by its signature. */
+    private fun isWoff(data: ByteArray): Boolean {
+        if (data.size < 4) return false
+        val sig = String(data, 0, 4, Charsets.ISO_8859_1)
+        return sig == "wOFF" || sig == "wOF2"
     }
 }

@@ -564,7 +564,14 @@ class SurfaceWindow(context: Context, id: Long) : HostWindow(context, id) {
         }
 
         private fun key(code: Int, e: KeyEvent, down: Boolean): Boolean {
-            val name = keyNames[code] ?: e.unicodeChar.takeIf { it > 0 }?.let { String(Character.toChars(it)) } ?: return false
+            // A chord with Control or Alt types no character: its unicodeChar
+            // is 0. It is named by the character the key types with no
+            // modifier, so Ctrl+Shift+A comes as "a" with Ctrl and Shift, and
+            // Ctrl+= as "=" with Ctrl, as the other hosts name them.
+            val name = keyNames[code]
+                ?: e.unicodeChar.takeIf { it > 0 }?.let { String(Character.toChars(it)) }
+                ?: e.getUnicodeChar(0).takeIf { it > 0 }?.let { String(Character.toChars(it)) }
+                ?: return false
             var mods = 0L
             if (e.isShiftPressed) mods = mods or 1
             if (e.isCtrlPressed) mods = mods or 2
@@ -583,7 +590,10 @@ class SurfaceWindow(context: Context, id: Long) : HostWindow(context, id) {
             // at a key with the cursor after it, so the key, typed in the
             // middle of the word, came at its end.
             if (types && input.markStart >= 0) edit(Event.textSelect(wid, input.selStart, input.selEnd))
-            val r = Go.ask(Event.key(wid, down, name, text, mods, e.repeatCount > 0)) ?: return false
+            // The text goes with the key only when this view does not type
+            // it: Go then gives it to the content as text, as a key on a
+            // view with no input connection, as a terminal, types nothing.
+            val r = Go.ask(Event.key(wid, down, name, if (types) "" else text, mods, e.repeatCount > 0)) ?: return false
             val handled = KeyReply(r).handled
             if (types) {
                 edit(Event.textReplace(wid, false, 0, 0, text))

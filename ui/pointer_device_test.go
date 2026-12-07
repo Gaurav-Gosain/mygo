@@ -88,6 +88,27 @@ func TestPointerDevice(t *testing.T) {
 	tt.Release(60, 60)
 }
 
+// An element that observes its input sees the device of a press and a
+// release as the handler does, so a view can tell a finger from a mouse.
+func TestObservedPointerDevice(t *testing.T) {
+	var seen []InputEvent
+	tt := NewTester(func(c *Context) {
+		Box(c).Size(100, 100).ObserveInput(func(ev InputEvent) {
+			if ev.Kind == InputPointerDown || ev.Kind == InputPointerUp {
+				seen = append(seen, ev)
+			}
+		})
+	}, 200, 200)
+	tt.Frame()
+	tt.UsePointer(PointerPen, 0.25)
+	tt.Press(40, 40)
+	tt.Release(40, 40)
+	tt.Frame()
+	if len(seen) != 2 || seen[0].Pointer != PointerPen || seen[0].Pressure != 0.25 || seen[1].Pointer != PointerPen {
+		t.Errorf("observed %+v, want a pen's press at 0.25 and its release", seen)
+	}
+}
+
 // WriteClipboardThen tells whether the text got on the clipboard, a
 // moment later, and the view builds anew with it.
 func TestWriteClipboardThen(t *testing.T) {

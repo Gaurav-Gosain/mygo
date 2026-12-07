@@ -273,6 +273,8 @@ func (rt *engine) observePointer(ev InputEvent) {
 	if rt.observers == 0 {
 		return
 	}
+	// The device, as deliver tells it to the handler.
+	ev.Pointer, ev.Pressure = rt.pointerType, rt.pressure
 	chain := rt.appendHitChain(rt.observeBuf[:0], rt.pointerX, rt.pointerY)
 	rt.observe(chain, ev)
 }

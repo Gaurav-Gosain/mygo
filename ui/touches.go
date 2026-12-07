@@ -72,9 +72,9 @@ const (
 // The fingers still do what they do without it, which apps that do not ask
 // see alone: a tap clicks, one finger scrolls, two pinch. The window
 // follows its fingers once a view asks: those down before, and lifting
-// later, are not told of. Windows, Linux and browsers report touches;
-// macOS has no touchscreens, and a trackpad's fingers, which are not points
-// on the screen, report none. Elements asking for them get a frame
+// later, are not told of. Windows, Linux, browsers, Android and iOS
+// report touches; macOS has no touchscreens, and a trackpad's fingers,
+// which are not points on the screen, report none. Elements asking for them get a frame
 // whenever a finger lands, moves or lifts.
 func (e *node) Touches() []Touch {
 	if !e.hasState() || e.disabled() {

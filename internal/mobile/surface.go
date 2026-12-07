@@ -543,6 +543,9 @@ var keys = map[string]platform.Key{
 	"Space": platform.KeySpace, "Delete": platform.KeyDelete, "Home": platform.KeyHome, "End": platform.KeyEnd,
 	"PageUp": platform.KeyPageUp, "PageDown": platform.KeyPageDown, "ArrowLeft": platform.KeyLeft,
 	"ArrowRight": platform.KeyRight, "ArrowUp": platform.KeyUp, "ArrowDown": platform.KeyDown,
+	"-": platform.KeyMinus, "=": platform.KeyEqual, ",": platform.KeyComma, ".": platform.KeyPeriod,
+	"/": platform.KeySlash, ";": platform.KeySemicolon, "'": platform.KeyQuote, "[": platform.KeyBracketLeft,
+	"]": platform.KeyBracketRight, "\\": platform.KeyBackslash, "`": platform.KeyBackquote,
 }
 
 func keyOf(name string) platform.Key {

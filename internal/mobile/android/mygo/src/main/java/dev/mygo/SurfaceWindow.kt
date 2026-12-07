@@ -564,7 +564,14 @@ class SurfaceWindow(context: Context, id: Long) : HostWindow(context, id) {
         }
 
         private fun key(code: Int, e: KeyEvent, down: Boolean): Boolean {
-            val name = keyNames[code] ?: e.unicodeChar.takeIf { it > 0 }?.let { String(Character.toChars(it)) } ?: return false
+            // A chord with Control or Alt types no character: its unicodeChar
+            // is 0. It is named by the character the key types with no
+            // modifier, so Ctrl+Shift+A comes as "a" with Ctrl and Shift, and
+            // Ctrl+= as "=" with Ctrl, as the other hosts name them.
+            val name = keyNames[code]
+                ?: e.unicodeChar.takeIf { it > 0 }?.let { String(Character.toChars(it)) }
+                ?: e.getUnicodeChar(0).takeIf { it > 0 }?.let { String(Character.toChars(it)) }
+                ?: return false
             var mods = 0L
             if (e.isShiftPressed) mods = mods or 1
             if (e.isCtrlPressed) mods = mods or 2

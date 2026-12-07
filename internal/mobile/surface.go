@@ -548,6 +548,20 @@ var keys = map[string]platform.Key{
 	"]": platform.KeyBracketRight, "\\": platform.KeyBackslash, "`": platform.KeyBackquote,
 }
 
+// typesText tells that a key event carries text to type: printable text,
+// with no Control or Meta held.
+func typesText(e wire.KeyEvent) bool {
+	if e.Text == "" || platform.Modifiers(e.Mods)&(platform.ModCtrl|platform.ModSuper) != 0 {
+		return false
+	}
+	for _, r := range e.Text {
+		if r < 0x20 || r == 0x7f {
+			return false
+		}
+	}
+	return true
+}
+
 func keyOf(name string) platform.Key {
 	if k, ok := keys[name]; ok {
 		return k
@@ -685,6 +699,12 @@ func (b *Backend) handleSurface(op uint64, r *wire.Reader, w *wire.Writer) bool 
 			}
 			k := keyOf(e.Key)
 			reply.Handled = s.send(platform.SurfaceEvent{Kind: kind, Key: k, PhysicalKey: k, Mods: platform.Modifiers(e.Mods), Repeat: e.Repeated})
+			// A key the host did not type as text, as on a view with no
+			// input connection, types its text here, unless the content
+			// took the key or it is a chord.
+			if e.Down && !reply.Handled && typesText(e) {
+				reply.Handled = s.send(platform.SurfaceEvent{Kind: platform.TextInput, Text: e.Text})
+			}
 		}
 		reply.Encode(w)
 	case wire.EventBackGesture:

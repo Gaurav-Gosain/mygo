@@ -590,7 +590,10 @@ class SurfaceWindow(context: Context, id: Long) : HostWindow(context, id) {
             // at a key with the cursor after it, so the key, typed in the
             // middle of the word, came at its end.
             if (types && input.markStart >= 0) edit(Event.textSelect(wid, input.selStart, input.selEnd))
-            val r = Go.ask(Event.key(wid, down, name, text, mods, e.repeatCount > 0)) ?: return false
+            // The text goes with the key only when this view does not type
+            // it: Go then gives it to the content as text, as a key on a
+            // view with no input connection, as a terminal, types nothing.
+            val r = Go.ask(Event.key(wid, down, name, if (types) "" else text, mods, e.repeatCount > 0)) ?: return false
             val handled = KeyReply(r).handled
             if (types) {
                 edit(Event.textReplace(wid, false, 0, 0, text))

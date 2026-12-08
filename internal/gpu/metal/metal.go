@@ -695,25 +695,43 @@ func (r *Renderer) makePipelines(f *formatState) (err error) {
 			release(&f.blurPipe)
 		}
 	}()
-	if f.pipeline, err = r.newPipeline(lib, "ps", f.format, blendOver); err != nil {
-		return err
+	// Each pipeline is a compile of its own, a tenth of a second or more
+	// with Metal's caches cold, as after an install: made one after the
+	// other, they held the first frame half a second. Metal compiles them
+	// at once, and the device is safe from any thread.
+	jobs := []struct {
+		pipe *id
+		make func() (id, error)
+	}{
+		{&f.pipeline, func() (id, error) { return r.newPipeline(lib, "ps", f.format, blendOver) }},
+		{&f.holePipe, func() (id, error) { return r.newPipeline(lib, "ps", f.format, blendHole) }},
+		{&f.downPipe, func() (id, error) { return r.passPipeline(lib, "down", f.format) }},
+		{&f.blurPipe, func() (id, error) { return r.passPipeline(lib, "blur", f.format) }},
 	}
-	if f.holePipe, err = r.newPipeline(lib, "ps", f.format, blendHole); err != nil {
-		return err
+	if !r.coresBlend(f.format) {
+		jobs = append(jobs, struct {
+			pipe *id
+			make func() (id, error)
+		}{&f.opaquePipe, func() (id, error) { return r.newPipeline(lib, "ps", f.format, blendNone) }})
+	}
+	errs := make([]error, len(jobs))
+	var wg sync.WaitGroup
+	for i, j := range jobs {
+		wg.Go(func() { pool(func() { *j.pipe, errs[i] = j.make() }) })
+	}
+	wg.Wait()
+	for _, e := range errs {
+		if e != nil {
+			return e
+		}
 	}
 	if r.coresBlend(f.format) {
 		// The cores draw with the pipeline the frame already uses (see
 		// coresBlend); what they lose is the tile-based win of writing
 		// without blending.
 		f.opaquePipe = send(f.pipeline, "retain")
-	} else if f.opaquePipe, err = r.newPipeline(lib, "ps", f.format, blendNone); err != nil {
-		return err
 	}
-	if f.downPipe, err = r.passPipeline(lib, "down", f.format); err != nil {
-		return err
-	}
-	f.blurPipe, err = r.passPipeline(lib, "blur", f.format)
-	return err
+	return nil
 }
 
 // SetWide has the frames drawn from now on show the colors of scenes

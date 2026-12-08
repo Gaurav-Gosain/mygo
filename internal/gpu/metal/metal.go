@@ -661,8 +661,13 @@ func (r *Renderer) initGPU() error {
 	return nil
 }
 
-// makePipelines makes the pipelines of f's format, or none.
+// makePipelines makes the pipelines of f's format, or none, or takes
+// those Prewarm made.
 func (r *Renderer) makePipelines(f *formatState) (err error) {
+	if r.lib == 0 && r.source == "" && r.takeWarm(f) {
+		r.startPipelines(f)
+		return nil
+	}
 	if r.lib == 0 {
 		var errObj id
 		var lib id
@@ -680,12 +685,15 @@ func (r *Renderer) makePipelines(f *formatState) (err error) {
 		}
 		r.lib = lib
 	}
-	lib := r.lib
-	defer func() {
-		if err == nil {
-			r.startPipelines(f)
-		}
-	}()
+	if err = r.buildPipelines(r.lib, f); err == nil {
+		r.startPipelines(f)
+	}
+	return err
+}
+
+// buildPipelines makes the general pipelines of f's format from lib, or
+// none.
+func (r *Renderer) buildPipelines(lib id, f *formatState) (err error) {
 	defer func() {
 		if err != nil {
 			release(&f.pipeline)

@@ -1727,6 +1727,7 @@ type Surface struct {
 
 	mu          sync.Mutex
 	requests    int
+	asked       int
 	frames      int
 	pixels      []byte
 	pixW        int
@@ -1815,7 +1816,15 @@ func (s *Surface) FrameRate() float64 {
 func (s *Surface) RequestFrame() {
 	s.mu.Lock()
 	s.requests++
+	s.asked++
 	s.mu.Unlock()
+}
+
+// FrameRequests returns how many times a frame was asked for.
+func (s *Surface) FrameRequests() int {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	return s.asked
 }
 
 func (s *Surface) PresentPixels(pix []byte, stride, width, height int) {

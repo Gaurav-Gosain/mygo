@@ -156,14 +156,17 @@ func pageGet[T any](w *Window, fn func(n platform.Window) T) T {
 
 // Invalidate redraws the window's Content, as after a change of the state
 // its user interface shows. It is safe from any goroutine; calls made
-// before the next frame make one frame. It does nothing for a web page.
+// before the next frame make one frame, and wake the main thread once.
+// It does nothing for a web page.
 func (w *Window) Invalidate() {
-	if !w.content || !w.invalidating.CompareAndSwap(false, true) {
+	if !w.content || w.frameAsked.Load() || !w.invalidating.CompareAndSwap(false, true) {
 		return
 	}
 	postMain(func() {
 		w.invalidating.Store(false)
-		w.contentChanged()
+		if w.contentChanged() {
+			w.frameAsked.Store(true)
+		}
 	})
 }
 
@@ -196,15 +199,17 @@ func (w *Window) Update(fn func()) {
 }
 
 // contentChanged asks the Content for a frame built anew, on the main
-// thread, after the app changed its state.
-func (w *Window) contentChanged() {
+// thread, after the app changed its state. It reports whether it asked.
+func (w *Window) contentChanged() bool {
 	switch {
 	case w.conn == nil || w.native == nil:
+		return false
 	case w.conn.Changed != nil:
 		w.conn.Changed()
 	default:
 		w.conn.Surface.RequestFrame()
 	}
+	return true
 }
 
 // captureContent renders the Content into a PNG image.
@@ -239,6 +244,7 @@ func (w *Window) captureContent() ([]byte, error) {
 // OnFileDrop, when it has listeners.
 func (h *windowHandler) SurfaceEvent(ev platform.SurfaceEvent) bool {
 	if ev.Kind == platform.SurfaceFrame {
+		h.w.frameAsked.Store(false)
 		framing := h.w.framing
 		h.w.framing = true
 		defer func() {

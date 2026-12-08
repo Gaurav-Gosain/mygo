@@ -392,6 +392,10 @@ type Window struct {
 	conn         *surface.Conn
 	devTools     bool
 	invalidating atomic.Bool
+	// frameAsked tells that Invalidate asked for a frame that has yet to
+	// start: later calls need not wake the main thread, as that frame
+	// builds the state they changed.
+	frameAsked atomic.Bool
 	// userScripts are the scripts the window's pages run at document
 	// start: the bridge, the preferences and the preload script. Main
 	// thread only.

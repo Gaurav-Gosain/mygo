@@ -282,6 +282,35 @@ func TestContentInvalidateAndUpdate(t *testing.T) {
 	}
 }
 
+// TestContentInvalidateWaitsForItsFrame checks that Invalidate asks for
+// one frame however often it is called before that frame, as a terminal
+// writing output calls it, and asks for a frame again after it.
+func TestContentInvalidateWaitsForItsFrame(t *testing.T) {
+	n := 0
+	view := func(c *ui.Context) { ui.Textf(c, "n = %d", n) }
+	w, _, s := contentWindow(t, view)
+	asked := s.FrameRequests()
+	for range 10 {
+		w.Invalidate()
+		onMain(func() {})
+	}
+	if got := s.FrameRequests() - asked; got != 1 {
+		t.Errorf("ten Invalidate calls before a frame asked for %d frames, want 1", got)
+	}
+	before := s.Frames()
+	onMain(func() { s.Frame() })
+	if s.Frames() != before+1 {
+		t.Fatalf("the frame Invalidate asked for drew %d frames", s.Frames()-before)
+	}
+	n = 1
+	w.Invalidate()
+	onMain(func() {})
+	onMain(func() { s.Frame() })
+	if s.Frames() != before+2 {
+		t.Errorf("Invalidate after a frame drew %d frames, want 1", s.Frames()-before-1)
+	}
+}
+
 // TestContentTitleBar checks that native UI gets the room the window
 // controls of a hidden title bar take, and a frame when it changes.
 func TestContentTitleBar(t *testing.T) {

@@ -134,6 +134,8 @@ var ct struct {
 	fontGetXHeight        func(font uintptr) float64
 	fontGetUnitsPerEm     func(font uintptr) uint32
 	fontCopyTable         func(font uintptr, tag uint32, options uint32) uintptr
+	fontGetGlyphsForChars func(font uintptr, chars *uint16, glyphs *uint16, n int) bool
+	fontGetAdvances       func(font uintptr, orientation int, glyphs *uint16, advances *cgSize, n int) float64
 	fontCreatePath        func(font uintptr, glyph uint16, matrix uintptr) uintptr
 	dataGetLength         func(data uintptr) int
 	dataGetBytePtr        func(data uintptr) *byte
@@ -240,6 +242,8 @@ func loadCoreText() error {
 	bind(text, &ct.fontGetXHeight, "CTFontGetXHeight")
 	bind(text, &ct.fontGetUnitsPerEm, "CTFontGetUnitsPerEm")
 	bind(text, &ct.fontCopyTable, "CTFontCopyTable")
+	bind(text, &ct.fontGetGlyphsForChars, "CTFontGetGlyphsForCharacters")
+	bind(text, &ct.fontGetAdvances, "CTFontGetAdvancesForGlyphs")
 	bind(text, &ct.fontCreatePath, "CTFontCreatePathForGlyph")
 	bind(cg, &ct.pathApply, "CGPathApply")
 	bind(cg, &ct.pathRelease, "CGPathRelease")
@@ -459,6 +463,8 @@ type coreText struct {
 	textSeed maphash.Seed
 	// numbers holds what fonts shape numbers into (shapeNumber).
 	numbers map[numberKey]*numberFont
+	// aloneSets holds what fonts shaping may change (alone).
+	aloneSets map[aloneSetKey]*aloneSet
 	// wrapFonts holds what wrapping keeps for fonts (wrapKept).
 	wrapFonts map[uintptr]*wrapFont
 	frame     uint64
@@ -2158,6 +2164,7 @@ func (e *coreText) forgetFonts() {
 	clear(e.bands)
 	clear(e.numbers)
 	clear(e.wrapFonts)
+	clear(e.aloneSets)
 	e.dropScratch()
 }
 

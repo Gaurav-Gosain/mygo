@@ -8,7 +8,16 @@ type aloneEngine interface {
 	// alone returns the glyph of r in f, and whether shaping text in f
 	// with features gives r that glyph and its advance wherever it stands
 	// among such characters.
-	alone(f *Font, features string, r rune) (id uint32, ok bool)
+	alone(f *Font, features, lang string, r rune) (id uint32, ok bool)
+}
+
+// hbDefaultFeatures are the features HarfBuzz applies to horizontal text
+// of the default shaper (hb-ot-shape.cc), but for mark and mkmk, which
+// only attach marks. Pango adds none of its own to them, and Core Text
+// applies none beyond them to Latin text by default.
+var hbDefaultFeatures = [...]string{
+	"abvm", "blwm", "ccmp", "locl", "rlig", "rvrn", "ltra", "ltrm",
+	"calt", "clig", "curs", "dist", "kern", "liga", "rclt",
 }
 
 // aloneTable holds, for a style, each character's glyph alone and whether
@@ -22,6 +31,14 @@ type aloneTable struct {
 type aloneGlyph struct {
 	known, ok bool
 	g         Glyph
+	adv       float64 // g's advance, as exactly as the engine adds it up
+}
+
+// aloneAdvancer is an aloneEngine that adds up advances more exactly than
+// a Glyph holds them, as Core Text does in doubles: Alone adds up the
+// advances it gives, so that its glyphs take the positions shaping gives.
+type aloneAdvancer interface {
+	aloneAdvance(f *Font, id uint32) float64
 }
 
 // aloneRune tells whether alone considers r: a Latin character, not a
@@ -60,12 +77,13 @@ func (s *System) Alone(text []rune, style Style, glyph func(Glyph)) bool {
 			return false
 		}
 	}
-	x := float32(0)
+	x := 0.0
 	for i, r := range text {
-		g := t.glyph(s, style, r).g
+		a := t.glyph(s, style, r)
+		g := a.g
 		g.Cluster = i
-		g.X += x
-		x += g.Advance
+		g.X = float32(float64(g.X) + x)
+		x += a.adv
 		glyph(g)
 	}
 	return true
@@ -122,7 +140,7 @@ func (s *System) aloneGlyph(style Style, r rune) aloneGlyph {
 		return a
 	}
 	f := s.font(style)
-	id, ok := s.engine().(aloneEngine).alone(f, style.Features, r)
+	id, ok := s.engine().(aloneEngine).alone(f, style.Features, style.Lang, r)
 	if !ok {
 		return a
 	}
@@ -136,6 +154,9 @@ func (s *System) aloneGlyph(style Style, r rune) aloneGlyph {
 		return a
 	}
 	g.X += l.Lines[0].X
-	a.g, a.ok = g, true
+	a.g, a.ok, a.adv = g, true, float64(g.Advance)
+	if e, ok := s.engine().(aloneAdvancer); ok {
+		a.adv = e.aloneAdvance(f, id)
+	}
 	return a
 }

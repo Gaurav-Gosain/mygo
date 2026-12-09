@@ -304,6 +304,47 @@ func TestTrimDrawables(t *testing.T) {
 	})
 }
 
+// TestTrimReleasesQueue checks that trimming lets go of the command queue,
+// which holds the Metal driver's memory for render passes, and that the next
+// frame makes it again and draws as before.
+func TestTrimReleasesQueue(t *testing.T) {
+	if err := load(); err != nil {
+		t.Skip("no Metal:", err)
+	}
+	var layer id
+	pool(func() { layer = send(class("CALayer"), "new") })
+	if layer == 0 {
+		t.Skip("no Core Animation")
+	}
+	defer pool(func() { release(&layer) })
+	r, err := New(uintptr(layer))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer r.Release()
+	s := gputest.Scene()
+	for i := range 2 {
+		pix, err := r.renderOffscreen(s)
+		if err != nil {
+			t.Fatal(err)
+		}
+		gputest.Compare(t, "metal-on-demand", pix, s.Width*4, s)
+		if r.queue == 0 {
+			t.Fatalf("frame %d drew without a command queue", i)
+		}
+		pool(func() {
+			r.fit(s.Width, s.Height, 1)
+			r.trim()
+		})
+		if r.queue != 0 {
+			t.Fatal("trimming kept the command queue")
+		}
+		if r.sampler == 0 || r.empty == 0 {
+			t.Fatal("trimming let go of the sampler or the empty texture, which the next frame does not make again")
+		}
+	}
+}
+
 // TestOccludedTrim checks that a window nothing of which shows gives back
 // its drawables occludedTrimAfter after its last frame, rather than
 // trimAfter, and has nothing more to give back once it did (#2040).

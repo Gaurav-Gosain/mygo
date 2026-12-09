@@ -132,7 +132,7 @@ func cursorOf(shape int) ui.Cursor {
 func (t *Terminal) viewOf(c *ui.Context) *view {
 	if t.v == nil {
 		t.v = &view{t: t, blinkStart: time.Now()}
-		t.v.shaped.init(4096)
+		t.v.shaped.init(4096, shapedGlyphs(80, 24))
 	}
 	v := t.v
 	if v.services != c.Services() {

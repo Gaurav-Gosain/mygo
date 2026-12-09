@@ -94,7 +94,12 @@ type Glyph struct {
 // cluster are next to each other.
 func Shape(s string, f Font) []Glyph {
 	l := text.Shared().Shape(text.Params{Text: s, Style: f.style(), NoWrap: true, KeepSpaces: true})
-	var out []Glyph
+	n := 0
+	for _, line := range l.Lines {
+		n += len(line.Glyphs)
+	}
+	// Of the glyphs' own size: a terminal keeps what Shape gives.
+	out := make([]Glyph, 0, n)
 	for _, line := range l.Lines {
 		for _, g := range line.Glyphs {
 			out = append(out, Glyph{Cluster: g.Cluster, Runes: g.Runes, X: line.X + g.X, Advance: g.Advance, RTL: g.RTL, font: g.Font, id: g.ID, thick: f.Thicken, flat: f.Antialiased, y: g.Y - line.Baseline})

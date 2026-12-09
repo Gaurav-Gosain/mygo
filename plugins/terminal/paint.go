@@ -119,7 +119,14 @@ func (v *view) layout(r ui.Rect, scale float32) {
 	v.ox, v.oy = int(math.Round(float64(px*scale))), int(math.Round(float64(py*scale)))
 	w, h := int(math.Round(float64(r.W*scale)))-2*v.ox, int(math.Round(float64(r.H*scale)))-2*v.oy
 	v.cols, v.rows = max(w/v.cellW, 1), max(h/v.cellH, 1)
+	v.shaped.limit(shapedGlyphs(v.cols, v.rows))
 }
+
+// shapedGlyphs is how many glyphs the cache of shaped text of a view of
+// cols×rows cells holds: four screens of them, and no fewer than 32768
+// (about 1.5 MB), so that paging back and forth through output a few
+// screens long shapes it once.
+func shapedGlyphs(cols, rows int) int { return max(4*cols*rows, 1<<15) }
 
 const asciiPrintable = " !\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~"
 
@@ -1101,11 +1108,15 @@ func bar(sb vt.Scrollbar, box ui.Rect) ui.Scrollbar {
 	return ui.Scrollbar{Box: box, View: float32(sb.Len), Content: float32(sb.Total), Offset: float32(sb.Offset)}
 }
 
-// lru caches shaped text.
+// lru caches shaped text: at most cap entries, holding at most maxGlyphs
+// glyphs together, as rows of unique text, a log's, take a few thousand
+// bytes each.
 type lru struct {
-	cap  int
-	m    map[string]*lruEntry
-	head lruEntry // a ring of the entries, most recent first
+	cap       int
+	maxGlyphs int
+	glyphs    int // the glyphs the entries hold
+	m         map[string]*lruEntry
+	head      lruEntry // a ring of the entries, most recent first
 }
 
 type lruEntry struct {
@@ -1114,14 +1125,32 @@ type lruEntry struct {
 	prev, next *lruEntry
 }
 
-func (c *lru) init(n int) {
-	c.cap = n
+func (c *lru) init(n, maxGlyphs int) {
+	c.cap, c.maxGlyphs = n, maxGlyphs
 	c.clear()
 }
 
 func (c *lru) clear() {
 	c.m = map[string]*lruEntry{}
+	c.glyphs = 0
 	c.head.prev, c.head.next = &c.head, &c.head
+}
+
+// limit sets how many glyphs the entries hold together, letting go of the
+// oldest past it.
+func (c *lru) limit(maxGlyphs int) {
+	c.maxGlyphs = maxGlyphs
+	for c.glyphs > c.maxGlyphs && len(c.m) > 0 {
+		c.evict()
+	}
+}
+
+// evict lets go of the oldest entry.
+func (c *lru) evict() {
+	last := c.head.prev
+	c.unlink(last)
+	delete(c.m, last.k)
+	c.glyphs -= len(last.g)
 }
 
 // get returns the glyphs of the key k, written in bytes.
@@ -1136,13 +1165,12 @@ func (c *lru) get(k []byte) ([]ui.Glyph, bool) {
 }
 
 func (c *lru) put(k string, g []ui.Glyph) {
-	if len(c.m) >= c.cap {
-		last := c.head.prev
-		c.unlink(last)
-		delete(c.m, last.k)
+	for len(c.m) > 0 && (len(c.m) >= c.cap || c.glyphs+len(g) > c.maxGlyphs) {
+		c.evict()
 	}
 	e := &lruEntry{k: k, g: g}
 	c.m[k] = e
+	c.glyphs += len(g)
 	c.front(e)
 }
 

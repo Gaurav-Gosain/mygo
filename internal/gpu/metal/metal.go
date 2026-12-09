@@ -636,15 +636,18 @@ func (r *Renderer) init() (err error) {
 // initGPU makes what only drawing on the GPU needs. A window presenting
 // CPU frames needs the device and layer alone: neither a command queue
 // nor shaders, samplers and textures.
+//
+// The queue goes when the window idles (trim), and the next frame makes it
+// again.
 func (r *Renderer) initGPU() error {
-	if r.queue != 0 {
+	if r.queue == 0 {
+		if r.queue = send(r.device, "newCommandQueue"); r.queue == 0 {
+			return errors.New("metal: no command queue")
+		}
+	}
+	if r.empty != 0 {
 		return nil
 	}
-	queue := send(r.device, "newCommandQueue")
-	if queue == 0 {
-		return errors.New("metal: no command queue")
-	}
-	defer release(&queue)
 	sd := send(send(class("MTLSamplerDescriptor"), "alloc"), "init")
 	defer release(&sd)
 	send(sd, "setMinFilter:", filterLinear)
@@ -656,8 +659,8 @@ func (r *Renderer) initGPU() error {
 	if empty == 0 || sampler == 0 {
 		return errors.New("metal: cannot create a texture")
 	}
-	r.queue, r.sampler, r.empty = queue, sampler, empty
-	queue, sampler, empty = 0, 0, 0
+	r.sampler, r.empty = sampler, empty
+	sampler, empty = 0, 0
 	return nil
 }
 
@@ -2164,6 +2167,13 @@ func (r *Renderer) trim() {
 	pool(func() {
 		r.waitLast()
 		r.releaseTextures()
+		// While a command queue of the process lives, after its first
+		// render pass, the Metal driver keeps about 90 MB for render
+		// passes, whatever the frames' size, draws or rate, which it gives
+		// back over some 15 to 60 s once the GPU idles. Without a queue it
+		// gives it back at once; making one again costs the next frame
+		// little.
+		release(&r.queue)
 		r.ages.Reset()
 		r.diff.Release()
 		tx := class("CATransaction")

@@ -15,14 +15,6 @@ const (
 	tagGPOS = 'G'<<24 | 'P'<<16 | 'O'<<8 | 'S'
 )
 
-// hbDefaultFeatures are the features HarfBuzz applies to horizontal text
-// of the default shaper (hb-ot-shape.cc), but for mark and mkmk, which
-// only attach marks. Pango adds none of its own to them.
-var hbDefaultFeatures = [...]string{
-	"abvm", "blwm", "ccmp", "locl", "rlig", "rvrn", "ltra", "ltrm",
-	"calt", "clig", "curs", "dist", "kern", "liga", "rclt",
-}
-
 // hbGlyphClassMark is GDEF's class of mark glyphs.
 const hbGlyphClassMark = 3
 
@@ -31,7 +23,7 @@ const hbGlyphClassMark = 3
 // the glyph, it is no mark, and no lookup of a feature HarfBuzz applies
 // can match at it. Lookups only match at a glyph in their input: text of
 // such glyphs alone shapes as each of them does alone.
-func (e *pangoEngine) alone(f *Font, features string, r rune) (uint32, bool) {
+func (e *pangoEngine) alone(f *Font, features, _ string, r rune) (uint32, bool) {
 	l := &pangoLib
 	if f == nil || l.fontGetHBFont == nil || l.hbNominalGlyph == nil || l.hbFontGetFace == nil ||
 		l.hbSetCreate == nil || l.hbSetDestroy == nil || l.hbSetHas == nil || l.hbCollectLookups == nil ||

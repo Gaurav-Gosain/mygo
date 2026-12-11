@@ -396,6 +396,10 @@ type view struct {
 	// built and painted count the rows made from the screen's cells and
 	// the rows painted, for the tests' budgets.
 	built, painted int
+
+	// toldTop says OnNearTop was called for the view's top row toldAt.
+	toldTop bool
+	toldAt  uint64
 }
 
 // now is the window's time.
@@ -678,6 +682,9 @@ func (v *view) update(now time.Time, all bool) {
 	v.scrollbar = t.term.Scrollbar()
 	contrast := t.opts.MinimumContrast
 	tc, tr := t.term.Size()
+	nearTop := v.nearTop(t)
+	rebuilt := t.rebuilt
+	t.rebuilt = false
 	oldMatches := append(v.shownMatches[:0], v.matches...)
 	v.matches, v.matchBuf = t.viewportMatches(v.matches, v.matchBuf, tc, tr)
 	if !held {
@@ -693,7 +700,7 @@ func (v *view) update(now time.Time, all bool) {
 	// No row of the last refresh is taken when the colors or the number
 	// of rows changed: every row is made again.
 	prev := v.lines
-	if colors != v.colors || contrast != v.contrast || len(prev) != rows || all {
+	if colors != v.colors || contrast != v.contrast || len(prev) != rows || all || rebuilt {
 		prev = nil
 	}
 	every := prev == nil || rs.Dirty() == vt.Full
@@ -701,6 +708,9 @@ func (v *view) update(now time.Time, all bool) {
 	v.updateRows(rs, prev, every, cols, rows)
 	rs.Clean()
 	t.rmu.Unlock()
+	if nearTop {
+		t.opts.OnNearTop()
+	}
 
 	// The rows' elements: as many as the rows, which paint again where
 	// they changed.

@@ -363,10 +363,10 @@ type Options struct {
 	// top, and again at each row it moves to there. A Conn whose history
 	// lives at the other end, as a server that sent only the last rows,
 	// can then fetch older rows and add them with PrependHistory, which
-	// moves the view out of reach of the top again. Once the scrollback
-	// holds as much as Scrollback lets it, which a PrependHistory adding
-	// fewer rows than it was given tells, OnNearTop is not called again.
-	// It must not block.
+	// moves the view out of reach of the top again. Those rows stay on top
+	// of what Scrollback lets the scrollback hold. Where a PrependHistory
+	// still adds fewer rows than it was given, as without a scrollback,
+	// OnNearTop is not called again. It must not block.
 	OnNearTop func()
 	// OnZoom sees a zoom, on the main thread: the wheel with Control held
 	// (Command on macOS), before OnScroll and a program that takes the
@@ -702,6 +702,12 @@ type Terminal struct {
 	// guards it. v is the view's state, on the main thread.
 	curTheme *Theme
 	v        *view
+
+	// prepended is about how many bytes of scrollback the rows
+	// PrependHistory added take: the emulators it builds keep them on top
+	// of Options.Scrollback, so that the limit does not let go of the rows
+	// just asked for. Written under t.mu and pmu.
+	prepended int
 }
 
 // gridSize is the size of the screen in cells and of a cell in pixels.
@@ -807,6 +813,9 @@ type quietVT struct {
 	on   bool
 	size gridSize
 	dark bool
+	// scrollback is the scrollback limit the emulator takes, read under
+	// t.mu as the build began.
+	scrollback int
 }
 
 // newVT makes an emulator with the terminal's settings and effects, of cols
@@ -892,13 +901,10 @@ func (t *Terminal) newVT(cols, rows int, quiet *quietVT) (*vt.Terminal, error) {
 	// Grapheme clusters take the cells of their width, as in Ghostty:
 	// emoji with modifiers and joined emoji take two.
 	term.SetModeDefault(vt.ModeGraphemes, true)
-	switch {
-	case opts.Scrollback < 0:
-		term.SetScrollback(0)
-	case opts.Scrollback > 0:
-		term.SetScrollback(opts.Scrollback)
-	default:
-		term.SetScrollback(10 << 20)
+	if quiet != nil {
+		term.SetScrollback(quiet.scrollback)
+	} else {
+		term.SetScrollback(t.scrollbackLimit())
 	}
 	term.SetDefaultCursor(vtCursor(opts.Cursor), !opts.NoBlink)
 	if runtime.GOOS == "windows" {
@@ -1302,6 +1308,31 @@ func (t *Terminal) SetScrollMultiplier(m ScrollMultiplier) {
 	t.mu.Lock()
 	t.opts.ScrollMultiplier = m
 	t.mu.Unlock()
+}
+
+// scrollbackLimit is the scrollback limit of the terminal's emulators:
+// Options.Scrollback, and what the rows PrependHistory added take on top.
+func (t *Terminal) scrollbackLimit() int {
+	switch {
+	case t.opts.Scrollback < 0:
+		return 0
+	case t.opts.Scrollback > 0:
+		return t.opts.Scrollback + t.prepended
+	}
+	return 10<<20 + t.prepended
+}
+
+// SetScrollback changes Options.Scrollback, how many bytes of output the
+// scrollback keeps above the screen. A smaller limit lets go of the oldest
+// rows as output comes. A client of a server that keeps a session's
+// history, and fetches it with PrependHistory, needs little of its own.
+func (t *Terminal) SetScrollback(n int) {
+	t.mu.Lock()
+	defer t.mu.Unlock()
+	t.opts.Scrollback = n
+	if t.term != nil {
+		t.term.SetScrollback(t.scrollbackLimit())
+	}
 }
 
 // SetMinimumContrast changes the least contrast of text with its

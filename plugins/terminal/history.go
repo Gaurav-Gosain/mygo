@@ -14,6 +14,19 @@ import (
 // the main screen's, which then does not show.
 var ErrFullScreen = errors.New("terminal: a full-screen program's screen shows")
 
+// HistoryRows returns how many rows the scrollback holds above the main
+// screen, or 0 while a full-screen program's screen shows. A client of a
+// server that numbers the rows of a session's history finds from it which
+// rows it still holds, after the scrollback's limit let go of the oldest.
+func (t *Terminal) HistoryRows() int {
+	t.mu.Lock()
+	defer t.mu.Unlock()
+	if t.term == nil || t.term.AltScreen() {
+		return 0
+	}
+	return t.term.ScrollbackRows()
+}
+
 // PrependHistory adds rows above the oldest row of the scrollback, as a
 // client of a server that keeps a session's terminal does when the view
 // nears the top of the history it was sent and it fetches what came
@@ -54,9 +67,14 @@ func (t *Terminal) PrependHistory(rows []byte) (int, error) {
 	}
 	s := t.snapshotFor()
 	t.prep = &prepending{}
+	// The rows come on top of what the scrollback holds, which may be all
+	// its limit allows: the new emulator's limit grows by what they take,
+	// or it would let go of them at once.
+	t.prepended += prependCost(rows, s.size.cols)
+	limit := t.scrollbackLimit()
 	t.mu.Unlock()
 
-	quiet := &quietVT{on: true, size: s.size, dark: s.dark}
+	quiet := &quietVT{on: true, size: s.size, dark: s.dark, scrollback: limit}
 	term, err := t.newVT(s.size.cols, s.size.rows, quiet)
 	if err == nil {
 		s.build(term, rows)
@@ -114,6 +132,19 @@ func (t *Terminal) PrependHistory(rows []byte) (int, error) {
 	t.mu.Unlock()
 	t.redraw()
 	return added, nil
+}
+
+// prependCost is about how many bytes of scrollback rows take at cols
+// columns: Ghostty's pages hold a cell in 8 bytes and a row in 8 more, and
+// a row soft wrapped at cols takes as many rows as it wraps to. Twice that
+// covers the pages' own room: a full scrollback of 80 columns holds a row
+// for each 1.1 KB of its limit.
+func prependCost(rows []byte, cols int) int {
+	n := 0
+	for line := range bytes.SplitSeq(rows, []byte("\n")) {
+		n += 1 + len(line)/max(cols, 1)
+	}
+	return n * (cols*8 + 8) * 2
 }
 
 // prependBuilt, for tests, runs once PrependHistory built the new

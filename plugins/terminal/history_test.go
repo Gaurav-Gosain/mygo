@@ -311,50 +311,81 @@ func TestPrependHistoryOffLock(t *testing.T) {
 	}
 }
 
-// A scrollback at its limit lets go of rows PrependHistory adds: it adds
-// fewer than it was given, and OnNearTop is not called again, so that an
-// app does not fetch on every row it scrolls.
-func TestPrependHistoryFull(t *testing.T) {
+// TestPrependHistoryPastLimit adds more rows than the scrollback's limit
+// holds to a scrollback that is full: the rows asked for stay, where the
+// limit let go of them at once before.
+func TestPrependHistoryPastLimit(t *testing.T) {
 	loadLib(t)
-	asked := 0
-	term, err := New(Options{Conn: newPipe(), Scrollback: 1, OnNearTop: func() { asked++ }})
+	term, err := New(Options{Conn: newPipe(), Scrollback: 1 << 20})
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer term.Close()
-	tt := newTester(func() { show(term) }, 400, 200)
-	var b strings.Builder
-	for i := range 5000 {
-		b.WriteString("line " + itoa(i) + "\r\n")
+	t.Cleanup(func() { term.Close() })
+	term.Resize(80, 10)
+	total := func() int {
+		term.mu.Lock()
+		defer term.mu.Unlock()
+		return int(term.term.Scrollbar().Total)
 	}
-	term.Feed([]byte(b.String()))
-	tt.Frame()
-	term.mu.Lock()
-	term.term.ScrollToRow(0)
-	term.mu.Unlock()
-	term.redraw()
-	tt.Frame()
-	if asked != 1 {
-		t.Fatalf("asked %d times at the top, want 1", asked)
+	var recent strings.Builder
+	for i := range 20000 {
+		recent.WriteString("new " + itoa(i) + "\r\n")
+	}
+	term.Feed([]byte(recent.String()))
+	full := total()
+	t.Logf("a full scrollback holds %d rows", full)
+	if _, rows := term.Size(); term.HistoryRows() != full-rows {
+		t.Fatalf("HistoryRows %d, want %d", term.HistoryRows(), full-rows)
+	}
+	if full >= 20000 {
+		t.Fatalf("the limit kept all %d rows: the test needs a full scrollback", full)
+	}
+	for round := range 3 {
+		var older strings.Builder
+		for i := range 1000 {
+			older.WriteString("old " + itoa(round) + " " + itoa(i) + "\r\n")
+		}
+		before := total()
+		added, err := term.PrependHistory([]byte(older.String()))
+		if err != nil {
+			t.Fatal(err)
+		}
+		if added != 1000 || total() != before+1000 {
+			t.Fatalf("round %d: added %d, scrollback %d -> %d; want 1000 more", round, added, before, total())
+		}
+	}
+}
+
+// TestSetScrollback lowers the limit of a full scrollback: it lets go of
+// the oldest rows as output comes, and PrependHistory's rows still stay.
+func TestSetScrollback(t *testing.T) {
+	loadLib(t)
+	term, err := New(Options{Conn: newPipe(), Scrollback: 4 << 20})
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { term.Close() })
+	term.Resize(80, 10)
+	feed := func(n int) {
+		var b strings.Builder
+		for i := range n {
+			b.WriteString("row " + itoa(i) + "\r\n")
+		}
+		term.Feed([]byte(b.String()))
+	}
+	feed(20000)
+	full := term.HistoryRows()
+	term.SetScrollback(1 << 20)
+	feed(20000)
+	small := term.HistoryRows()
+	if small*2 > full {
+		t.Fatalf("the scrollback holds %d rows at 1 MB, %d at 4 MB: the lower limit did not take", small, full)
 	}
 	var older strings.Builder
-	for i := range 5000 {
-		older.WriteString("older " + itoa(i) + "\r\n")
+	for i := range 1000 {
+		older.WriteString("old " + itoa(i) + "\r\n")
 	}
-	added, err := term.PrependHistory([]byte(older.String()))
-	if err != nil || added >= 5000 {
-		t.Fatalf("PrependHistory on a full scrollback: added %d, %v", added, err)
-	}
-	tt.Key(ui.Shift, ui.KeyPageDown)
-	tt.Frame()
-	tt.Key(ui.Shift, ui.KeyPageUp)
-	tt.Frame()
-	term.mu.Lock()
-	term.term.ScrollToRow(0)
-	term.mu.Unlock()
-	term.redraw()
-	tt.Frame()
-	if asked != 1 {
-		t.Errorf("asked %d times after the scrollback was full, want 1", asked)
+	if added, err := term.PrependHistory([]byte(older.String())); err != nil || added != 1000 {
+		t.Fatalf("PrependHistory added %d rows (%v), want 1000", added, err)
 	}
 }

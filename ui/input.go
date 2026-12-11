@@ -366,6 +366,12 @@ func (e *engine) event(ev platform.SurfaceEvent) bool {
 	if ev.Kind == platform.KeyPressed || ev.Kind == platform.KeyReleased || ev.Kind == platform.SurfaceBlur {
 		e.byPosition(&ev)
 	}
+	if len(e.beforeLayout) > 0 && (ev.Kind == platform.KeyPressed || ev.Kind == platform.RawKeyPressed ||
+		ev.Kind == platform.TextInput || ev.Kind == platform.TextComposition) {
+		// A key typed before the frame that shows a dialog goes where
+		// the dialog's AutoFocus puts the focus, not behind it.
+		e.settleFocus()
+	}
 	for _, w := range e.watchers {
 		// What features see of the events first (keys held, ObserveInput,
 		// presses outside elements).

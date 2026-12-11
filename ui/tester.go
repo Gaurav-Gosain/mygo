@@ -39,6 +39,8 @@ type Tester struct {
 	// (UsePointer).
 	ptr      PointerType
 	pressure float32
+	// burst holds back the frames of the steps Burst runs.
+	burst bool
 }
 
 // testHost is a Tester's window.
@@ -359,7 +361,28 @@ func (t *Tester) StaticEffects() []string { return staticEffects[t.staticFrom:] 
 // Release, Key, Type, Resize…) ends with one, so each moves the clock
 // on by 16 ms: a drag of five moves takes 80 ms, which a velocity
 // measured from it reflects.
-func (t *Tester) Frame() { t.frameAt(t.now.Add(refresh)) }
+func (t *Tester) Frame() {
+	if !t.burst {
+		t.frameAt(t.now.Add(refresh))
+	}
+}
+
+// Burst runs fn's steps with no frame between them, then makes one: the
+// keys and text of a fast typist, which reach the window before the
+// frame that the first of them asks for.
+//
+//	t.Burst(func() {
+//		t.Key(ui.Ctrl, ui.KeyO) // opens a dialog with an AutoFocus field
+//		t.Type("notes")         // reaches the field
+//	})
+func (t *Tester) Burst(fn func()) {
+	t.burst = true
+	defer func() {
+		t.burst = false
+		t.Frame()
+	}()
+	fn()
+}
 
 // refresh is the time between a Tester's frames.
 const refresh = 16 * time.Millisecond

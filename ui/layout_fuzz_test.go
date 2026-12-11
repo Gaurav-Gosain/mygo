@@ -7,8 +7,8 @@ import (
 	"strconv"
 	"testing"
 
-	"github.com/egoist/mygo/internal/text"
-	sty "github.com/egoist/mygo/style"
+	"github.com/Gaurav-Gosain/mygo/internal/text"
+	sty "github.com/Gaurav-Gosain/mygo/style"
 )
 
 var fzAlign = map[string]sty.Alignment{

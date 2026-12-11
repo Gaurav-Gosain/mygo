@@ -4,8 +4,8 @@ import (
 	"strings"
 	"unicode/utf8"
 
-	"github.com/egoist/mygo/internal/text"
-	"github.com/egoist/mygo/style"
+	"github.com/Gaurav-Gosain/mygo/internal/text"
+	"github.com/Gaurav-Gosain/mygo/style"
 )
 
 // The geometry of text laid out by ShapeText and ShapeRichText, for a

@@ -3,8 +3,8 @@ package chart
 import (
 	"testing"
 
-	"github.com/egoist/mygo/style"
-	"github.com/egoist/mygo/ui"
+	"github.com/Gaurav-Gosain/mygo/style"
+	"github.com/Gaurav-Gosain/mygo/ui"
 )
 
 // A plot given a height lays its area out as high as it, less the bottom

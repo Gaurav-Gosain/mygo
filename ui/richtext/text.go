@@ -7,9 +7,9 @@ import (
 	"sync/atomic"
 	"unicode/utf8"
 
-	"github.com/egoist/mygo/internal/rope"
-	"github.com/egoist/mygo/style"
-	"github.com/egoist/mygo/ui"
+	"github.com/Gaurav-Gosain/mygo/internal/rope"
+	"github.com/Gaurav-Gosain/mygo/style"
+	"github.com/Gaurav-Gosain/mygo/ui"
 )
 
 // Text is text whose runs have attributes of their own, in

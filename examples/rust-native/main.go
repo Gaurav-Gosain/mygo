@@ -15,10 +15,10 @@ import (
 	"fmt"
 	"log"
 
-	"github.com/egoist/mygo"
-	"github.com/egoist/mygo/examples/rust-native/adder"
-	s "github.com/egoist/mygo/style"
-	"github.com/egoist/mygo/ui"
+	"github.com/Gaurav-Gosain/mygo"
+	"github.com/Gaurav-Gosain/mygo/examples/rust-native/adder"
+	s "github.com/Gaurav-Gosain/mygo/style"
+	"github.com/Gaurav-Gosain/mygo/ui"
 )
 
 // state is the window's: the number whose Fibonacci number shows, and the

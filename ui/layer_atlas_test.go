@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"testing"
 
-	"github.com/egoist/mygo/style"
+	"github.com/Gaurav-Gosain/mygo/style"
 )
 
 // A layer rendered in a frame whose glyphs filled the atlases renders

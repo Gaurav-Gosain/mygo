@@ -7,7 +7,7 @@ the user later, downloads it with a progress bar and relaunches the app into
 it. It is all Go, with no npm package.
 
 ```go
-import "github.com/egoist/mygo/plugins/updater"
+import "github.com/Gaurav-Gosain/mygo/plugins/updater"
 
 mygo.Use(updater.Plugin) // or updater.New(updater.Options{Interval: ..., Icon: ...})
 ```

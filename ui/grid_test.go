@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	sty "github.com/egoist/mygo/style"
+	sty "github.com/Gaurav-Gosain/mygo/style"
 )
 
 func nearF(a, b float32) bool { return a-b < 0.01 && b-a < 0.01 }

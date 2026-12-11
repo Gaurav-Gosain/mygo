@@ -5,7 +5,7 @@ package ui
 import (
 	"testing"
 
-	"github.com/egoist/mygo/style"
+	"github.com/Gaurav-Gosain/mygo/style"
 )
 
 // TestMenuPresentationInspectorFields: the inspector's fields keep the

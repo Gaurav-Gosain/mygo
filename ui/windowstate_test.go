@@ -3,8 +3,8 @@ package ui
 import (
 	"testing"
 
-	"github.com/egoist/mygo/i18n"
-	"github.com/egoist/mygo/style"
+	"github.com/Gaurav-Gosain/mygo/i18n"
+	"github.com/Gaurav-Gosain/mygo/style"
 )
 
 // TestWindowActive: a view follows whether its window is drawn active,

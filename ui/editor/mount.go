@@ -7,10 +7,10 @@ import (
 	"strconv"
 	"time"
 
-	"github.com/egoist/mygo/internal/l10n"
-	"github.com/egoist/mygo/internal/reactive"
-	"github.com/egoist/mygo/style"
-	"github.com/egoist/mygo/ui"
+	"github.com/Gaurav-Gosain/mygo/internal/l10n"
+	"github.com/Gaurav-Gosain/mygo/internal/reactive"
+	"github.com/Gaurav-Gosain/mygo/style"
+	"github.com/Gaurav-Gosain/mygo/ui"
 )
 
 // View makes a code editor of st's buffer, as Zed's: syntax

@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/egoist/mygo/style"
+	"github.com/Gaurav-Gosain/mygo/style"
 )
 
 // inspected returns a tester of view whose window has an inspector, as a

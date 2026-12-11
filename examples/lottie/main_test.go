@@ -7,9 +7,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/egoist/mygo/plugins/lottie"
-	"github.com/egoist/mygo/style"
-	"github.com/egoist/mygo/ui"
+	"github.com/Gaurav-Gosain/mygo/plugins/lottie"
+	"github.com/Gaurav-Gosain/mygo/style"
+	"github.com/Gaurav-Gosain/mygo/ui"
 )
 
 func TestEmbeddedAnimation(t *testing.T) {

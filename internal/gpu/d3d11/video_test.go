@@ -9,10 +9,10 @@ import (
 	"testing"
 	"unsafe"
 
-	"github.com/egoist/mygo/internal/gpu/d3d11/device"
-	"github.com/egoist/mygo/internal/gpu/gputest"
-	"github.com/egoist/mygo/internal/scene"
-	nativetex "github.com/egoist/mygo/internal/texture"
+	"github.com/Gaurav-Gosain/mygo/internal/gpu/d3d11/device"
+	"github.com/Gaurav-Gosain/mygo/internal/gpu/gputest"
+	"github.com/Gaurav-Gosain/mygo/internal/scene"
+	nativetex "github.com/Gaurav-Gosain/mygo/internal/texture"
 )
 
 // TestDrawsVideoAsTheCPURenderer draws frames of video in NV12 from their

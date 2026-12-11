@@ -4,9 +4,9 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/egoist/mygo/internal/l10n"
-	"github.com/egoist/mygo/internal/platform"
-	"github.com/egoist/mygo/style"
+	"github.com/Gaurav-Gosain/mygo/internal/l10n"
+	"github.com/Gaurav-Gosain/mygo/internal/platform"
+	"github.com/Gaurav-Gosain/mygo/style"
 )
 
 // recorderTester shows a shortcut recorder named Show launcher, with a

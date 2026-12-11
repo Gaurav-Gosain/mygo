@@ -10,9 +10,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/egoist/mygo/internal/media"
-	"github.com/egoist/mygo/internal/wait"
-	"github.com/egoist/mygo/style"
+	"github.com/Gaurav-Gosain/mygo/internal/media"
+	"github.com/Gaurav-Gosain/mygo/internal/wait"
+	"github.com/Gaurav-Gosain/mygo/style"
 )
 
 var (

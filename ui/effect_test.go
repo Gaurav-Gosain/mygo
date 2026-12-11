@@ -7,7 +7,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/egoist/mygo/style"
+	"github.com/Gaurav-Gosain/mygo/style"
 )
 
 // layerSpy is an effect that draws nothing, and counts what it is asked

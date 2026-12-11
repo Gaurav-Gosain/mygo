@@ -5,7 +5,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/egoist/mygo/style"
+	"github.com/Gaurav-Gosain/mygo/style"
 )
 
 // TestRecorderSize makes frames of the size asked for, whatever the

@@ -16,9 +16,9 @@ sound.
 
 ```go
 import (
-	"github.com/egoist/mygo/plugins/render"
-	s "github.com/egoist/mygo/style"
-	"github.com/egoist/mygo/ui"
+	"github.com/Gaurav-Gosain/mygo/plugins/render"
+	s "github.com/Gaurav-Gosain/mygo/style"
+	"github.com/Gaurav-Gosain/mygo/ui"
 )
 
 comp := render.Composition{
@@ -176,7 +176,7 @@ starts when the sequence enters and stops when it ends. Call `f.Audio`
 once when the view or sequence mounts, just as you create an element:
 
 ```go
-music, err := render.OpenSound("music.mp3") // with _ "github.com/egoist/mygo/audio/mp3"
+music, err := render.OpenSound("music.mp3") // with _ "github.com/Gaurav-Gosain/mygo/audio/mp3"
 ...
 f.Audio(music, render.AudioOptions{
 	VolumeFunc: func() float64 { return f.Interpolate([]float64{0, 30}, []float64{0, 1}) },

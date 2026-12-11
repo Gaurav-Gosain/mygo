@@ -4,9 +4,9 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/egoist/mygo/internal/platform"
-	"github.com/egoist/mygo/internal/reactive"
-	"github.com/egoist/mygo/style"
+	"github.com/Gaurav-Gosain/mygo/internal/platform"
+	"github.com/Gaurav-Gosain/mygo/internal/reactive"
+	"github.com/Gaurav-Gosain/mygo/style"
 )
 
 // What names, describes and invalidates an element for assistive

@@ -4,11 +4,11 @@ import (
 	"errors"
 	"strings"
 
-	accel "github.com/egoist/mygo/internal/accelerator"
-	"github.com/egoist/mygo/internal/l10n"
-	"github.com/egoist/mygo/internal/platform"
-	"github.com/egoist/mygo/internal/surface"
-	"github.com/egoist/mygo/style"
+	accel "github.com/Gaurav-Gosain/mygo/internal/accelerator"
+	"github.com/Gaurav-Gosain/mygo/internal/l10n"
+	"github.com/Gaurav-Gosain/mygo/internal/platform"
+	"github.com/Gaurav-Gosain/mygo/internal/surface"
+	"github.com/Gaurav-Gosain/mygo/style"
 )
 
 // KeyShortcut is a key with modifiers, as the user sets one in a

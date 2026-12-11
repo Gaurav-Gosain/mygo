@@ -7,7 +7,7 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/egoist/mygo/style"
+	"github.com/Gaurav-Gosain/mygo/style"
 )
 
 // showLayout shows the layout of the element keyed k, and returns it.

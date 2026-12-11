@@ -5,7 +5,7 @@ import (
 	"image/color"
 	"testing"
 
-	"github.com/egoist/mygo/style"
+	"github.com/Gaurav-Gosain/mygo/style"
 )
 
 // runBoxes returns the boxes of the words of run k of the RichText

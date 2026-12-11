@@ -1,8 +1,8 @@
 package ui
 
 import (
-	"github.com/egoist/mygo/internal/reactive"
-	"github.com/egoist/mygo/style"
+	"github.com/Gaurav-Gosain/mygo/internal/reactive"
+	"github.com/Gaurav-Gosain/mygo/style"
 )
 
 // ThemeValue is what Themed takes: a *Theme, a function returning one, or

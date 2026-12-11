@@ -4,9 +4,9 @@ import (
 	"math"
 	"runtime"
 
-	"github.com/egoist/mygo/internal/scene"
-	"github.com/egoist/mygo/internal/text"
-	"github.com/egoist/mygo/style"
+	"github.com/Gaurav-Gosain/mygo/internal/scene"
+	"github.com/Gaurav-Gosain/mygo/internal/text"
+	"github.com/Gaurav-Gosain/mygo/style"
 )
 
 // continuousCorners curves rounded corners as Apple does, on macOS.

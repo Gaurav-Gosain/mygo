@@ -1,6 +1,6 @@
 package ui
 
-import "github.com/egoist/mygo/style"
+import "github.com/Gaurav-Gosain/mygo/style"
 
 // The order siblings paint and take the pointer in (s.ZIndex), and
 // sticky elements (Position Sticky), which paint above their siblings in

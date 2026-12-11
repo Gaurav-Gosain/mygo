@@ -5,8 +5,8 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/egoist/mygo/internal/reactive"
-	"github.com/egoist/mygo/style"
+	"github.com/Gaurav-Gosain/mygo/internal/reactive"
+	"github.com/Gaurav-Gosain/mygo/style"
 )
 
 // liveRows is the frame-cost fixture: n rows, none virtualized, each a

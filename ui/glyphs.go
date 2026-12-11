@@ -3,9 +3,9 @@ package ui
 import (
 	"math"
 
-	"github.com/egoist/mygo/internal/scene"
-	"github.com/egoist/mygo/internal/text"
-	"github.com/egoist/mygo/style"
+	"github.com/Gaurav-Gosain/mygo/internal/scene"
+	"github.com/Gaurav-Gosain/mygo/internal/text"
+	"github.com/Gaurav-Gosain/mygo/style"
 )
 
 // Font is a font for text a Draw function places itself, glyph by glyph

@@ -4,9 +4,9 @@ import (
 	"math"
 	"unsafe"
 
-	"github.com/egoist/mygo/internal/reactive"
-	sa "github.com/egoist/mygo/internal/styleattr"
-	"github.com/egoist/mygo/style"
+	"github.com/Gaurav-Gosain/mygo/internal/reactive"
+	sa "github.com/Gaurav-Gosain/mygo/internal/styleattr"
+	"github.com/Gaurav-Gosain/mygo/style"
 )
 
 // Paint-time values: an element's pose and opacity given apart from its

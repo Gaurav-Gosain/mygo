@@ -3,8 +3,8 @@ package ui
 import (
 	"slices"
 
-	"github.com/egoist/mygo/internal/platform"
-	"github.com/egoist/mygo/internal/reactive"
+	"github.com/Gaurav-Gosain/mygo/internal/platform"
+	"github.com/Gaurav-Gosain/mygo/internal/reactive"
 )
 
 // A Router's pages as the system's own stack of screens, on phones

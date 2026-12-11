@@ -6,9 +6,9 @@ import (
 	"runtime"
 	"strings"
 
-	s "github.com/egoist/mygo/style"
-	"github.com/egoist/mygo/ui"
-	"github.com/egoist/mygo/ui/shader"
+	s "github.com/Gaurav-Gosain/mygo/style"
+	"github.com/Gaurav-Gosain/mygo/ui"
+	"github.com/Gaurav-Gosain/mygo/ui/shader"
 )
 
 const (

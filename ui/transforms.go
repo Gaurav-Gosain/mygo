@@ -7,9 +7,9 @@ import (
 	"time"
 	"unsafe"
 
-	"github.com/egoist/mygo/internal/scene"
-	sa "github.com/egoist/mygo/internal/styleattr"
-	"github.com/egoist/mygo/style"
+	"github.com/Gaurav-Gosain/mygo/internal/scene"
+	sa "github.com/Gaurav-Gosain/mygo/internal/styleattr"
+	"github.com/Gaurav-Gosain/mygo/style"
 )
 
 // TransformsValue is what Transforms takes: transforms, or a function,

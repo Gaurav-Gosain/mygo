@@ -5,9 +5,9 @@ import (
 	"strconv"
 	"time"
 
-	"github.com/egoist/mygo/internal/reactive"
-	"github.com/egoist/mygo/style"
-	"github.com/egoist/mygo/ui"
+	"github.com/Gaurav-Gosain/mygo/internal/reactive"
+	"github.com/Gaurav-Gosain/mygo/style"
+	"github.com/Gaurav-Gosain/mygo/ui"
 )
 
 // DiffState is a diff viewer's state, kept by the app across

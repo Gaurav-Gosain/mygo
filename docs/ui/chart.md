@@ -12,9 +12,9 @@ is yours.
 
 ```go
 import (
-	s "github.com/egoist/mygo/style"
-	"github.com/egoist/mygo/ui"
-	"github.com/egoist/mygo/ui/chart"
+	s "github.com/Gaurav-Gosain/mygo/style"
+	"github.com/Gaurav-Gosain/mygo/ui"
+	"github.com/Gaurav-Gosain/mygo/ui/chart"
 )
 
 x := chart.NewBand(months...).Padding(0.3, 0.15)

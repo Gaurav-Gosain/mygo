@@ -3,8 +3,8 @@ package ui
 import (
 	"strconv"
 
-	"github.com/egoist/mygo/internal/platform"
-	"github.com/egoist/mygo/style"
+	"github.com/Gaurav-Gosain/mygo/internal/platform"
+	"github.com/Gaurav-Gosain/mygo/style"
 )
 
 // SplitLimits bounds the sizes of a Split's panes, in DIPs, whichever the

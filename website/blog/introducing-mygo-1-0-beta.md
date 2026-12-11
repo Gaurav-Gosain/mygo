@@ -373,7 +373,7 @@ go tool mygo dev
 Or bring an existing app to the beta:
 
 ```sh
-go get github.com/egoist/mygo@v1.0.0-beta.1
+go get github.com/Gaurav-Gosain/mygo@v1.0.0-beta.1
 ```
 
 Then read [the docs](../../docs/README.md), start with [native

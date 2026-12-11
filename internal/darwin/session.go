@@ -8,9 +8,9 @@ import (
 	"net/url"
 	"sync"
 
+	"github.com/Gaurav-Gosain/mygo/internal/platform"
 	"github.com/ebitengine/purego"
 	"github.com/ebitengine/purego/objc"
-	"github.com/egoist/mygo/internal/platform"
 )
 
 // Sessions (mygo.Session): a store is a WKWebsiteDataStore, which the

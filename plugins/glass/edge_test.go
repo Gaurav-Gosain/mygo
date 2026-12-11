@@ -3,8 +3,8 @@ package glass
 import (
 	"testing"
 
-	"github.com/egoist/mygo/style"
-	"github.com/egoist/mygo/ui"
+	"github.com/Gaurav-Gosain/mygo/style"
+	"github.com/Gaurav-Gosain/mygo/ui"
 )
 
 // edgeOver returns a tester of a window of black content 200 DIPs wide

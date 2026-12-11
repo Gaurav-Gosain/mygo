@@ -3,8 +3,8 @@ package ui
 import (
 	"testing"
 
-	"github.com/egoist/mygo/internal/reactive"
-	"github.com/egoist/mygo/style"
+	"github.com/Gaurav-Gosain/mygo/internal/reactive"
+	"github.com/Gaurav-Gosain/mygo/style"
 )
 
 // An attribute of zero sets its property to zero, over a bundle and a

@@ -3,7 +3,7 @@ package mobile
 import (
 	"testing"
 
-	"github.com/egoist/mygo/internal/mobile/wire"
+	"github.com/Gaurav-Gosain/mygo/internal/mobile/wire"
 )
 
 // Power.KeepRunning holds one background task or foreground service on

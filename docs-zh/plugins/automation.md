@@ -15,7 +15,7 @@
 
 package main
 
-import _ "github.com/egoist/mygo/plugins/automation"
+import _ "github.com/Gaurav-Gosain/mygo/plugins/automation"
 ```
 
 ```sh
@@ -266,13 +266,13 @@ mygo-automation close
 这个命令位于 MyGo 的模块中。在应用的模块目录里，`go install` 会构建应用的 `go.mod` 所要求的 MyGo 版本，使命令及其指南与应用匹配：
 
 ```sh
-go install github.com/egoist/mygo/plugins/automation/cmd/mygo-automation
+go install github.com/Gaurav-Gosain/mygo/plugins/automation/cmd/mygo-automation
 ```
 
-在其他位置安装时，要指明该版本号；在应用的模块中，可以用 `go list -m github.com/egoist/mygo` 打印出来：
+在其他位置安装时，要指明该版本号；在应用的模块中，可以用 `go list -m github.com/Gaurav-Gosain/mygo` 打印出来：
 
 ```sh
-go install github.com/egoist/mygo/plugins/automation/cmd/mygo-automation@vX.Y.Z
+go install github.com/Gaurav-Gosain/mygo/plugins/automation/cmd/mygo-automation@vX.Y.Z
 ```
 
 `mygo-automation version` 打印它构建时所用的版本。升级应用的 MyGo 不会升级已安装的命令：升级时重新安装它，指南也随之而来。它只需要 Go 的标准库，并且与插件一样可在 macOS、Linux 和 Windows 上运行。
@@ -293,7 +293,7 @@ This file is a discovery stub, not the usage guide. Before running a mygo-automa
 mygo-automation skills # start here
 ```
 
-Do not probe first with --help or --version. Only if the command is missing, install it from the app's module directory with `go install github.com/egoist/mygo/plugins/automation/cmd/mygo-automation`.
+Do not probe first with --help or --version. Only if the command is missing, install it from the app's module directory with `go install github.com/Gaurav-Gosain/mygo/plugins/automation/cmd/mygo-automation`.
 ````
 
 ## 安全

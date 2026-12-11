@@ -4,7 +4,7 @@ import (
 	"strconv"
 	"testing"
 
-	"github.com/egoist/mygo/style"
+	"github.com/Gaurav-Gosain/mygo/style"
 )
 
 // TestPaintCullsScrolledRows scrolls a long column of rows in a scroll

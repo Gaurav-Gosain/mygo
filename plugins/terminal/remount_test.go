@@ -3,8 +3,8 @@ package terminal
 import (
 	"testing"
 
-	"github.com/egoist/mygo/style"
-	"github.com/egoist/mygo/ui"
+	"github.com/Gaurav-Gosain/mygo/style"
+	"github.com/Gaurav-Gosain/mygo/ui"
 )
 
 // TestViewMadeAgainKeepsAskingFrames checks that a view made again, as its

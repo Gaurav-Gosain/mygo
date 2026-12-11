@@ -4,8 +4,8 @@ import (
 	"image"
 	"testing"
 
-	"github.com/egoist/mygo/internal/scene"
-	"github.com/egoist/mygo/style"
+	"github.com/Gaurav-Gosain/mygo/internal/scene"
+	"github.com/Gaurav-Gosain/mygo/style"
 )
 
 // nearPixel checks that the pixel of img at x, y is c, within a unit or

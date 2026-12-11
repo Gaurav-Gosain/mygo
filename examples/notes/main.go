@@ -21,10 +21,10 @@ import (
 	"time"
 	"unicode"
 
-	"github.com/egoist/mygo"
-	s "github.com/egoist/mygo/style"
-	"github.com/egoist/mygo/ui"
-	"github.com/egoist/mygo/ui/richtext"
+	"github.com/Gaurav-Gosain/mygo"
+	s "github.com/Gaurav-Gosain/mygo/style"
+	"github.com/Gaurav-Gosain/mygo/ui"
+	"github.com/Gaurav-Gosain/mygo/ui/richtext"
 )
 
 // note is a note: its text, saved, and the document the editor edits.

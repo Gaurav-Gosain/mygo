@@ -5,7 +5,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/egoist/mygo/internal/diff"
+	"github.com/Gaurav-Gosain/mygo/internal/diff"
 )
 
 // noNewline is the line a patch puts after the last line of a text that

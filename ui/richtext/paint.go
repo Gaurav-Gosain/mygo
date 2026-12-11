@@ -1,9 +1,9 @@
 package richtext
 
 import (
-	"github.com/egoist/mygo/internal/text"
-	"github.com/egoist/mygo/style"
-	"github.com/egoist/mygo/ui"
+	"github.com/Gaurav-Gosain/mygo/internal/text"
+	"github.com/Gaurav-Gosain/mygo/style"
+	"github.com/Gaurav-Gosain/mygo/ui"
 )
 
 // checkmark draws the check of a task done.

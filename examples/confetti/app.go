@@ -4,8 +4,8 @@ import (
 	"math/rand/v2"
 	"time"
 
-	st "github.com/egoist/mygo/style"
-	"github.com/egoist/mygo/ui"
+	st "github.com/Gaurav-Gosain/mygo/style"
+	"github.com/Gaurav-Gosain/mygo/ui"
 )
 
 // app is the window's state: the bursts in the air, those still to come,

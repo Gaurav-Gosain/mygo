@@ -4,8 +4,8 @@ import (
 	"testing"
 	"time"
 
-	s "github.com/egoist/mygo/style"
-	"github.com/egoist/mygo/ui"
+	s "github.com/Gaurav-Gosain/mygo/style"
+	"github.com/Gaurav-Gosain/mygo/ui"
 )
 
 // The grid's cells are 6.5 DIPs wide, in whole pixels, twice as high,

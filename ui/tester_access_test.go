@@ -4,8 +4,8 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/egoist/mygo/internal/platform"
-	"github.com/egoist/mygo/style"
+	"github.com/Gaurav-Gosain/mygo/internal/platform"
+	"github.com/Gaurav-Gosain/mygo/style"
 )
 
 // TestTesterAccessRows checks a list's rows: where they are in the list,

@@ -9,8 +9,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/egoist/mygo/internal/text"
-	sty "github.com/egoist/mygo/style"
+	"github.com/Gaurav-Gosain/mygo/internal/text"
+	sty "github.com/Gaurav-Gosain/mygo/style"
 )
 
 // lcNode is an element of a random tree: its kind, a choice for each of

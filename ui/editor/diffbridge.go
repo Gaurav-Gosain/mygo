@@ -3,9 +3,9 @@ package editor
 import (
 	"sort"
 
-	"github.com/egoist/mygo/internal/diff"
-	"github.com/egoist/mygo/style"
-	"github.com/egoist/mygo/ui"
+	"github.com/Gaurav-Gosain/mygo/internal/diff"
+	"github.com/Gaurav-Gosain/mygo/style"
+	"github.com/Gaurav-Gosain/mygo/ui"
 )
 
 // diffBridgeWidth is the width in DIPs of the column a split view leaves

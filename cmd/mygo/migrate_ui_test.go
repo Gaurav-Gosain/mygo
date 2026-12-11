@@ -14,7 +14,7 @@ func TestMigrateUI(t *testing.T) {
 	dir := t.TempDir()
 	const old = `package main
 
-import "github.com/egoist/mygo/ui"
+import "github.com/Gaurav-Gosain/mygo/ui"
 
 func view(c *ui.Context) {
 	ui.Column(c).Padding(16).Gap(8).Children(func() {
@@ -85,7 +85,7 @@ func quit() {}
 		"func view() {",
 		"ui.Column().Style(s.Padding(16), s.Gap(8)).Children(func() {",
 		`ui.Button("Quit").OnClick(func() {`,
-		`"github.com/egoist/mygo/style"`,
+		`"github.com/Gaurav-Gosain/mygo/style"`,
 	} {
 		if !strings.Contains(string(got), want) {
 			t.Errorf("missing %s in:\n%s", want, got)

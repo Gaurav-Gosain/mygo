@@ -5,7 +5,7 @@ package linux
 import (
 	"testing"
 
-	"github.com/egoist/mygo/internal/platform"
+	"github.com/Gaurav-Gosain/mygo/internal/platform"
 )
 
 // TestWebViewAt checks where the surface passes the pointer through to the

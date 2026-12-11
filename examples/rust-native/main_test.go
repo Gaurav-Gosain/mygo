@@ -4,8 +4,8 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/egoist/mygo/examples/rust-native/adder"
-	"github.com/egoist/mygo/ui"
+	"github.com/Gaurav-Gosain/mygo/examples/rust-native/adder"
+	"github.com/Gaurav-Gosain/mygo/ui"
 )
 
 // Without its library, the window says why; with it, the buttons step

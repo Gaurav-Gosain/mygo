@@ -4,7 +4,7 @@ import (
 	"slices"
 	"time"
 
-	"github.com/egoist/mygo/ui/syntax"
+	"github.com/Gaurav-Gosain/mygo/ui/syntax"
 )
 
 // The languages and their tokenizers are package ui/syntax's, which the

@@ -20,7 +20,7 @@ import (
 	"syscall"
 	"unsafe"
 
-	"github.com/egoist/mygo/internal/nativehost"
+	"github.com/Gaurav-Gosain/mygo/internal/nativehost"
 )
 
 // Native modules' Kotlin, through JNI (jni_android.c): Go calls it on the

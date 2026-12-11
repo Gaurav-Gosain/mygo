@@ -6,7 +6,7 @@ import (
 	"reflect"
 	"testing"
 
-	"github.com/egoist/mygo/internal/platform"
+	"github.com/Gaurav-Gosain/mygo/internal/platform"
 )
 
 // TestTouchPoints checks that GDK's touch sequences become IDs that

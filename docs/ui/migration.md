@@ -17,7 +17,7 @@ changed signals update, lay out and paint.
 | `if ui.Button(c, "Save").Clicked() { ... }` | `ui.Button("Save").OnClick(func() { ... })` |
 | Bound pointers (`ui.TextInput(c, &draft)` + `.Submitted()`) | Signals (`ui.TextInput(draft).OnSubmit(...)`, `ui.Checkbox(done, "Done")`, `ui.Slider(vol, 0, 1)`) |
 | Plain `if` and `for` in the view body | `ui.Show`, `ui.For`, `ui.Dynamic` |
-| Fluent style methods (`.Padding(16).Gap(8).Bold()`) | style attributes, `.Style(s.Padding(16), s.Gap(8), s.FontWeight(s.Bold))` with `s "github.com/egoist/mygo/style"`, bundled with `s.Of` |
+| Fluent style methods (`.Padding(16).Gap(8).Bold()`) | style attributes, `.Style(s.Padding(16), s.Gap(8), s.FontWeight(s.Bold))` with `s "github.com/Gaurav-Gosain/mygo/style"`, bundled with `s.Of` |
 | `ui.Grid(c).ColumnTracks(ui.FitContent(), ui.Fr(1)).ColumnSpan(2)`, `.Wrap()`, `.GapX(8)` | `s.Columns(s.Tracks(s.FitContent(), s.Fr(1)))`, `s.ColumnSpan(2)`, `s.Wrap(true)`, `s.GapX(8)` in the child's or container's style |
 | `if row.Hovered() { row.Background(t.SurfaceHover) }` | `s.Hover(s.Background(s.Palette.SurfaceHover))` (also `s.Pressed`, `s.Focused`, `s.FocusVisible`, `s.Disabled`, `s.Checked`, `s.Invalid`) |
 | `t := c.Theme(); ...Background(t.Surface)` | `s.Palette.Surface`, `s.LightDark(light, dark)`, and `t.Resolve(color)` |
@@ -400,8 +400,8 @@ The same view in 1.0:
 ```go
 // 1.0
 import (
-	s "github.com/egoist/mygo/style"
-	"github.com/egoist/mygo/ui"
+	s "github.com/Gaurav-Gosain/mygo/style"
+	"github.com/Gaurav-Gosain/mygo/ui"
 )
 
 var (
@@ -1356,7 +1356,7 @@ state-dependent branches and loops with:
 
 ### 4. Convert fluent styles to style attributes
 
-Import `s "github.com/egoist/mygo/style"` alongside `"github.com/egoist/mygo/ui"`.
+Import `s "github.com/Gaurav-Gosain/mygo/style"` alongside `"github.com/Gaurav-Gosain/mygo/ui"`.
 Define reusable bundles with `s.Of(...)` at package level and compose
 them the same way, `s.Of(card, s.BorderColor(…))`, later attributes
 winning. Replace `c.Theme().X` inside styles with `s.Palette.X` tokens

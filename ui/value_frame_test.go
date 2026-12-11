@@ -5,8 +5,8 @@ import (
 	"runtime"
 	"testing"
 
-	"github.com/egoist/mygo/style"
-	"github.com/egoist/mygo/ui"
+	"github.com/Gaurav-Gosain/mygo/style"
+	"github.com/Gaurav-Gosain/mygo/ui"
 )
 
 // labelsView is a column of 1000 labels, none virtualized.

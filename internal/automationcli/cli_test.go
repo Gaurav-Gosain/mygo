@@ -12,7 +12,7 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/egoist/mygo/internal/wait"
+	"github.com/Gaurav-Gosain/mygo/internal/wait"
 )
 
 func TestParseArgs(t *testing.T) {

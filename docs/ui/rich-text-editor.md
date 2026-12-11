@@ -23,9 +23,9 @@ document updates only the paragraph edited.
 
 ```go
 import (
-	s "github.com/egoist/mygo/style"
-	"github.com/egoist/mygo/ui"
-	"github.com/egoist/mygo/ui/richtext"
+	s "github.com/Gaurav-Gosain/mygo/style"
+	"github.com/Gaurav-Gosain/mygo/ui"
+	"github.com/Gaurav-Gosain/mygo/ui/richtext"
 )
 
 doc := richtext.NewDocument(richtext.NewText("Hello"))

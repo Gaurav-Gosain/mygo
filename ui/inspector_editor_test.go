@@ -11,7 +11,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/egoist/mygo/internal/wait"
+	"github.com/Gaurav-Gosain/mygo/internal/wait"
 )
 
 func TestSplitSource(t *testing.T) {
@@ -309,7 +309,7 @@ func TestInspectorNotesWhereElementsAreMade(t *testing.T) {
 	frames := runtime.CallersFrames(s.pc[:s.n])
 	for {
 		f, more := frames.Next()
-		if strings.HasPrefix(f.Function, "github.com/egoist/mygo/ui.TestInspectorNotesWhereElementsAreMade") {
+		if strings.HasPrefix(f.Function, "github.com/Gaurav-Gosain/mygo/ui.TestInspectorNotesWhereElementsAreMade") {
 			found = true
 		}
 		if !more {

@@ -7,11 +7,11 @@ import (
 	"log"
 	"unicode/utf8"
 
-	"github.com/egoist/mygo"
-	"github.com/egoist/mygo/internal/platform"
-	"github.com/egoist/mygo/internal/text"
-	s "github.com/egoist/mygo/style"
-	"github.com/egoist/mygo/ui"
+	"github.com/Gaurav-Gosain/mygo"
+	"github.com/Gaurav-Gosain/mygo/internal/platform"
+	"github.com/Gaurav-Gosain/mygo/internal/text"
+	s "github.com/Gaurav-Gosain/mygo/style"
+	"github.com/Gaurav-Gosain/mygo/ui"
 )
 
 // pad is the room around the text inside the field.

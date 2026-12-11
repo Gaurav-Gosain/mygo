@@ -25,10 +25,10 @@ import (
 )
 
 const (
-	uiPath       = "github.com/egoist/mygo/ui"
-	reactivePath = "github.com/egoist/mygo/internal/reactive"
-	mygoPath     = "github.com/egoist/mygo"
-	stylePath    = "github.com/egoist/mygo/style"
+	uiPath       = "github.com/Gaurav-Gosain/mygo/ui"
+	reactivePath = "github.com/Gaurav-Gosain/mygo/internal/reactive"
+	mygoPath     = "github.com/Gaurav-Gosain/mygo"
+	stylePath    = "github.com/Gaurav-Gosain/mygo/style"
 )
 
 // Diagnostic is a finding at a position.

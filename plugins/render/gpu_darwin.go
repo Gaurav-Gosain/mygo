@@ -3,8 +3,8 @@
 package render
 
 import (
-	"github.com/egoist/mygo/internal/gpu/metal"
-	"github.com/egoist/mygo/internal/scene"
+	"github.com/Gaurav-Gosain/mygo/internal/gpu/metal"
+	"github.com/Gaurav-Gosain/mygo/internal/scene"
 )
 
 // metalDrawer draws frames with Metal, into a texture whose pixels it

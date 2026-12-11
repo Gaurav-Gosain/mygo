@@ -4,8 +4,8 @@ import (
 	"math"
 	"sync"
 
-	"github.com/egoist/mygo/internal/gamut"
-	"github.com/egoist/mygo/internal/widecolor"
+	"github.com/Gaurav-Gosain/mygo/internal/gamut"
+	"github.com/Gaurav-Gosain/mygo/internal/widecolor"
 )
 
 // wideMix is mixWide once a color outside the sRGB gamut was made, nil

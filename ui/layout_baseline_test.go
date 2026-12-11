@@ -4,7 +4,7 @@ import (
 	"math"
 	"testing"
 
-	sty "github.com/egoist/mygo/style"
+	sty "github.com/Gaurav-Gosain/mygo/style"
 )
 
 // baselineAt returns how far below the window's top el's first baseline

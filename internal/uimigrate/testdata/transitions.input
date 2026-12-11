@@ -3,7 +3,7 @@
 // animating what they animated, and one with a Motion, left to do.
 package transitions
 
-import "github.com/egoist/mygo/ui"
+import "github.com/Gaurav-Gosain/mygo/ui"
 
 func rows(c *ui.Context, items []string) {
 	for _, it := range items {

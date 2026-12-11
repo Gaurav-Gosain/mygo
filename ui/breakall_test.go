@@ -5,8 +5,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/egoist/mygo/internal/text"
-	"github.com/egoist/mygo/style"
+	"github.com/Gaurav-Gosain/mygo/internal/text"
+	"github.com/Gaurav-Gosain/mygo/style"
 )
 
 func breakAllLines(tl *text.Layout) []string {

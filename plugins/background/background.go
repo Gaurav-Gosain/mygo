@@ -30,7 +30,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/egoist/mygo"
+	"github.com/Gaurav-Gosain/mygo"
 )
 
 const pluginID = "background"

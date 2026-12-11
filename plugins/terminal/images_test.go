@@ -10,7 +10,7 @@ import (
 	"image/png"
 	"testing"
 
-	"github.com/egoist/mygo/style"
+	"github.com/Gaurav-Gosain/mygo/style"
 )
 
 // kittyImage returns the Kitty graphics sequence that transmits and

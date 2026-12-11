@@ -5,8 +5,8 @@ import (
 	"runtime"
 	"testing"
 
-	"github.com/egoist/mygo/internal/platform"
-	sty "github.com/egoist/mygo/style"
+	"github.com/Gaurav-Gosain/mygo/internal/platform"
+	sty "github.com/Gaurav-Gosain/mygo/style"
 )
 
 // demo is a window of the usual controls: buttons counting, a check box,

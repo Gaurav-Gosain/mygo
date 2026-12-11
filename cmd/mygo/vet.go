@@ -8,7 +8,7 @@ import (
 	"os"
 	"os/exec"
 
-	"github.com/egoist/mygo/internal/uivet"
+	"github.com/Gaurav-Gosain/mygo/internal/uivet"
 )
 
 // runVet runs Go vet on an app, then checks its native UI (internal/uivet).

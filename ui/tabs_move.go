@@ -1,6 +1,6 @@
 package ui
 
-import "github.com/egoist/mygo/style"
+import "github.com/Gaurav-Gosain/mygo/style"
 
 // Reorder lets the user drag the tabs to other places in the list: move
 // gets the index of the tab dragged and that of the tab it goes before,

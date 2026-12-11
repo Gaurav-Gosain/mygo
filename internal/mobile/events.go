@@ -10,8 +10,8 @@ import (
 	"runtime/debug"
 	"strings"
 
-	"github.com/egoist/mygo/internal/mobile/wire"
-	"github.com/egoist/mygo/internal/platform"
+	"github.com/Gaurav-Gosain/mygo/internal/mobile/wire"
+	"github.com/Gaurav-Gosain/mygo/internal/platform"
 )
 
 // handle handles an event of the host on the main thread and returns the

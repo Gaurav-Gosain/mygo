@@ -4,8 +4,8 @@ import (
 	"math"
 	"time"
 
-	"github.com/egoist/mygo/style"
-	"github.com/egoist/mygo/ui"
+	"github.com/Gaurav-Gosain/mygo/style"
+	"github.com/Gaurav-Gosain/mygo/ui"
 )
 
 // inkGrow is how long a ripple takes to cover what was pressed, and

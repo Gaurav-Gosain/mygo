@@ -1,9 +1,9 @@
 package markdown
 
 import (
-	"github.com/egoist/mygo/style"
-	"github.com/egoist/mygo/ui"
-	"github.com/egoist/mygo/ui/syntax"
+	"github.com/Gaurav-Gosain/mygo/style"
+	"github.com/Gaurav-Gosain/mygo/ui"
+	"github.com/Gaurav-Gosain/mygo/ui/syntax"
 )
 
 // Theme is how Markdown looks: fonts, colors and spacing for each kind

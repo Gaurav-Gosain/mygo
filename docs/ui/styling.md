@@ -7,8 +7,8 @@ makes a bundle of them, a value to name and share:
 
 ```go
 import (
-	s "github.com/egoist/mygo/style"
-	"github.com/egoist/mygo/ui"
+	s "github.com/Gaurav-Gosain/mygo/style"
+	"github.com/Gaurav-Gosain/mygo/ui"
 )
 
 var card = s.Of(

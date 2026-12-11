@@ -10,7 +10,7 @@ import (
 	"runtime"
 	"testing"
 
-	"github.com/egoist/mygo/internal/platform"
+	"github.com/Gaurav-Gosain/mygo/internal/platform"
 )
 
 // WebKit requires the process main thread. Run the store check in a fresh

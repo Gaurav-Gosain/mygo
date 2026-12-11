@@ -30,9 +30,9 @@ import (
 	"sync"
 	"sync/atomic"
 
-	"github.com/egoist/mygo/internal/mobile/wire"
-	"github.com/egoist/mygo/internal/platform"
-	"github.com/egoist/mygo/internal/unsupported"
+	"github.com/Gaurav-Gosain/mygo/internal/mobile/wire"
+	"github.com/Gaurav-Gosain/mygo/internal/platform"
+	"github.com/Gaurav-Gosain/mygo/internal/unsupported"
 )
 
 var errUnsupported = platform.Unsupported("mygo: " + runtime.GOOS + " does not support this")
@@ -41,11 +41,11 @@ var errUnsupported = platform.Unsupported("mygo: " + runtime.GOOS + " does not s
 type Backend struct {
 	*unsupported.Backend
 
-	t      *transport
-	h      platform.AppHandler
+	t *transport
+	h platform.AppHandler
 	// keepRunning counts the holds of Power.KeepRunning, main thread only.
 	keepRunning int
-	mainID uint64
+	mainID      uint64
 
 	// notify wakes the event loop: for events, Signal or Wake.
 	notify   chan struct{}

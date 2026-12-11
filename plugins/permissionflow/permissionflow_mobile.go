@@ -6,7 +6,7 @@ import (
 	"context"
 	"errors"
 
-	"github.com/egoist/mygo"
+	"github.com/Gaurav-Gosain/mygo"
 )
 
 // Phones keep them through the plugin's native code. It uses the system's

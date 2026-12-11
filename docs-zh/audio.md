@@ -4,8 +4,8 @@
 
 ```go
 import (
-	"github.com/egoist/mygo/audio"
-	_ "github.com/egoist/mygo/audio/vorbis" // Ogg Vorbis
+	"github.com/Gaurav-Gosain/mygo/audio"
+	_ "github.com/Gaurav-Gosain/mygo/audio/vorbis" // Ogg Vorbis
 )
 
 //go:embed sounds
@@ -151,7 +151,7 @@ if err := s.WriteWAV(f); err != nil {
 `audio/mp4` 包负责读取容器，既支持完整的 .m4a 文件，也支持 DASH 流所用的分片文件（.m4s）；分片文件在全局媒体头之后，使用独立的分片头描述各个数据包。数据包由相应的编解码器解码：内置支持 Apple Lossless，导入 `audio/aac` 或 `audio/flac` 可为 MP4 添加 AAC 或 FLAC 支持，这两个包会自动导入 `audio/mp4`：
 
 ```go
-import _ "github.com/egoist/mygo/audio/aac" // .m4a of AAC, and .aac
+import _ "github.com/Gaurav-Gosain/mygo/audio/aac" // .m4a of AAC, and .aac
 
 f, _ := os.Open("song.m4a")
 music, err := audio.OpenStream(f)

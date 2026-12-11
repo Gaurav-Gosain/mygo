@@ -5,7 +5,7 @@ import (
 	"strconv"
 	"time"
 
-	"github.com/egoist/mygo/style"
+	"github.com/Gaurav-Gosain/mygo/style"
 )
 
 // Toast is a message shown near the bottom of the window for a while, as

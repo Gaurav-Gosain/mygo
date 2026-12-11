@@ -4,9 +4,9 @@
 
 ```go
 import (
-	"github.com/egoist/mygo/plugins/glass"
-	s "github.com/egoist/mygo/style"
-	"github.com/egoist/mygo/ui"
+	"github.com/Gaurav-Gosain/mygo/plugins/glass"
+	s "github.com/Gaurav-Gosain/mygo/style"
+	"github.com/Gaurav-Gosain/mygo/ui"
 )
 
 ui.Row().Style(s.Padding(8, 16), s.Gap(8), s.Radius(22)).

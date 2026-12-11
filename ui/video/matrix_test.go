@@ -16,9 +16,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/egoist/mygo/internal/wait"
-	"github.com/egoist/mygo/style"
-	"github.com/egoist/mygo/ui"
+	"github.com/Gaurav-Gosain/mygo/internal/wait"
+	"github.com/Gaurav-Gosain/mygo/style"
+	"github.com/Gaurav-Gosain/mygo/ui"
 )
 
 // testdata/matrix holds the samples of TestFormatMatrix, which make.sh

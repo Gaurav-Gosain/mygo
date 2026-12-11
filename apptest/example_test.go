@@ -6,9 +6,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/egoist/mygo"
-	"github.com/egoist/mygo/apptest"
-	"github.com/egoist/mygo/ui"
+	"github.com/Gaurav-Gosain/mygo"
+	"github.com/Gaurav-Gosain/mygo/apptest"
+	"github.com/Gaurav-Gosain/mygo/ui"
 )
 
 // TestMain runs the tests inside the app, on the fake desktop.

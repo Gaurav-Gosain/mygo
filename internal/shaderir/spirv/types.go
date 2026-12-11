@@ -5,7 +5,7 @@ import (
 	"go/constant"
 	"strings"
 
-	"github.com/egoist/mygo/internal/shaderir"
+	"github.com/Gaurav-Gosain/mygo/internal/shaderir"
 )
 
 // key returns a map key of an instruction's opcode and operands.

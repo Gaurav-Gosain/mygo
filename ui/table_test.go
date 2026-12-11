@@ -5,8 +5,8 @@ import (
 	"strconv"
 	"testing"
 
-	"github.com/egoist/mygo/internal/platform"
-	"github.com/egoist/mygo/style"
+	"github.com/Gaurav-Gosain/mygo/internal/platform"
+	"github.com/Gaurav-Gosain/mygo/style"
 )
 
 // tableOf shows a table of names: name, kind and size, in a window w wide,

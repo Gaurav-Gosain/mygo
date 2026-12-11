@@ -5,8 +5,8 @@ import (
 	"image"
 	"time"
 
-	"github.com/egoist/mygo/internal/raster"
-	"github.com/egoist/mygo/transfer"
+	"github.com/Gaurav-Gosain/mygo/internal/raster"
+	"github.com/Gaurav-Gosain/mygo/transfer"
 )
 
 // Elements drag what they stand for out of themselves once the pointer

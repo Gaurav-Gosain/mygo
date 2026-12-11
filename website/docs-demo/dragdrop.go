@@ -8,8 +8,8 @@ import (
 	"unicode"
 	"unicode/utf8"
 
-	s "github.com/egoist/mygo/style"
-	"github.com/egoist/mygo/ui"
+	s "github.com/Gaurav-Gosain/mygo/style"
+	"github.com/Gaurav-Gosain/mygo/ui"
 )
 
 // dragFile is a file dropped on the drag-and-drop demo, as the app read it.

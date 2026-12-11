@@ -3,8 +3,8 @@ package mobile
 import (
 	"testing"
 
-	"github.com/egoist/mygo/internal/mobile/wire"
-	"github.com/egoist/mygo/internal/platform"
+	"github.com/Gaurav-Gosain/mygo/internal/mobile/wire"
+	"github.com/Gaurav-Gosain/mygo/internal/platform"
 )
 
 func TestMobilePointerEventsCarryHostTimestamps(t *testing.T) {

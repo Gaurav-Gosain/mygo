@@ -6,8 +6,8 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/egoist/mygo/internal/l10n"
-	"github.com/egoist/mygo/style"
+	"github.com/Gaurav-Gosain/mygo/internal/l10n"
+	"github.com/Gaurav-Gosain/mygo/style"
 )
 
 // stepStyle is the look of the buttons stepping a number.

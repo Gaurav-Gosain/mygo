@@ -1,9 +1,9 @@
 package ui
 
 import (
-	"github.com/egoist/mygo/internal/gridlayout"
-	sa "github.com/egoist/mygo/internal/styleattr"
-	"github.com/egoist/mygo/style"
+	"github.com/Gaurav-Gosain/mygo/internal/gridlayout"
+	sa "github.com/Gaurav-Gosain/mygo/internal/styleattr"
+	"github.com/Gaurav-Gosain/mygo/style"
 )
 
 // The flex layout is CSS flexbox with box-sizing: border-box, as MyGo
@@ -937,7 +937,7 @@ func (e *engine) flex(id nodeID, s *cstyle, cw, ch float32, commit, sx, sy bool,
 	} else {
 		c = e.firstKid(id)
 	}
-	for ; c != 0; {
+	for c != 0 {
 		nextC := nodeID(0)
 		if commit {
 			nextC = e.nextKidCommit(c, id)

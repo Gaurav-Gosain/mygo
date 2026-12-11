@@ -14,8 +14,8 @@ import (
 	"time"
 	"unsafe"
 
-	"github.com/egoist/mygo/internal/accelerator"
-	"github.com/egoist/mygo/internal/platform"
+	"github.com/Gaurav-Gosain/mygo/internal/accelerator"
+	"github.com/Gaurav-Gosain/mygo/internal/platform"
 )
 
 // notifyIconData is NOTIFYICONDATAW.
@@ -64,12 +64,12 @@ func copyUTF16(dst []uint16, s string) {
 }
 
 type tray struct {
-	b     *Backend
-	h     platform.TrayHandler
-	id    uint32
-	icon  uintptr
-	tip   string
-	menu  *platform.Menu
+	b      *Backend
+	h      platform.TrayHandler
+	id     uint32
+	icon   uintptr
+	tip    string
+	menu   *platform.Menu
 	added  bool
 	hidden bool
 	// refused is whether the notification area refused the icon's last

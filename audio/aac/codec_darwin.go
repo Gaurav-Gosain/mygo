@@ -9,8 +9,8 @@ import (
 	"sync/atomic"
 	"unsafe"
 
+	"github.com/Gaurav-Gosain/mygo/audio/mp4"
 	"github.com/ebitengine/purego"
-	"github.com/egoist/mygo/audio/mp4"
 )
 
 const (

@@ -1,15 +1,15 @@
 package editor
 
 import (
-	"github.com/egoist/mygo/internal/reactive"
+	"github.com/Gaurav-Gosain/mygo/internal/reactive"
 	"io"
 	"slices"
 	"strings"
 	"sync"
 	"time"
 
-	"github.com/egoist/mygo/internal/diff"
-	"github.com/egoist/mygo/internal/rope"
+	"github.com/Gaurav-Gosain/mygo/internal/diff"
+	"github.com/Gaurav-Gosain/mygo/internal/rope"
 )
 
 // Buffer is the text an editor edits, with its undo history and its

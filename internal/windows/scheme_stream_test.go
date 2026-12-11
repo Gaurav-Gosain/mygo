@@ -10,8 +10,8 @@ import (
 	"testing"
 	"unsafe"
 
-	"github.com/egoist/mygo/internal/schemestream"
-	"github.com/egoist/mygo/internal/wait"
+	"github.com/Gaurav-Gosain/mygo/internal/schemestream"
+	"github.com/Gaurav-Gosain/mygo/internal/wait"
 )
 
 func comInit(t *testing.T) {

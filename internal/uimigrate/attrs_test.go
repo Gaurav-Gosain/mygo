@@ -4,7 +4,7 @@ import (
 	"reflect"
 	"testing"
 
-	"github.com/egoist/mygo/style"
+	"github.com/Gaurav-Gosain/mygo/style"
 )
 
 // Every field whose reads the codemod rewrites has its method in what

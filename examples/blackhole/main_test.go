@@ -4,8 +4,8 @@ import (
 	"math"
 	"testing"
 
-	s "github.com/egoist/mygo/style"
-	"github.com/egoist/mygo/ui"
+	s "github.com/Gaurav-Gosain/mygo/style"
+	"github.com/Gaurav-Gosain/mygo/ui"
 )
 
 // A drag orbits the camera and keeps it turning after a throw, slowing

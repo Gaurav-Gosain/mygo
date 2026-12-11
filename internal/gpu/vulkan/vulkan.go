@@ -53,8 +53,8 @@ import (
 	"unsafe"
 	"weak"
 
-	"github.com/egoist/mygo/internal/gpu"
-	"github.com/egoist/mygo/internal/scene"
+	"github.com/Gaurav-Gosain/mygo/internal/gpu"
+	"github.com/Gaurav-Gosain/mygo/internal/scene"
 )
 
 // ringSize bounds the frames in flight: each slot has its command buffer,
@@ -821,7 +821,7 @@ func frameScissor(sc gpu.Scissor, s *scene.Scene) gpu.Scissor {
 // with, or 0 for none.
 func (r *Renderer) batchPipe(b gpu.Batch, inst []gpu.Instance) (uintptr, error) {
 	if b.Effect != nil {
-		return r.effectPipeline(b.Effect, effectVariantOf(inst[b.Start : b.Start+b.Count]))
+		return r.effectPipeline(b.Effect, effectVariantOf(inst[b.Start:b.Start+b.Count]))
 	}
 	mode := blendOver
 	switch {

@@ -7,8 +7,8 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/egoist/mygo"
-	"github.com/egoist/mygo/apptest"
+	"github.com/Gaurav-Gosain/mygo"
+	"github.com/Gaurav-Gosain/mygo/apptest"
 )
 
 // start resets what the fake desktop recorded and opens the app's inbox,

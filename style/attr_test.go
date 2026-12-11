@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/egoist/mygo/internal/reactive"
+	"github.com/Gaurav-Gosain/mygo/internal/reactive"
 )
 
 // Later attributes win over earlier ones, inside bundles and bundles of

@@ -3,8 +3,8 @@ package sfsymbols
 import (
 	"testing"
 
-	"github.com/egoist/mygo/style"
-	"github.com/egoist/mygo/ui"
+	"github.com/Gaurav-Gosain/mygo/style"
+	"github.com/Gaurav-Gosain/mygo/ui"
 )
 
 // box is an SVG square filling its view box, for a fallback that shows.

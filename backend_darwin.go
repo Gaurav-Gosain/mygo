@@ -7,8 +7,8 @@ import (
 	"strings"
 	"syscall"
 
-	"github.com/egoist/mygo/internal/darwin"
-	"github.com/egoist/mygo/internal/platform"
+	"github.com/Gaurav-Gosain/mygo/internal/darwin"
+	"github.com/Gaurav-Gosain/mygo/internal/platform"
 )
 
 func newBackend() platform.Backend { return darwin.New() }

@@ -28,8 +28,8 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/egoist/mygo/i18n"
-	"github.com/egoist/mygo/internal/l10n"
+	"github.com/Gaurav-Gosain/mygo/i18n"
+	"github.com/Gaurav-Gosain/mygo/internal/l10n"
 )
 
 // A Permission is something the system lets the user give apps.

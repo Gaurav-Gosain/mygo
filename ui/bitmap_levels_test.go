@@ -6,7 +6,7 @@ import (
 	"image/color"
 	"testing"
 
-	"github.com/egoist/mygo/style"
+	"github.com/Gaurav-Gosain/mygo/style"
 )
 
 // A bitmap far smaller than its pixels shows as smooth, from a level of

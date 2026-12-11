@@ -4,7 +4,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/egoist/mygo/style"
+	"github.com/Gaurav-Gosain/mygo/style"
 )
 
 // Tests of timelines ported from before 1.0 (docs/rfc/pre-1.0-tests/motion.md).

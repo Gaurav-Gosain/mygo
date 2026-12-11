@@ -10,8 +10,8 @@ Show one as SwiftUI's `Image(systemName:)` does:
 
 ```go
 import (
-	"github.com/egoist/mygo/plugins/sfsymbols"
-	s "github.com/egoist/mygo/style"
+	"github.com/Gaurav-Gosain/mygo/plugins/sfsymbols"
+	s "github.com/Gaurav-Gosain/mygo/style"
 )
 
 sfsymbols.Symbol("gearshape")

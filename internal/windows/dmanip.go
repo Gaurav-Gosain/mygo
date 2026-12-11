@@ -10,8 +10,8 @@ import (
 	"time"
 	"unsafe"
 
+	"github.com/Gaurav-Gosain/mygo/internal/platform"
 	"github.com/ebitengine/purego"
-	"github.com/egoist/mygo/internal/platform"
 )
 
 // A precision touchpad scrolls native UI through DirectManipulation, as it

@@ -3,8 +3,8 @@ package mobile
 import (
 	"encoding/base64"
 
-	"github.com/egoist/mygo/internal/mobile/wire"
-	"github.com/egoist/mygo/internal/platform"
+	"github.com/Gaurav-Gosain/mygo/internal/mobile/wire"
+	"github.com/Gaurav-Gosain/mygo/internal/platform"
 )
 
 // What phones and tablets have that desktops don't (platform.DeviceBackend).

@@ -396,7 +396,7 @@ is a shade over the world. `Input.Focused` turns false when another
 element takes the keyboard, not when the window loses it.
 
 - The values of a style's fields move to package `style`
-  (`github.com/egoist/mygo/style`, imported as `s` in examples and docs),
+  (`github.com/Gaurav-Gosain/mygo/style`, imported as `s` in examples and docs),
   and `ui.Style` stays (2026-12-03, user): `ui.Style{Width: s.Fill,
   Align: s.Center, Justify: s.Center, Padding: s.Pad(16)}` (superseded by typed style attributes, see "Styling: typed style attributes" in [retained-ui.md](retained-ui.md)). In `style`:
   lengths (`Length`, `Fill`, `Auto`, `Px`, `Percent`), `Edges`/`Pad`,

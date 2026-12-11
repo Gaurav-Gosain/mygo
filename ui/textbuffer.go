@@ -4,8 +4,8 @@ import (
 	"io"
 	"sync"
 
-	"github.com/egoist/mygo/internal/reactive"
-	"github.com/egoist/mygo/internal/rope"
+	"github.com/Gaurav-Gosain/mygo/internal/reactive"
+	"github.com/Gaurav-Gosain/mygo/internal/rope"
 )
 
 // TextBuffer holds a text to edit in a persistent tree of chunks, which

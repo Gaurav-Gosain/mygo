@@ -4,8 +4,8 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/egoist/mygo/internal/scene"
-	sty "github.com/egoist/mygo/style"
+	"github.com/Gaurav-Gosain/mygo/internal/scene"
+	sty "github.com/Gaurav-Gosain/mygo/style"
 )
 
 // A link is underlined at rest where the desktop asks for more contrast,

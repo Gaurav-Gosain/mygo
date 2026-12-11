@@ -3,8 +3,8 @@ package markdown
 import (
 	"testing"
 
-	"github.com/egoist/mygo/style"
-	"github.com/egoist/mygo/ui"
+	"github.com/Gaurav-Gosain/mygo/style"
+	"github.com/Gaurav-Gosain/mygo/ui"
 )
 
 // TestClickFocusesTheText: as before 1.0, a click on a Markdown view's

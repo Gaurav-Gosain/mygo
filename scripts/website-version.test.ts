@@ -85,15 +85,15 @@ test("reads the local version from mygo.go and parses semver tags", () => {
 
 test("rewrites pinned cmd/mygo CLI versions in docs", () => {
   const input = [
-    "go run github.com/egoist/mygo/cmd/mygo@v1.0.0-beta.4 init my-app",
-    "go install github.com/egoist/mygo/cmd/mygo@v1.0.0-beta.4",
-    "go get github.com/egoist/mygo@v1.0.0-beta.1",
+    "go run github.com/Gaurav-Gosain/mygo/cmd/mygo@v1.0.0-beta.4 init my-app",
+    "go install github.com/Gaurav-Gosain/mygo/cmd/mygo@v1.0.0-beta.4",
+    "go get github.com/Gaurav-Gosain/mygo@v1.0.0-beta.1",
   ].join("\n")
   expect(rewriteCliVersion(input, "1.0.0-beta.5")).toBe(
     [
-      "go run github.com/egoist/mygo/cmd/mygo@v1.0.0-beta.5 init my-app",
-      "go install github.com/egoist/mygo/cmd/mygo@v1.0.0-beta.5",
-      "go get github.com/egoist/mygo@v1.0.0-beta.1",
+      "go run github.com/Gaurav-Gosain/mygo/cmd/mygo@v1.0.0-beta.5 init my-app",
+      "go install github.com/Gaurav-Gosain/mygo/cmd/mygo@v1.0.0-beta.5",
+      "go get github.com/Gaurav-Gosain/mygo@v1.0.0-beta.1",
     ].join("\n")
   )
   expect(rewriteCliVersion(input)).toBe(input)

@@ -6,9 +6,9 @@ render 插件把原生 UI 做成视频：合成（composition）是 `ui` 包的�
 
 ```go
 import (
-	"github.com/egoist/mygo/plugins/render"
-	s "github.com/egoist/mygo/style"
-	"github.com/egoist/mygo/ui"
+	"github.com/Gaurav-Gosain/mygo/plugins/render"
+	s "github.com/Gaurav-Gosain/mygo/style"
+	"github.com/Gaurav-Gosain/mygo/ui"
 )
 
 comp := render.Composition{
@@ -81,7 +81,7 @@ comp.MotionBlur = render.MotionBlur{Samples: 6}
 `f.Audio(sound)` 从 `f`（合成，或播放它的序列）的第 0 帧开始播放一段声音，持续到调用它的视图或 `Sequence` 结束为止：在 `Sequence` 中播放的声音随序列进入而开始，随序列结束而停止。在视图或序列挂载时调用一次 `f.Audio`，就像创建元素一样：
 
 ```go
-music, err := render.OpenSound("music.mp3") // with _ "github.com/egoist/mygo/audio/mp3"
+music, err := render.OpenSound("music.mp3") // with _ "github.com/Gaurav-Gosain/mygo/audio/mp3"
 ...
 f.Audio(music, render.AudioOptions{
 	VolumeFunc: func() float64 { return f.Interpolate([]float64{0, 30}, []float64{0, 1}) },

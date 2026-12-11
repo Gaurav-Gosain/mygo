@@ -4,7 +4,7 @@ import (
 	"testing"
 	"time"
 
-	sty "github.com/egoist/mygo/style"
+	sty "github.com/Gaurav-Gosain/mygo/style"
 )
 
 // A cell growing as the pointer is over it paints over the cell after it,

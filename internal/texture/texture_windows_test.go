@@ -6,7 +6,7 @@ import (
 	"bytes"
 	"testing"
 
-	"github.com/egoist/mygo/internal/scene"
+	"github.com/Gaurav-Gosain/mygo/internal/scene"
 )
 
 func TestPresentDXGIAndFrame(t *testing.T) {

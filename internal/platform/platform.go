@@ -1590,6 +1590,10 @@ type Preferences struct {
 	// touch screen, and NoAnyHover that none can (hover and any-hover:
 	// none).
 	NoHover, NoAnyHover bool
+	// CaretBlinkTimeout is how long a caret blinks after the last key
+	// before it stays on, as GTK's gtk-cursor-blink-timeout; 0 where the
+	// desktop does not say, negative for no end.
+	CaretBlinkTimeout time.Duration
 	// Touch is the system's thresholds of touch gestures, where it has
 	// its own.
 	Touch TouchConfig

@@ -32,6 +32,18 @@ func (el Element) AutoFocus(options ...FocusOptions) Element {
 	return el
 }
 
+// settleFocus lays out and runs what waited for the frame, as AutoFocus,
+// so that the keys and text typed before that frame reach the element it
+// focuses.
+func (e *engine) settleFocus() {
+	e.layout()
+	fns := e.beforeLayout
+	e.beforeLayout = nil
+	for _, fn := range fns {
+		fn()
+	}
+}
+
 // TabStop makes the element take the focus, and sets whether Tab and
 // Shift+Tab stop at it, as they do at a Focusable element. One that is no
 // tab stop is HTML's tabindex="-1": it takes the focus from a press, from

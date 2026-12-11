@@ -19,8 +19,11 @@ type Font struct {
 	Size float32
 	// Weight is how heavy text is, from 100 (thin) to 900 (black), of the
 	// weights the family has: 400 when zero. Bold text is 300 heavier, and
-	// at least 700.
+	// at least 700, unless BoldWeight sets it.
 	Weight int
+	// BoldWeight is how heavy bold text is, from 100 to 900: when zero, 300
+	// heavier than Weight and at least 700.
+	BoldWeight int
 	// Features turn OpenType features of the font on and off by tag, as
 	// Ghostty's font-feature: "ss01" or "+ss01" turns one on, "calt=0" or
 	// "-calt" off, and "cv05=2" picks an alternate. Coding fonts make
@@ -50,6 +53,7 @@ type fontKey struct {
 	family     string
 	size       float32
 	weight     int
+	boldWeight int
 	features   string
 	cellWidth  float32
 	lineHeight float32
@@ -58,7 +62,7 @@ type fontKey struct {
 }
 
 func (f *Font) key(scale float32) fontKey {
-	k := fontKey{family: f.Family, size: f.Size, weight: f.Weight, features: featureList(f.Features), cellWidth: f.CellWidth, lineHeight: f.LineHeight, thicken: f.Thicken, scale: scale}
+	k := fontKey{family: f.Family, size: f.Size, weight: f.Weight, boldWeight: f.BoldWeight, features: featureList(f.Features), cellWidth: f.CellWidth, lineHeight: f.LineHeight, thicken: f.Thicken, scale: scale}
 	if runtime.GOOS == "darwin" {
 		k.features = unkerned(k.features)
 	}
@@ -84,7 +88,11 @@ func (f *Font) key(scale float32) fontKey {
 // variant returns the font of a variant of text: bold (1) and italic (2).
 func (k fontKey) variant(i int) ui.Font {
 	w := k.weight
-	if i&1 != 0 {
+	switch {
+	case i&1 == 0:
+	case k.boldWeight > 0:
+		w = min(max(k.boldWeight, 100), 900)
+	default:
 		w = min(max(w+300, 700), 900)
 	}
 	return ui.Font{Family: k.family, Size: k.size, Weight: w, Italic: i&2 != 0, Features: k.features, Thicken: k.thicken}

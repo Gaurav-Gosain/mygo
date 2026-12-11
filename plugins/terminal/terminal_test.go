@@ -1496,6 +1496,17 @@ func TestFont(t *testing.T) {
 	if f := (&Font{Weight: 800}).key(1).variant(3); f.Weight != 900 || !f.Italic {
 		t.Errorf("the bold italic of weight 800 is %+v", f)
 	}
+	if f := (&Font{Weight: 500}).key(1).variant(1); f.Weight != 800 {
+		t.Errorf("the bold of weight 500 is %+v", f)
+	}
+	for _, i := range []int{1, 3} {
+		if f := (&Font{Weight: 500, BoldWeight: 700}).key(1).variant(i); f.Weight != 700 || f.Italic != (i == 3) {
+			t.Errorf("variant %d of weight 500 with BoldWeight 700 is %+v", i, f)
+		}
+	}
+	if f := (&Font{Weight: 500, BoldWeight: 700}).key(1).variant(2); f.Weight != 500 {
+		t.Errorf("the italic of weight 500 with BoldWeight 700 is %+v", f)
+	}
 }
 
 // TestCJKPunctuationKeepsItsPlace checks that a wide character sits at

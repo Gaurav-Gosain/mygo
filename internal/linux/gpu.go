@@ -27,7 +27,11 @@ import (
 
 // rendererEnv returns the variables to set, before GTK starts. GTK draws
 // with Vulkan where there is a GPU (gpu true), and without the GPU where
-// there is none or MYGO_GPU=0 asks, unless the user chose GTK's renderer
+// there is none. Where MYGO_GPU=0 asks native UI to draw on the CPU on a
+// system with a GPU, GTK composites its frames with OpenGL: Cairo would
+// composite the whole window on the CPU each frame, which takes longer
+// than the frame drew at high resolutions, and OpenGL's driver does not
+// wake as MyGo's Vulkan device does. All of this holds unless the user chose GTK's renderer
 // with GSK_RENDERER, GDK_DISABLE or GDK_DEBUG; the Vulkan loader leaves
 // lavapipe out where there is a GPU, unless the user chose its drivers.
 // GDK_DISABLE came with GTK 4.16; GDK_DEBUG says the same before.
@@ -37,9 +41,18 @@ func rendererEnv(getenv func(string) string, gpu bool, minor uint32) map[string]
 	if getenv("GSK_RENDERER") == "" && getenv("GDK_DISABLE") == "" && getenv("GDK_DEBUG") == "" {
 		disable, debug := "gl,vulkan", "gl-disable,vulkan-disable"
 		env["GSK_RENDERER"] = "cairo"
-		if onGPU {
+		switch {
+		case onGPU:
 			env["GSK_RENDERER"] = "vulkan"
 			disable, debug = "gl", "gl-disable"
+		case gpu:
+			// GTK 4.18 renamed its OpenGL renderer from ngl to gl, and
+			// warns for the old name.
+			env["GSK_RENDERER"] = "ngl"
+			if minor >= 18 {
+				env["GSK_RENDERER"] = "gl"
+			}
+			disable, debug = "vulkan", "vulkan-disable"
 		}
 		if minor >= 16 {
 			env["GDK_DISABLE"] = disable

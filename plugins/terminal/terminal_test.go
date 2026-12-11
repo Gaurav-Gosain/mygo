@@ -2097,6 +2097,39 @@ func TestOnKeyTakesAKey(t *testing.T) {
 	}
 }
 
+// TestOnTextTakesText: Options.OnText sees typed text before it is sent,
+// with a key or alone (as an input method's, or a key's on Linux), and a
+// true result sends nothing. Text of a key OnKey took never comes there.
+func TestOnTextTakesText(t *testing.T) {
+	loadLib(t)
+	conn := newPipe()
+	var seen []string
+	term, err := New(Options{Conn: conn,
+		OnKey: func(mods ui.Modifiers, key ui.Key) bool { return key == ui.KeyZ },
+		OnText: func(text string) bool {
+			seen = append(seen, text)
+			return text == "%" || text == "é"
+		}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer term.Close()
+	tt := newTester(func() { show(term) }, 400, 200)
+	tt.Frame()
+	tt.TypeKey(ui.Shift, ui.Key5, "%")
+	tt.TypeKey(0, ui.KeyA, "a")
+	tt.Type("é")
+	tt.Type("b")
+	tt.TypeKey(0, ui.KeyZ, "z")
+	tt.Frame()
+	if got := conn.take(term); got != "ab" {
+		t.Errorf("sent %q, want only the text OnText left", got)
+	}
+	if !slices.Equal(seen, []string{"%", "a", "é", "b"}) {
+		t.Errorf("OnText saw %q", seen)
+	}
+}
+
 // TestOnScrollTakesTheWheel: Options.OnScroll sees the wheel's whole rows
 // before the scrollback moves, unless a program takes the wheel: as the
 // mouse, or as the arrows of a full-screen program.

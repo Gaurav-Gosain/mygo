@@ -294,6 +294,13 @@ type Options struct {
 	// it, as does what it sends with Send. A key that only types text may
 	// come as its text alone, as on Linux, which OnKey does not see.
 	OnKey func(mods ui.Modifiers, key ui.Key) bool
+	// OnText sees text typed, by a key or alone (an input method's, or a
+	// key that types text on Linux, which OnKey may not see), before the
+	// terminal sends it, on the main thread, and reports whether it took
+	// the text; text taken sends nothing. Text of a key OnKey took, or
+	// one a keybind took, does not come here. An app with a prefix key
+	// reads the key after it this way, whatever the keyboard layout.
+	OnText func(text string) bool
 	// OnScroll sees the wheel scroll the view by whole rows, negative up
 	// (a mouse wheel's notch is three, or on Windows as many as its "lines
 	// to scroll" setting asks), before the terminal scrolls its

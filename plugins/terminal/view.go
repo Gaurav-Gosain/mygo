@@ -325,6 +325,8 @@ type view struct {
 	// blinkOff tells that the blinking cursor is in its hidden half, as
 	// of the last refresh.
 	blinkOff  bool
+	// flash is the sweep over the last copy (Options.CopyFlash).
+	flash copyFlash
 	// blinkAt is the cursor's cell as the last refresh saw it, whose
 	// change restarts the blinking.
 	blinkAt [2]int
@@ -1648,6 +1650,9 @@ func (v *view) copy(clear bool) bool {
 // copied tells Options.OnCopy of text the terminal wrote to the
 // clipboard.
 func (v *view) copied(text string, by CopySource) {
+	if by != CopyProgram && !v.c.Preferences().ReduceMotion {
+		v.noteFlash()
+	}
 	if on := v.t.opts.OnCopy; on != nil {
 		on(text, by)
 	}

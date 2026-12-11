@@ -235,6 +235,12 @@ term, err := terminal.New(terminal.Options{
   Ghostty's `copy-on-select = clipboard`. Ghostty's `primary`, Linux's
   selection clipboard, is not there, as native UI has none.
   `SetCopyOnSelect` changes it in a running terminal.
+- `CopyFlash` sweeps a band of light over the text the user copies, from
+  the top left to the bottom right, for as long as it says: a cue where
+  the eye already is, in place of a toast. `CopyFlashColor` is the
+  light, its alpha how strong it gets; zero is the text's color. A copy
+  by a program (OSC 52) has no sweep, and nor does a system that asks for
+  less motion.
 - `Keybinds` bind keys to actions, over the defaults (see [Keys](#keys)).
 - `RightClick` is what a secondary click does, as Ghostty's
   `right-click-action`: the context menu by default,

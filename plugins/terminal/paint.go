@@ -646,6 +646,7 @@ func (v *view) drawRow(p *ui.Painter, y int, r ui.Rect) {
 	if line.sel {
 		p.Fill(ui.Rect{X: ox + float32(line.selA)*cw, Y: ry, W: float32(line.selB-line.selA+1) * cw, H: ch}, selection, 0)
 	}
+	v.drawFlash(p, y, ox, oy, cw, ch)
 	match, matchText, selMatch, selMatchText := v.searchColors()
 	var spans []matchSpan
 	for _, m := range v.matches {

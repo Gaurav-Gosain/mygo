@@ -325,6 +325,9 @@ type view struct {
 	// blinkOff tells that the blinking cursor is in its hidden half, as
 	// of the last refresh.
 	blinkOff  bool
+	// blinkAt is the cursor's cell as the last refresh saw it, whose
+	// change restarts the blinking.
+	blinkAt [2]int
 	caretCell [2]int // the cursor's cell, for input methods
 	// heldAt is when the view saw a synchronized update start, which
 	// shows after a second if it does not end.
@@ -739,11 +742,26 @@ func (v *view) update(now time.Time, all bool) {
 		}
 	}
 	// The cursor's rows, the old and the new, when it looks otherwise.
+	// The cursor blinks while the terminal has the focus, and stays on
+	// once it has blinked for the desktop's timeout with no key, focus or
+	// move to restart it, as GTK's does: an idle terminal sets no timer.
 	v.blinkOff = false
 	if v.focused && v.cursor.Blinking && v.cursor.Visible && !t.opts.NoBlink {
+		// Output that moves the cursor blinks it again, as a key does.
+		if at := [2]int{v.cursor.X, v.cursor.Y}; at != v.blinkAt {
+			v.blinkAt = at
+			v.blinkStart = now
+		}
 		since := now.Sub(v.blinkStart)
-		v.blinkOff = since%(2*blinkPeriod) >= blinkPeriod
-		v.after(&v.blinkTimer, blinkPeriod-since%blinkPeriod)
+		timeout := v.c.Preferences().CaretBlink()
+		v.blinkOff = blinkOff(since, timeout)
+		// The toggle that shows the cursor is always drawn, one that would
+		// hide it only before the timeout.
+		if next := blinkPeriod - since%blinkPeriod; v.blinkOff || timeout < 0 || since+next < timeout {
+			v.after(&v.blinkTimer, next)
+		} else {
+			v.cancel(&v.blinkTimer)
+		}
 	} else {
 		v.cancel(&v.blinkTimer)
 	}
@@ -844,6 +862,16 @@ type pendingKey struct {
 }
 
 const blinkPeriod = 600 * time.Millisecond
+
+// blinkOff tells that a blinking cursor is in its off phase, since after
+// it started to blink. It blinks for timeout, or for ever when that is
+// negative.
+func blinkOff(since, timeout time.Duration) bool {
+	if timeout >= 0 && since >= timeout {
+		return false
+	}
+	return since%(2*blinkPeriod) >= blinkPeriod
+}
 
 // answerReads answers the program's reads of the clipboard as the frame
 // builds, in order, since an OSC 52 reply doesn't tell which read it

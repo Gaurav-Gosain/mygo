@@ -1,6 +1,8 @@
 package ui
 
 import (
+	"time"
+
 	"github.com/Gaurav-Gosain/mygo/v2/internal/reactive"
 	"github.com/Gaurav-Gosain/mygo/v2/internal/scene"
 	"github.com/Gaurav-Gosain/mygo/v2/style"
@@ -37,6 +39,26 @@ type Preferences struct {
 	// Queries 4's hover: none and any-hover: none. Tooltips and what shows
 	// on hover alone want a pointer that hovers.
 	NoHover, NoAnyHover bool
+	// CaretBlinkTimeout is how long a caret blinks after the last key, or
+	// the focus coming, before it stays on and draws nothing more: GTK's
+	// gtk-cursor-blink-timeout; 0 where the desktop does not say, which
+	// CaretBlink reads as DefaultCaretBlinkTimeout. Negative, it blinks for
+	// as long as it has the focus.
+	CaretBlinkTimeout time.Duration
+}
+
+// DefaultCaretBlinkTimeout is how long a caret blinks where the desktop
+// does not say: GTK's default.
+const DefaultCaretBlinkTimeout = 10 * time.Second
+
+// CaretBlink returns how long a caret blinks before it stays on:
+// CaretBlinkTimeout, or DefaultCaretBlinkTimeout when that is 0; negative
+// for no end.
+func (p Preferences) CaretBlink() time.Duration {
+	if p.CaretBlinkTimeout == 0 {
+		return DefaultCaretBlinkTimeout
+	}
+	return p.CaretBlinkTimeout
 }
 
 // PointerAccuracy is how accurately a pointing device points.

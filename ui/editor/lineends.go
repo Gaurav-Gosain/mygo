@@ -4,7 +4,7 @@ import (
 	"io"
 	"strings"
 
-	"github.com/Gaurav-Gosain/mygo/internal/rope"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/rope"
 )
 
 // The codes of line endings that lineEnds keeps, a byte for each.

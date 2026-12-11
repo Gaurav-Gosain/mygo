@@ -4,8 +4,8 @@ import (
 	"math"
 	"testing"
 
-	"github.com/Gaurav-Gosain/mygo/internal/raster"
-	"github.com/Gaurav-Gosain/mygo/internal/scene"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/raster"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/scene"
 )
 
 // paneOp appends a pane of glass of material m to s.

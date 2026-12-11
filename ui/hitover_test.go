@@ -3,7 +3,7 @@ package ui
 import (
 	"testing"
 
-	"github.com/Gaurav-Gosain/mygo/style"
+	"github.com/Gaurav-Gosain/mygo/v2/style"
 )
 
 // A child posed out of its parent's box takes clicks there, though its

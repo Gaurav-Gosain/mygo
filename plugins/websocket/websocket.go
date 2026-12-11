@@ -27,8 +27,8 @@ import (
 	"sync"
 	"time"
 
-	"github.com/Gaurav-Gosain/mygo"
-	"github.com/Gaurav-Gosain/mygo/netproxy"
+	"github.com/Gaurav-Gosain/mygo/v2"
+	"github.com/Gaurav-Gosain/mygo/v2/netproxy"
 )
 
 // Options configure the plugin.

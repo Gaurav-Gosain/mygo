@@ -6,8 +6,8 @@ import (
 	"bytes"
 	"testing"
 
-	"github.com/Gaurav-Gosain/mygo/internal/platform"
-	"github.com/Gaurav-Gosain/mygo/ui"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/platform"
+	"github.com/Gaurav-Gosain/mygo/v2/ui"
 )
 
 func TestAuthHandler(t *testing.T) {

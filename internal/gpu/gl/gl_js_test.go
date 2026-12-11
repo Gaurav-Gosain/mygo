@@ -8,9 +8,9 @@ import (
 	"syscall/js"
 	"testing"
 
-	"github.com/Gaurav-Gosain/mygo/internal/gpu/gputest"
-	"github.com/Gaurav-Gosain/mygo/internal/raster"
-	"github.com/Gaurav-Gosain/mygo/internal/scene"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/gpu/gputest"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/raster"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/scene"
 )
 
 // canvas makes the WebGL 2 context of a w×h canvas current, or skips t

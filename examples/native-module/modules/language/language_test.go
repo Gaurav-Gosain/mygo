@@ -9,9 +9,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Gaurav-Gosain/mygo/examples/native-module/modules/language"
-	"github.com/Gaurav-Gosain/mygo/internal/wait"
-	"github.com/Gaurav-Gosain/mygo/native"
+	"github.com/Gaurav-Gosain/mygo/v2/examples/native-module/modules/language"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/wait"
+	"github.com/Gaurav-Gosain/mygo/v2/native"
 )
 
 // analyzer makes the module's implementation, skipping where it is not

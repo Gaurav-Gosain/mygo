@@ -5,8 +5,8 @@ import (
 	"math"
 	"time"
 
-	s "github.com/Gaurav-Gosain/mygo/style"
-	"github.com/Gaurav-Gosain/mygo/ui"
+	s "github.com/Gaurav-Gosain/mygo/v2/style"
+	"github.com/Gaurav-Gosain/mygo/v2/ui"
 )
 
 // Past Max, the slider goes Galaxy: the brain turns blue violet in a burst

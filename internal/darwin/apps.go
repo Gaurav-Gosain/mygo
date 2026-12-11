@@ -7,7 +7,7 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/Gaurav-Gosain/mygo/internal/platform"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/platform"
 )
 
 // appDirs are the folders apps are installed in, as Spotlight and Launchpad

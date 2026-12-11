@@ -13,7 +13,7 @@ import (
 	"github.com/ebitengine/purego"
 	"github.com/ebitengine/purego/objc"
 
-	"github.com/Gaurav-Gosain/mygo/internal/platform"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/platform"
 )
 
 // A web view in a window of native UI (platform.Surface.NewWebView) is a

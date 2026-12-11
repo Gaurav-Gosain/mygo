@@ -4,7 +4,7 @@ import (
 	"math"
 	"testing"
 
-	"github.com/Gaurav-Gosain/mygo/style"
+	"github.com/Gaurav-Gosain/mygo/v2/style"
 )
 
 // inputIn returns the text input inside the element labeled s.

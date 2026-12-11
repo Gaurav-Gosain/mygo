@@ -4,7 +4,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Gaurav-Gosain/mygo/style"
+	"github.com/Gaurav-Gosain/mygo/v2/style"
 )
 
 // optionsMenuApp is a view with a menu button whose menu is drawn in the

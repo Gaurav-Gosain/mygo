@@ -57,8 +57,8 @@ import (
 	"strconv"
 	"time"
 
-	"github.com/Gaurav-Gosain/mygo"
-	"github.com/Gaurav-Gosain/mygo/ui"
+	"github.com/egoist/mygo"
+	"github.com/egoist/mygo/ui"
 )
 
 // dashboard is the app's state, which the view reads for every frame.

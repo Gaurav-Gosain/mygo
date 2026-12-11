@@ -6,8 +6,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/Gaurav-Gosain/mygo"
-	"github.com/Gaurav-Gosain/mygo/internal/darwin"
+	"github.com/Gaurav-Gosain/mygo/v2"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/darwin"
 )
 
 // TestCornerRadius reads the corners macOS rounds windows with: a titled window's the system's, larger with

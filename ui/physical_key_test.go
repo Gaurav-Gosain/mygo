@@ -4,8 +4,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/Gaurav-Gosain/mygo/internal/platform"
-	"github.com/Gaurav-Gosain/mygo/style"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/platform"
+	"github.com/Gaurav-Gosain/mygo/v2/style"
 )
 
 // keyAt presses the key at key's place on a layout that types no US key

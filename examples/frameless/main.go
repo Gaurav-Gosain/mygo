@@ -9,7 +9,7 @@ import (
 	"log"
 	"runtime"
 
-	"github.com/Gaurav-Gosain/mygo"
+	"github.com/Gaurav-Gosain/mygo/v2"
 )
 
 const page = `<!doctype html>

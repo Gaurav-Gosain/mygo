@@ -1,9 +1,9 @@
 package editor
 
 import (
-	"github.com/Gaurav-Gosain/mygo/internal/l10n"
-	"github.com/Gaurav-Gosain/mygo/style"
-	"github.com/Gaurav-Gosain/mygo/ui"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/l10n"
+	"github.com/Gaurav-Gosain/mygo/v2/style"
+	"github.com/Gaurav-Gosain/mygo/v2/ui"
 )
 
 // The parts of a diff viewer around its lines, as Pierre's diffs render

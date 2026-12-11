@@ -3,7 +3,7 @@ package ui
 import (
 	"testing"
 
-	"github.com/Gaurav-Gosain/mygo/style"
+	"github.com/Gaurav-Gosain/mygo/v2/style"
 )
 
 // A widget that keeps its size where the room is short, as a check box,

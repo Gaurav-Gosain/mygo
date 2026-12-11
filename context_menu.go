@@ -4,7 +4,7 @@ import (
 	"math"
 	"sync"
 
-	"github.com/Gaurav-Gosain/mygo/internal/platform"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/platform"
 )
 
 // The IDs of the web view's own items in a page's context menu

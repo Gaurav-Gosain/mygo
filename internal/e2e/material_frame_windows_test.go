@@ -5,8 +5,8 @@ package e2e
 import (
 	"testing"
 
-	"github.com/Gaurav-Gosain/mygo"
-	"github.com/Gaurav-Gosain/mygo/ui"
+	"github.com/Gaurav-Gosain/mygo/v2"
+	"github.com/Gaurav-Gosain/mygo/v2/ui"
 )
 
 // A window with a material and the system's title bar extends its frame all

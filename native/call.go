@@ -7,9 +7,9 @@ import (
 	"runtime"
 	"sync"
 
-	"github.com/Gaurav-Gosain/mygo"
-	"github.com/Gaurav-Gosain/mygo/internal/nativehost"
-	"github.com/Gaurav-Gosain/mygo/internal/texture"
+	"github.com/Gaurav-Gosain/mygo/v2"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/nativehost"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/texture"
 )
 
 // The status of a result, in the block that carries it both ways.

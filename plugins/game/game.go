@@ -23,7 +23,7 @@ import (
 	"math"
 	"time"
 
-	"github.com/Gaurav-Gosain/mygo/ui"
+	"github.com/Gaurav-Gosain/mygo/v2/ui"
 )
 
 // A Game is a game View runs: it updates the game's world in fixed

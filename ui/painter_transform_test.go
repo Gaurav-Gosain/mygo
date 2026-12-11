@@ -4,8 +4,8 @@ import (
 	"image/color"
 	"testing"
 
-	"github.com/Gaurav-Gosain/mygo/internal/scene"
-	"github.com/Gaurav-Gosain/mygo/style"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/scene"
+	"github.com/Gaurav-Gosain/mygo/v2/style"
 )
 
 // A card turned over in perspective around its center, near the foot of

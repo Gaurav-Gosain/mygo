@@ -14,7 +14,7 @@ import (
 	"testing"
 	"unicode/utf16"
 
-	"github.com/Gaurav-Gosain/mygo"
+	"github.com/Gaurav-Gosain/mygo/v2"
 )
 
 // The PDFs that WebKit prints on macOS name radicals for many Chinese

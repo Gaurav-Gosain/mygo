@@ -4,7 +4,7 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/Gaurav-Gosain/mygo/internal/platform"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/platform"
 )
 
 // While an OnClick runs, Modifiers returns the keys its click was made

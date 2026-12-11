@@ -12,10 +12,10 @@ import (
 	"log"
 	"runtime"
 
-	"github.com/Gaurav-Gosain/mygo"
-	"github.com/Gaurav-Gosain/mygo/native/internal/roundtrip/check"
-	s "github.com/Gaurav-Gosain/mygo/style"
-	"github.com/Gaurav-Gosain/mygo/ui"
+	"github.com/Gaurav-Gosain/mygo/v2"
+	"github.com/Gaurav-Gosain/mygo/v2/native/internal/roundtrip/check"
+	s "github.com/Gaurav-Gosain/mygo/v2/style"
+	"github.com/Gaurav-Gosain/mygo/v2/ui"
 )
 
 func main() {

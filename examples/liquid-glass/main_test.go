@@ -3,8 +3,8 @@ package main
 import (
 	"testing"
 
-	"github.com/Gaurav-Gosain/mygo"
-	"github.com/Gaurav-Gosain/mygo/ui"
+	"github.com/Gaurav-Gosain/mygo/v2"
+	"github.com/Gaurav-Gosain/mygo/v2/ui"
 )
 
 // TestPages shows each page of the gallery, its glass painted.

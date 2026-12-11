@@ -4,8 +4,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Gaurav-Gosain/mygo/internal/gpu"
-	"github.com/Gaurav-Gosain/mygo/internal/scene"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/gpu"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/scene"
 )
 
 // BenchmarkTypeGrid600Build types into the input above 600 cells, and

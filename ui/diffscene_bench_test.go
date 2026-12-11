@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"testing"
 
-	"github.com/Gaurav-Gosain/mygo/style"
+	"github.com/Gaurav-Gosain/mygo/v2/style"
 )
 
 // diffScene is a window as a diff viewer's: a sidebar listing 200 commits

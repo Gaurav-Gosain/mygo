@@ -8,11 +8,11 @@ import (
 	_filepath "path/filepath"
 	_runtime "runtime"
 
-	"github.com/Gaurav-Gosain/mygo"
-	"github.com/Gaurav-Gosain/mygo/examples/native-module/modules/language"
-	"github.com/Gaurav-Gosain/mygo/native"
-	_native "github.com/Gaurav-Gosain/mygo/native"
-	"github.com/Gaurav-Gosain/mygo/ui"
+	"github.com/Gaurav-Gosain/mygo/v2"
+	"github.com/Gaurav-Gosain/mygo/v2/examples/native-module/modules/language"
+	"github.com/Gaurav-Gosain/mygo/v2/native"
+	_native "github.com/Gaurav-Gosain/mygo/v2/native"
+	"github.com/Gaurav-Gosain/mygo/v2/ui"
 )
 
 // _module describes the module to the runtime.

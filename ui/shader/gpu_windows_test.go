@@ -3,8 +3,8 @@ package shader
 import (
 	"testing"
 
-	"github.com/Gaurav-Gosain/mygo/internal/gpu/d3d11"
-	"github.com/Gaurav-Gosain/mygo/internal/gpu/gputest"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/gpu/d3d11"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/gpu/gputest"
 )
 
 // TestDirect3D checks that Direct3D 11 draws a shader, its uniforms and

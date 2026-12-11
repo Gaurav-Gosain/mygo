@@ -9,14 +9,14 @@ import (
 	"sync"
 	"time"
 
-	"github.com/Gaurav-Gosain/mygo/internal/i18nlink"
-	"github.com/Gaurav-Gosain/mygo/internal/platform"
-	"github.com/Gaurav-Gosain/mygo/internal/raster"
-	"github.com/Gaurav-Gosain/mygo/internal/reactive"
-	"github.com/Gaurav-Gosain/mygo/internal/scene"
-	"github.com/Gaurav-Gosain/mygo/internal/text"
-	"github.com/Gaurav-Gosain/mygo/style"
-	"github.com/Gaurav-Gosain/mygo/transfer"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/i18nlink"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/platform"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/raster"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/reactive"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/scene"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/text"
+	"github.com/Gaurav-Gosain/mygo/v2/style"
+	"github.com/Gaurav-Gosain/mygo/v2/transfer"
 )
 
 // Tester runs a view without a window, for tests: it lays out and paints

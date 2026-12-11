@@ -6,8 +6,8 @@ import (
 	"embed"
 	"io/fs"
 
-	"github.com/Gaurav-Gosain/mygo/i18n"
-	"github.com/Gaurav-Gosain/mygo/internal/i18nlink"
+	"github.com/Gaurav-Gosain/mygo/v2/i18n"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/i18nlink"
 )
 
 // messages holds messages/en.json, the messages of en without their

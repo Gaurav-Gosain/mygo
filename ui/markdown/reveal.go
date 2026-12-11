@@ -5,7 +5,7 @@ import (
 	"time"
 	"unicode/utf8"
 
-	"github.com/Gaurav-Gosain/mygo/internal/text"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/text"
 )
 
 // Reveal is how Stream shows text as it comes: rather than in the bursts

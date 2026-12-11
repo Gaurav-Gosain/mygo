@@ -5,8 +5,8 @@ package metal
 import (
 	"testing"
 
-	"github.com/Gaurav-Gosain/mygo/internal/gpu/gputest"
-	"github.com/Gaurav-Gosain/mygo/internal/scene"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/gpu/gputest"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/scene"
 )
 
 // BenchmarkRenderBatches draws scenes whose ops interleave the classes of

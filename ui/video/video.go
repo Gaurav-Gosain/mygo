@@ -29,7 +29,7 @@ import (
 	"errors"
 	"path/filepath"
 
-	"github.com/Gaurav-Gosain/mygo/ui"
+	"github.com/Gaurav-Gosain/mygo/v2/ui"
 )
 
 // ErrUnsupported reports a system without a media framework that plays

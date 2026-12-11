@@ -36,7 +36,7 @@ jobs:
     steps:
       - name: Add the Go module to the module proxy
         continue-on-error: true
-        run: curl -fsS "https://proxy.golang.org/github.com/Gaurav-Gosain/mygo/@v/$GITHUB_REF_NAME.info"
+        run: curl -fsS "https://proxy.golang.org/github.com/Gaurav-Gosain/mygo/v2/@v/$GITHUB_REF_NAME.info"
       - name: Create the GitHub release
         run: |
           if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then

@@ -1,13 +1,13 @@
 // Package vorbis decodes Ogg Vorbis files for package audio, with
 // github.com/jfreymuth/oggvorbis. Import it for its side effect:
 //
-//	import _ "github.com/Gaurav-Gosain/mygo/audio/vorbis"
+//	import _ "github.com/Gaurav-Gosain/mygo/v2/audio/vorbis"
 package vorbis
 
 import (
 	"io"
 
-	"github.com/Gaurav-Gosain/mygo/audio"
+	"github.com/Gaurav-Gosain/mygo/v2/audio"
 	"github.com/jfreymuth/oggvorbis"
 )
 

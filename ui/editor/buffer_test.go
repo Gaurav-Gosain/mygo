@@ -7,8 +7,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Gaurav-Gosain/mygo/internal/rope"
-	"github.com/Gaurav-Gosain/mygo/ui"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/rope"
+	"github.com/Gaurav-Gosain/mygo/v2/ui"
 )
 
 func TestCodeBufferEditUndo(t *testing.T) {

@@ -3,7 +3,7 @@ package ui
 import (
 	"testing"
 
-	"github.com/Gaurav-Gosain/mygo/style"
+	"github.com/Gaurav-Gosain/mygo/v2/style"
 )
 
 // What the wheel scrolls and a right-click opens the menu of (deepHit)

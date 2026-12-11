@@ -13,9 +13,9 @@ import (
 	"time"
 	"unsafe"
 
-	"github.com/Gaurav-Gosain/mygo/internal/gpu/d3d11/device"
-	"github.com/Gaurav-Gosain/mygo/internal/media"
-	"github.com/Gaurav-Gosain/mygo/internal/scene"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/gpu/d3d11/device"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/media"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/scene"
 )
 
 // On Windows, Media Foundation plays the video: an IMFMediaEngine in

@@ -8,8 +8,8 @@ SQLite 插件为网页和 Go 提供本地数据库，包括原生 UI 应用。�
 
 ```go
 import (
-    "github.com/Gaurav-Gosain/mygo"
-    "github.com/Gaurav-Gosain/mygo/plugins/sqlite"
+    "github.com/Gaurav-Gosain/mygo/v2"
+    "github.com/Gaurav-Gosain/mygo/v2/plugins/sqlite"
 )
 
 func main() {

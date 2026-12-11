@@ -1,8 +1,8 @@
 package ui
 
 import (
-	"github.com/Gaurav-Gosain/mygo/internal/platform"
-	"github.com/Gaurav-Gosain/mygo/style"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/platform"
+	"github.com/Gaurav-Gosain/mygo/v2/style"
 )
 
 // textEditor is a widget that input methods type into.

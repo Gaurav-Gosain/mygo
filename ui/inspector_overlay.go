@@ -8,7 +8,7 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/Gaurav-Gosain/mygo/style"
+	"github.com/Gaurav-Gosain/mygo/v2/style"
 )
 
 // What the inspector paints over the content, in a layer of its own that

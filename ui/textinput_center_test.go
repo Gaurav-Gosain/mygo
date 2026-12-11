@@ -3,7 +3,7 @@ package ui
 import (
 	"testing"
 
-	"github.com/Gaurav-Gosain/mygo/style"
+	"github.com/Gaurav-Gosain/mygo/v2/style"
 )
 
 // A text input taller than its line centers the line, its caret and its

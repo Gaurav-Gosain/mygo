@@ -23,8 +23,8 @@ import (
 	"log"
 	"math/rand/v2"
 
-	"github.com/Gaurav-Gosain/mygo"
-	"github.com/Gaurav-Gosain/mygo/ui"
+	"github.com/Gaurav-Gosain/mygo/v2"
+	"github.com/Gaurav-Gosain/mygo/v2/ui"
 )
 
 const windowW, windowH = 1100, 720

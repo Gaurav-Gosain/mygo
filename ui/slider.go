@@ -6,8 +6,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/Gaurav-Gosain/mygo/internal/platform"
-	"github.com/Gaurav-Gosain/mygo/style"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/platform"
+	"github.com/Gaurav-Gosain/mygo/v2/style"
 )
 
 // knobW and knobH are the size of a slider's knob, a capsule like

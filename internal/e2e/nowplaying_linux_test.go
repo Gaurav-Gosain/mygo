@@ -12,7 +12,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Gaurav-Gosain/mygo"
+	"github.com/Gaurav-Gosain/mygo/v2"
 )
 
 // TestNowPlayingMPRIS drives the app's MPRIS player as the desktop's

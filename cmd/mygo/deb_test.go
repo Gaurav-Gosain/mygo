@@ -16,7 +16,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/Gaurav-Gosain/mygo/internal/update"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/update"
 )
 
 // debData returns the files of the data archive of a Debian package: their
@@ -363,7 +363,7 @@ func TestBuildLinuxSlug(t *testing.T) {
 	}
 	checkout, _ := filepath.Abs(filepath.Join("..", ".."))
 	sum, _ := os.ReadFile(filepath.Join(checkout, "go.sum"))
-	gomod := "module cloud-music\n\ngo " + goVersion() + "\n\nrequire github.com/Gaurav-Gosain/mygo v0.0.0\n\nreplace github.com/Gaurav-Gosain/mygo => " + checkout + "\n"
+	gomod := "module cloud-music\n\ngo " + goVersion() + "\n\nrequire github.com/Gaurav-Gosain/mygo/v2 v0.0.0\n\nreplace github.com/Gaurav-Gosain/mygo/v2 => " + checkout + "\n"
 	if os.WriteFile(filepath.Join(dir, "go.mod"), []byte(gomod), 0o644) != nil || os.WriteFile(filepath.Join(dir, "go.sum"), sum, 0o644) != nil {
 		t.Fatal("cannot write the module")
 	}

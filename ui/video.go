@@ -11,9 +11,9 @@ import (
 	"sync/atomic"
 	"time"
 
-	"github.com/Gaurav-Gosain/mygo/internal/media"
-	"github.com/Gaurav-Gosain/mygo/internal/reactive"
-	"github.com/Gaurav-Gosain/mygo/internal/scene"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/media"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/reactive"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/scene"
 )
 
 // A VideoDecoder decodes a video's frames one after another, for a

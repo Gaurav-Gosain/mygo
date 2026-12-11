@@ -13,9 +13,9 @@ import (
 
 	"github.com/ebitengine/purego/objc"
 
-	"github.com/Gaurav-Gosain/mygo"
-	"github.com/Gaurav-Gosain/mygo/i18n"
-	"github.com/Gaurav-Gosain/mygo/internal/l10n"
+	"github.com/Gaurav-Gosain/mygo/v2"
+	"github.com/Gaurav-Gosain/mygo/v2/i18n"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/l10n"
 )
 
 // Guide's panel is an NSPanel that never takes the focus, so that System

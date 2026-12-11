@@ -4,7 +4,7 @@ import (
 	"slices"
 	"time"
 
-	"github.com/Gaurav-Gosain/mygo/internal/platform"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/platform"
 )
 
 // TesterOptions are the window's settings a Tester starts with, from the

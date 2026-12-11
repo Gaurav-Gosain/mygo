@@ -3,7 +3,7 @@ package ui
 import (
 	"testing"
 
-	"github.com/Gaurav-Gosain/mygo/style"
+	"github.com/Gaurav-Gosain/mygo/v2/style"
 )
 
 // keyNoter is a focused box noting the keys it hears, down and up, and

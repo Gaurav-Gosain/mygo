@@ -3,8 +3,8 @@ package ui
 import (
 	"slices"
 
-	"github.com/Gaurav-Gosain/mygo/internal/platform"
-	"github.com/Gaurav-Gosain/mygo/internal/reactive"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/platform"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/reactive"
 )
 
 // AutoFocus gives the element the keyboard focus as the frame that first

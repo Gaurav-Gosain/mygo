@@ -5,7 +5,7 @@ package windows
 import (
 	"testing"
 
-	"github.com/Gaurav-Gosain/mygo/internal/platform"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/platform"
 )
 
 // What the suggestions of a field complete (aria-autocomplete) is in its

@@ -8,7 +8,7 @@ import (
 	"log"
 	"runtime"
 
-	"github.com/Gaurav-Gosain/mygo"
+	"github.com/Gaurav-Gosain/mygo/v2"
 )
 
 // Greeter is callable from the page. In a real project `mygo generate`

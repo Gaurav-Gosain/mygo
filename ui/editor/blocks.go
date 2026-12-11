@@ -4,7 +4,7 @@ import (
 	"slices"
 	"sort"
 
-	"github.com/Gaurav-Gosain/mygo/ui"
+	"github.com/Gaurav-Gosain/mygo/v2/ui"
 )
 
 // Block is an element between the lines of the text, as Zed's blocks: an

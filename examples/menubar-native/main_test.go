@@ -3,7 +3,7 @@ package main
 import (
 	"testing"
 
-	"github.com/Gaurav-Gosain/mygo/ui"
+	"github.com/Gaurav-Gosain/mygo/v2/ui"
 )
 
 // A note typed copies, clears, and the keys of a panel hide it.

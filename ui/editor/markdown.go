@@ -5,7 +5,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/Gaurav-Gosain/mygo/ui/syntax"
+	"github.com/Gaurav-Gosain/mygo/v2/ui/syntax"
 )
 
 // markdownLine holds the parsed blockquote and list prefix of a Markdown

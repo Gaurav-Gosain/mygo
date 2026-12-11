@@ -4,7 +4,7 @@ import (
 	"image"
 	"time"
 
-	"github.com/Gaurav-Gosain/mygo/internal/raster"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/raster"
 )
 
 // Render draws a frame of view in a window of width×height DIPs at scale

@@ -1,6 +1,6 @@
 package native
 
-import "github.com/Gaurav-Gosain/mygo/internal/texture"
+import "github.com/Gaurav-Gosain/mygo/v2/internal/texture"
 
 // Texture is an image on the GPU that a module's implementation draws
 // into, and that native UI shows with no copy through the CPU: it is a

@@ -5,8 +5,8 @@ package e2e
 import (
 	"testing"
 
-	"github.com/Gaurav-Gosain/mygo"
-	win "github.com/Gaurav-Gosain/mygo/internal/windows"
+	"github.com/Gaurav-Gosain/mygo/v2"
+	win "github.com/Gaurav-Gosain/mygo/v2/internal/windows"
 )
 
 // WebView2 saves what is typed into a page's fields and suggests it later.

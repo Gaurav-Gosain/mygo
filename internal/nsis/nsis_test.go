@@ -17,7 +17,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Gaurav-Gosain/mygo/internal/download"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/download"
 )
 
 // TestRelease checks that every copy of NSIS that mygo build tries is

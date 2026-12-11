@@ -5,7 +5,7 @@ import (
 	"math"
 	"testing"
 
-	"github.com/Gaurav-Gosain/mygo/style"
+	"github.com/Gaurav-Gosain/mygo/v2/style"
 )
 
 // laVaried is the height of row i of the tests of this file, rows of

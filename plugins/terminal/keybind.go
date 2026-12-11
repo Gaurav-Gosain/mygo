@@ -3,7 +3,7 @@ package terminal
 import (
 	"runtime"
 
-	"github.com/Gaurav-Gosain/mygo/ui"
+	"github.com/Gaurav-Gosain/mygo/v2/ui"
 )
 
 // Action is what a key bound to it does (Keybind), as an action of

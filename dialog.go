@@ -4,7 +4,7 @@ import (
 	"os"
 	"strings"
 
-	"github.com/Gaurav-Gosain/mygo/internal/platform"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/platform"
 )
 
 // DialogModule shows native dialogs. Its methods block until the dialog is

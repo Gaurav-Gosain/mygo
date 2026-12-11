@@ -1,7 +1,7 @@
 package ui
 
 import (
-	"github.com/Gaurav-Gosain/mygo/internal/platform"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/platform"
 )
 
 // TypeToEdit has text typed while the table has the focus edit the

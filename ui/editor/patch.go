@@ -3,7 +3,7 @@ package editor
 import (
 	"errors"
 	"fmt"
-	"github.com/Gaurav-Gosain/mygo/internal/diff"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/diff"
 	"strconv"
 	"strings"
 )

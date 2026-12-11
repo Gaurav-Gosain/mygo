@@ -7,8 +7,8 @@ import (
 	"sync/atomic"
 	"unsafe"
 
-	"github.com/Gaurav-Gosain/mygo/internal/reactive"
-	sa "github.com/Gaurav-Gosain/mygo/internal/styleattr"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/reactive"
+	sa "github.com/Gaurav-Gosain/mygo/v2/internal/styleattr"
 )
 
 // The attributes that set more than one unit, or take more than one

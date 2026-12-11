@@ -12,7 +12,7 @@ import (
 	"time"
 	"unsafe"
 
-	"github.com/Gaurav-Gosain/mygo/internal/wait"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/wait"
 )
 
 // TestKillSparesWebView2 has kill end a build and the processes it started

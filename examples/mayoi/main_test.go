@@ -6,8 +6,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Gaurav-Gosain/mygo/plugins/game"
-	"github.com/Gaurav-Gosain/mygo/ui"
+	"github.com/Gaurav-Gosain/mygo/v2/plugins/game"
+	"github.com/Gaurav-Gosain/mygo/v2/ui"
 )
 
 // tap presses k and lets it go, as a player does.

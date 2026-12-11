@@ -5,9 +5,9 @@ import (
 	"math/rand/v2"
 	"time"
 
-	layout "github.com/Gaurav-Gosain/mygo/internal/text"
-	s "github.com/Gaurav-Gosain/mygo/style"
-	"github.com/Gaurav-Gosain/mygo/ui"
+	layout "github.com/Gaurav-Gosain/mygo/v2/internal/text"
+	s "github.com/Gaurav-Gosain/mygo/v2/style"
+	"github.com/Gaurav-Gosain/mygo/v2/ui"
 )
 
 // Options say how a burst of confetti flies, as canvas-confetti's: speeds

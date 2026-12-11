@@ -14,8 +14,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/Gaurav-Gosain/mygo"
-	"github.com/Gaurav-Gosain/mygo/internal/wait"
+	"github.com/Gaurav-Gosain/mygo/v2"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/wait"
 )
 
 // Without a loader DLL next to the executable, as here, MyGo loads the

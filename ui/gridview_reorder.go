@@ -1,6 +1,6 @@
 package ui
 
-import "github.com/Gaurav-Gosain/mygo/style"
+import "github.com/Gaurav-Gosain/mygo/v2/style"
 
 // Reorder lets the user drag items to another place in the grid: the
 // items chosen, when the item dragged is one of them, else that item.

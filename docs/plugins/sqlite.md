@@ -16,8 +16,8 @@ shown [below](#from-go-or-native-ui).
 
 ```go
 import (
-    "github.com/Gaurav-Gosain/mygo"
-    "github.com/Gaurav-Gosain/mygo/plugins/sqlite"
+    "github.com/Gaurav-Gosain/mygo/v2"
+    "github.com/Gaurav-Gosain/mygo/v2/plugins/sqlite"
 )
 
 func main() {

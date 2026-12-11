@@ -6,7 +6,7 @@ import (
 	"time"
 	"unsafe"
 
-	"github.com/Gaurav-Gosain/mygo/internal/mobile"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/mobile"
 )
 
 // Phones play through their hosts: AVAudioEngine on iOS, AudioTrack on Android.

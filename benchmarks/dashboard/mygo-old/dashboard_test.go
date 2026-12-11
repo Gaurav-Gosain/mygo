@@ -5,7 +5,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Gaurav-Gosain/mygo/ui"
+	"github.com/egoist/mygo/ui"
 )
 
 // near reports whether the pixel at (x, y) is want within the tolerance of

@@ -6,8 +6,8 @@ sfsymbols 插件为 macOS 上的原生 UI 绘制 Apple 的 SF Symbols。符号�
 
 ```go
 import (
-	"github.com/Gaurav-Gosain/mygo/plugins/sfsymbols"
-	s "github.com/Gaurav-Gosain/mygo/style"
+	"github.com/Gaurav-Gosain/mygo/v2/plugins/sfsymbols"
+	s "github.com/Gaurav-Gosain/mygo/v2/style"
 )
 
 sfsymbols.Symbol("gearshape")

@@ -3,8 +3,8 @@
 package render
 
 import (
-	"github.com/Gaurav-Gosain/mygo/internal/gpu/d3d11"
-	"github.com/Gaurav-Gosain/mygo/internal/scene"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/gpu/d3d11"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/scene"
 )
 
 // d3dDrawer draws frames with Direct3D 11, into a window that never shows,

@@ -1,7 +1,7 @@
 package i18n
 
 import (
-	"github.com/Gaurav-Gosain/mygo/internal/i18nlink"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/i18nlink"
 
 	"slices"
 	"sync"

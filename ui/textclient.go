@@ -3,8 +3,8 @@ package ui
 import (
 	"unicode/utf8"
 
-	"github.com/Gaurav-Gosain/mygo/internal/platform"
-	"github.com/Gaurav-Gosain/mygo/style"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/platform"
+	"github.com/Gaurav-Gosain/mygo/v2/style"
 )
 
 // TextInputRange is a half-open range of UTF-16 code units, the units of

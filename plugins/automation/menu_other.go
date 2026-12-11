@@ -2,7 +2,7 @@
 
 package automation
 
-import "github.com/Gaurav-Gosain/mygo"
+import "github.com/Gaurav-Gosain/mygo/v2"
 
 // chooseMenuItem has no menus to choose from on other platforms.
 func chooseMenuItem(*mygo.Window, []string) error {

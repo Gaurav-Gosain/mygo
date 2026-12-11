@@ -2,7 +2,7 @@
 
 package web
 
-import "github.com/Gaurav-Gosain/mygo/internal/platform"
+import "github.com/Gaurav-Gosain/mygo/v2/internal/platform"
 
 func (app) ListCookies(_ platform.DataStore, _ string, done func([]platform.Cookie, error)) {
 	done(nil, platform.ErrUnsupported)

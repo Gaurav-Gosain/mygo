@@ -6,8 +6,8 @@ import (
 	"time"
 	"weak"
 
-	"github.com/Gaurav-Gosain/mygo/internal/surface"
-	"github.com/Gaurav-Gosain/mygo/style"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/surface"
+	"github.com/Gaurav-Gosain/mygo/v2/style"
 )
 
 // collected reports whether what w points to was collected.

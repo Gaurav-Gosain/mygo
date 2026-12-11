@@ -1,8 +1,8 @@
 package ui
 
 import (
-	"github.com/Gaurav-Gosain/mygo/internal/scene"
-	"github.com/Gaurav-Gosain/mygo/internal/text"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/scene"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/text"
 )
 
 // A run of a RichText with a Pose shows its words where the pose puts

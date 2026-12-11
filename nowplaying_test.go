@@ -7,10 +7,10 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Gaurav-Gosain/mygo/audio"
-	"github.com/Gaurav-Gosain/mygo/internal/platform"
-	"github.com/Gaurav-Gosain/mygo/internal/wait"
-	"github.com/Gaurav-Gosain/mygo/ui"
+	"github.com/Gaurav-Gosain/mygo/v2/audio"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/platform"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/wait"
+	"github.com/Gaurav-Gosain/mygo/v2/ui"
 )
 
 // shownNowPlaying waits for the backend to have been told n times and

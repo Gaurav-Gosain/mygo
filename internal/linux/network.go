@@ -3,7 +3,7 @@
 package linux
 
 import (
-	"github.com/Gaurav-Gosain/mygo/internal/platform"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/platform"
 )
 
 // GNetworkMonitor is a singleton GLib keeps up to date, so a status is a

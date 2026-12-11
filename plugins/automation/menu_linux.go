@@ -3,8 +3,8 @@
 package automation
 
 import (
-	"github.com/Gaurav-Gosain/mygo"
-	"github.com/Gaurav-Gosain/mygo/internal/linux"
+	"github.com/Gaurav-Gosain/mygo/v2"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/linux"
 )
 
 // chooseMenuItem chooses an item of the window's menu bar, which shows

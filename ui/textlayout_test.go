@@ -3,9 +3,9 @@ package ui
 import (
 	"testing"
 
-	"github.com/Gaurav-Gosain/mygo/internal/text"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/text"
 
-	"github.com/Gaurav-Gosain/mygo/style"
+	"github.com/Gaurav-Gosain/mygo/v2/style"
 )
 
 // TestShapedLineHeight spaces the lines of shaped text as the style's

@@ -4,7 +4,7 @@ import (
 	"errors"
 	"math"
 
-	"github.com/Gaurav-Gosain/mygo/internal/platform"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/platform"
 )
 
 // TabItem is a tab of Tabs: its title, its icon and the window it shows.

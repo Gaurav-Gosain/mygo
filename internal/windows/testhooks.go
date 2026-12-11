@@ -12,7 +12,7 @@ import (
 	"time"
 	"unsafe"
 
-	"github.com/Gaurav-Gosain/mygo/internal/accelerator"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/accelerator"
 )
 
 // The functions in this file drive native UI the way a user would, for the

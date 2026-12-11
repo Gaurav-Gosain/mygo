@@ -6,7 +6,7 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/Gaurav-Gosain/mygo"
+	"github.com/Gaurav-Gosain/mygo/v2"
 )
 
 // Platforms without a backend run no GUI tests.

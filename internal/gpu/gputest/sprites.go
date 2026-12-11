@@ -1,6 +1,6 @@
 package gputest
 
-import "github.com/Gaurav-Gosain/mygo/internal/scene"
+import "github.com/Gaurav-Gosain/mygo/v2/internal/scene"
 
 // SpriteScene returns a w×h frame of a 2D game: layers of tiles of 16
 // pixels drawn scale times as large, pixelated, from one sheet, covering

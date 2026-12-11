@@ -2,6 +2,6 @@
 
 package video
 
-import "github.com/Gaurav-Gosain/mygo/internal/media"
+import "github.com/Gaurav-Gosain/mygo/v2/internal/media"
 
 func newEngine(source) (media.Engine, error) { return nil, ErrUnsupported }

@@ -4,7 +4,7 @@ import (
 	"image"
 	"testing"
 
-	"github.com/Gaurav-Gosain/mygo/style"
+	"github.com/Gaurav-Gosain/mygo/v2/style"
 )
 
 // The built-in controls round their corners by the theme's Radius, as

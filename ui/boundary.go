@@ -5,7 +5,7 @@ import (
 	"runtime/debug"
 	"slices"
 
-	"github.com/Gaurav-Gosain/mygo/internal/reactive"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/reactive"
 )
 
 // PanicError is the error an Errored's fallback gets for a panic, and an

@@ -4,10 +4,10 @@ import (
 	"slices"
 	"time"
 
-	"github.com/Gaurav-Gosain/mygo/internal/l10n"
-	"github.com/Gaurav-Gosain/mygo/style"
-	"github.com/Gaurav-Gosain/mygo/ui"
-	"github.com/Gaurav-Gosain/mygo/ui/syntax"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/l10n"
+	"github.com/Gaurav-Gosain/mygo/v2/style"
+	"github.com/Gaurav-Gosain/mygo/v2/ui"
+	"github.com/Gaurav-Gosain/mygo/v2/ui/syntax"
 )
 
 // CodeBlockView is a code block as Options.CodeBlock and Options.Code

@@ -89,14 +89,14 @@ func goSource(c *Catalog, pkg string, zipped bool) ([]byte, error) {
 	if c.Own {
 		w("\t\"io/fs\"\n")
 	}
-	w("\n\t\"github.com/Gaurav-Gosain/mygo/i18n\"\n")
+	w("\n\t\"github.com/Gaurav-Gosain/mygo/v2/i18n\"\n")
 	if c.Own {
-		w("\t\"github.com/Gaurav-Gosain/mygo/internal/i18nlink\"\n")
+		w("\t\"github.com/Gaurav-Gosain/mygo/v2/internal/i18nlink\"\n")
 	}
 	if len(c.Translations) > 0 {
 		w("\n\t// MyGo's own strings in the app's languages.\n")
 		for _, tag := range c.Translations {
-			w("\t_ \"github.com/Gaurav-Gosain/mygo/locales/%s\"\n", tag)
+			w("\t_ \"github.com/Gaurav-Gosain/mygo/v2/locales/%s\"\n", tag)
 		}
 	}
 	w(")\n\n")

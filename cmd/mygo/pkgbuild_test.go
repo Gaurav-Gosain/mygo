@@ -16,7 +16,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/Gaurav-Gosain/mygo/internal/update"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/update"
 )
 
 func TestArchVersion(t *testing.T) {

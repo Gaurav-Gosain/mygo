@@ -28,10 +28,10 @@ element:
 
 ```go
 import (
-	"github.com/Gaurav-Gosain/mygo"
-	"github.com/Gaurav-Gosain/mygo/plugins/game"
-	s "github.com/Gaurav-Gosain/mygo/style"
-	"github.com/Gaurav-Gosain/mygo/ui"
+	"github.com/Gaurav-Gosain/mygo/v2"
+	"github.com/Gaurav-Gosain/mygo/v2/plugins/game"
+	s "github.com/Gaurav-Gosain/mygo/v2/style"
+	"github.com/Gaurav-Gosain/mygo/v2/ui"
 )
 
 type farm struct {
@@ -155,7 +155,7 @@ SDL's game controller database, whatever pad it is: buttons by place, two
 sticks, analog triggers and a d-pad.
 
 ```go
-import "github.com/Gaurav-Gosain/mygo/plugins/game/gamepad"
+import "github.com/Gaurav-Gosain/mygo/v2/plugins/game/gamepad"
 
 var last gamepad.State
 

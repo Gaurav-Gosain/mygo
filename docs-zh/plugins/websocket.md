@@ -12,8 +12,8 @@ WebSocket 插件为页面提供一个 `WebSocket`，其连接由 Go 建立，API
 
 ```go
 import (
-	"github.com/Gaurav-Gosain/mygo"
-	"github.com/Gaurav-Gosain/mygo/plugins/websocket"
+	"github.com/Gaurav-Gosain/mygo/v2"
+	"github.com/Gaurav-Gosain/mygo/v2/plugins/websocket"
 )
 
 func main() {

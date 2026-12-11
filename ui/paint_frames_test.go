@@ -6,7 +6,7 @@ import (
 	"math"
 	"testing"
 
-	"github.com/Gaurav-Gosain/mygo/style"
+	"github.com/Gaurav-Gosain/mygo/v2/style"
 )
 
 // TestAnimatedPathShowsInEveryFrame draws another wave each frame: the

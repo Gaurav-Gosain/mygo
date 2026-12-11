@@ -3,7 +3,7 @@ package ui
 import (
 	"testing"
 
-	sty "github.com/Gaurav-Gosain/mygo/style"
+	sty "github.com/Gaurav-Gosain/mygo/v2/style"
 )
 
 // The built-in widgets' metrics follow the theme's Spacing, as an app's

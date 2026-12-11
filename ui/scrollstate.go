@@ -3,7 +3,7 @@ package ui
 import (
 	"math"
 
-	"github.com/Gaurav-Gosain/mygo/internal/reactive"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/reactive"
 )
 
 // ScrollState is where a scroll container shows its content, kept by the

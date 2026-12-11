@@ -3,7 +3,7 @@ package ui
 import (
 	"time"
 
-	"github.com/Gaurav-Gosain/mygo/style"
+	"github.com/Gaurav-Gosain/mygo/v2/style"
 )
 
 // tipper shows tooltips: the engine tells it when the hover, the focus or

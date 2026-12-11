@@ -7,11 +7,11 @@ import (
 	"runtime"
 	"testing"
 
-	"github.com/Gaurav-Gosain/mygo/internal/gpu/gl"
-	"github.com/Gaurav-Gosain/mygo/internal/gpu/gputest"
-	"github.com/Gaurav-Gosain/mygo/internal/scene"
-	"github.com/Gaurav-Gosain/mygo/internal/shaderir/glsl"
-	"github.com/Gaurav-Gosain/mygo/internal/shaderir/interp"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/gpu/gl"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/gpu/gputest"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/scene"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/shaderir/glsl"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/shaderir/interp"
 )
 
 // TestOpenGL draws a shader with OpenGL 3.3 and OpenGL ES 3.0, its GLSL

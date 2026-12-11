@@ -15,8 +15,8 @@ options:
 
 ```go
 import (
-	"github.com/Gaurav-Gosain/mygo/plugins/loading"
-	"github.com/Gaurav-Gosain/mygo/ui"
+	"github.com/Gaurav-Gosain/mygo/v2/plugins/loading"
+	"github.com/Gaurav-Gosain/mygo/v2/ui"
 )
 
 ui.Row().Style(s.Gap(8)).Children(func() {

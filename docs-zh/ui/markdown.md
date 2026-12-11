@@ -5,7 +5,7 @@
 `ui/markdown` 包在原生 UI 中显示 Markdown：CommonMark，以及 GitHub 的表格、任务列表、删除线、自动链接、提示块、脚注和数学公式。它专为逐个 token 流式传入的语言模型回复而设计：每个块以它在源文本中的起始位置为键，因此追加文本只更新最后一个块，写到一半的语法显示为它将要变成的样子，新文本平滑地淡入显示。
 
 ```go
-import "github.com/Gaurav-Gosain/mygo/ui/markdown"
+import "github.com/Gaurav-Gosain/mygo/v2/ui/markdown"
 
 // Kept in the app's state, shared by views of a kind.
 var opts markdown.Options

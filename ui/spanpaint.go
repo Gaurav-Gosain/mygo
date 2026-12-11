@@ -4,10 +4,10 @@ import (
 	"math"
 	"sync/atomic"
 
-	"github.com/Gaurav-Gosain/mygo/internal/scene"
-	sa "github.com/Gaurav-Gosain/mygo/internal/styleattr"
-	"github.com/Gaurav-Gosain/mygo/internal/text"
-	"github.com/Gaurav-Gosain/mygo/style"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/scene"
+	sa "github.com/Gaurav-Gosain/mygo/v2/internal/styleattr"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/text"
+	"github.com/Gaurav-Gosain/mygo/v2/style"
 )
 
 // textShadow is a shadow that text casts, as CSS's text-shadow, which

@@ -3,8 +3,8 @@
 package sfsymbols
 
 import (
-	"github.com/Gaurav-Gosain/mygo/style"
-	"github.com/Gaurav-Gosain/mygo/ui"
+	"github.com/Gaurav-Gosain/mygo/v2/style"
+	"github.com/Gaurav-Gosain/mygo/v2/ui"
 )
 
 // Image returns the SF Symbol named name, drawn px pixels square in col,

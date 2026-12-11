@@ -3,7 +3,7 @@ package mygo
 import (
 	"errors"
 
-	"github.com/Gaurav-Gosain/mygo/internal/platform"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/platform"
 )
 
 // What a device held in the hand has that a computer does not. On desktops

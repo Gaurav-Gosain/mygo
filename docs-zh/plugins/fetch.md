@@ -12,8 +12,8 @@ fetch 插件为页面提供一个 `fetch`，由 Go 发起 HTTP 请求。它接�
 
 ```go
 import (
-	"github.com/Gaurav-Gosain/mygo"
-	"github.com/Gaurav-Gosain/mygo/plugins/fetch"
+	"github.com/Gaurav-Gosain/mygo/v2"
+	"github.com/Gaurav-Gosain/mygo/v2/plugins/fetch"
 )
 
 func main() {

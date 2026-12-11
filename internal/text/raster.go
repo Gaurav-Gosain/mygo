@@ -5,7 +5,7 @@ import (
 	"math"
 	"unsafe"
 
-	"github.com/Gaurav-Gosain/mygo/internal/scene"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/scene"
 )
 
 // A Shade is how light the color of text is, from 0 (dark) to Shades-1

@@ -5,8 +5,8 @@
 // audio/aac for AAC, and audio/flac for FLAC in MP4:
 //
 //	import (
-//		_ "github.com/Gaurav-Gosain/mygo/audio/aac"  // AAC, in MP4 too
-//		_ "github.com/Gaurav-Gosain/mygo/audio/flac" // FLAC, in MP4 too
+//		_ "github.com/Gaurav-Gosain/mygo/v2/audio/aac"  // AAC, in MP4 too
+//		_ "github.com/Gaurav-Gosain/mygo/v2/audio/flac" // FLAC, in MP4 too
 //	)
 //
 // Each imports this package, which registers the format with package
@@ -19,7 +19,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/Gaurav-Gosain/mygo/audio"
+	"github.com/Gaurav-Gosain/mygo/v2/audio"
 )
 
 func init() {

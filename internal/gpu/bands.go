@@ -3,7 +3,7 @@ package gpu
 import (
 	"math"
 
-	"github.com/Gaurav-Gosain/mygo/internal/scene"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/scene"
 )
 
 // Bands. A border-only fill (addFill) writes nothing where the coverages of

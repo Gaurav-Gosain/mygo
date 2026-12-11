@@ -1,7 +1,7 @@
 package ui
 
 import (
-	"github.com/Gaurav-Gosain/mygo/style"
+	"github.com/Gaurav-Gosain/mygo/v2/style"
 )
 
 // AnimatedColor is a color that goes to the colors it is given along a

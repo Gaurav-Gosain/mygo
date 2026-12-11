@@ -3,7 +3,7 @@ package ui
 import (
 	"testing"
 
-	"github.com/Gaurav-Gosain/mygo/internal/l10n"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/l10n"
 )
 
 // Mounted and unmounted again and again, OnFocusLeave and ObserveInput

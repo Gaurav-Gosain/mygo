@@ -1,4 +1,4 @@
-module github.com/Gaurav-Gosain/mygo
+module github.com/Gaurav-Gosain/mygo/v2
 
 go 1.27.3
 

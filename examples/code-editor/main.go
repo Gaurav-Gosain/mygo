@@ -18,10 +18,10 @@ import (
 	"strings"
 	"unicode"
 
-	"github.com/Gaurav-Gosain/mygo"
-	s "github.com/Gaurav-Gosain/mygo/style"
-	"github.com/Gaurav-Gosain/mygo/ui"
-	"github.com/Gaurav-Gosain/mygo/ui/editor"
+	"github.com/Gaurav-Gosain/mygo/v2"
+	s "github.com/Gaurav-Gosain/mygo/v2/style"
+	"github.com/Gaurav-Gosain/mygo/v2/ui"
+	"github.com/Gaurav-Gosain/mygo/v2/ui/editor"
 )
 
 // file is a file of the example: its text as it was, and the buffer and

@@ -3,8 +3,8 @@ package ui
 import (
 	"math"
 
-	"github.com/Gaurav-Gosain/mygo/internal/text"
-	"github.com/Gaurav-Gosain/mygo/style"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/text"
+	"github.com/Gaurav-Gosain/mygo/v2/style"
 )
 
 // decorate draws the underline and the strikethrough of runes from to to

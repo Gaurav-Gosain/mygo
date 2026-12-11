@@ -3,7 +3,7 @@ package main
 import (
 	"testing"
 
-	"github.com/Gaurav-Gosain/mygo/ui"
+	"github.com/Gaurav-Gosain/mygo/v2/ui"
 )
 
 // The list of colors chooses with the keys and the pointer, and the note's

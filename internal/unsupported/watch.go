@@ -1,6 +1,6 @@
 package unsupported
 
-import "github.com/Gaurav-Gosain/mygo/internal/platform"
+import "github.com/Gaurav-Gosain/mygo/v2/internal/platform"
 
 func (*Backend) NewFileWatch(func(platform.FileWatchNotice)) (platform.FileWatch, error) {
 	return nil, platform.ErrUnsupported

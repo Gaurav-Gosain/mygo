@@ -6,7 +6,7 @@ import (
 	"testing"
 	"unsafe"
 
-	sa "github.com/Gaurav-Gosain/mygo/internal/styleattr"
+	sa "github.com/Gaurav-Gosain/mygo/v2/internal/styleattr"
 )
 
 // TestWordsDecode checks that the attributes sa.PutWords decodes write

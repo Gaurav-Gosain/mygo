@@ -8,7 +8,7 @@ import (
 	"sync"
 	"weak"
 
-	"github.com/Gaurav-Gosain/mygo/internal/gridlayout"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/gridlayout"
 )
 
 // Track sizes a column or a row of a grid (Columns and Rows):

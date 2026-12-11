@@ -5,7 +5,7 @@ package windows
 import (
 	"testing"
 
-	"github.com/Gaurav-Gosain/mygo/internal/platform"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/platform"
 )
 
 // sentEvents records the events a surface sends its window's handler.

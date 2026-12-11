@@ -958,7 +958,7 @@ package adder
 import (
 	_ "embed"
 
-	"github.com/Gaurav-Gosain/mygo/ffi"
+	"github.com/Gaurav-Gosain/mygo/v2/ffi"
 )
 
 //go:embed mygo-plugin.json

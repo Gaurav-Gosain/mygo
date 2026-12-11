@@ -7,7 +7,7 @@ import (
 	"errors"
 	"sync"
 
-	"github.com/Gaurav-Gosain/mygo/internal/platform"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/platform"
 )
 
 // Driver is a backend's watcher. Every method but Wake runs on the

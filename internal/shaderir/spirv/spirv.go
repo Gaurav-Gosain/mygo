@@ -16,7 +16,7 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/Gaurav-Gosain/mygo/internal/shaderir"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/shaderir"
 )
 
 // Descriptors of the module Effect writes: the uniform block and the

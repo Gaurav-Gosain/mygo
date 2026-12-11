@@ -8,10 +8,10 @@ import (
 	"slices"
 	"sync"
 
-	"github.com/Gaurav-Gosain/mygo/internal/scene"
-	"github.com/Gaurav-Gosain/mygo/internal/text"
-	"github.com/Gaurav-Gosain/mygo/internal/vec"
-	"github.com/Gaurav-Gosain/mygo/style"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/scene"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/text"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/vec"
+	"github.com/Gaurav-Gosain/mygo/v2/style"
 )
 
 // Path is a vector shape, in DIPs, for Painter.FillPath and StrokePath:

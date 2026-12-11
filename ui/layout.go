@@ -1,11 +1,11 @@
 package ui
 
 import (
-	sa "github.com/Gaurav-Gosain/mygo/internal/styleattr"
+	sa "github.com/Gaurav-Gosain/mygo/v2/internal/styleattr"
 	"math"
 
-	"github.com/Gaurav-Gosain/mygo/internal/gridlayout"
-	"github.com/Gaurav-Gosain/mygo/style"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/gridlayout"
+	"github.com/Gaurav-Gosain/mygo/v2/style"
 )
 
 // inf is an unbounded size.

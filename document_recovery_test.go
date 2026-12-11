@@ -12,7 +12,7 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/Gaurav-Gosain/mygo/internal/platform"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/platform"
 )
 
 // recoveryDocs keeps the automatic restore from racing the explicit restores below.

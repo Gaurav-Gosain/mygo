@@ -10,7 +10,7 @@ only the last block, half-written syntax shows as what it will become, and
 new text reveals smoothly, fading in.
 
 ```go
-import "github.com/Gaurav-Gosain/mygo/ui/markdown"
+import "github.com/Gaurav-Gosain/mygo/v2/ui/markdown"
 
 // Kept in the app's state, shared by views of a kind.
 var opts markdown.Options

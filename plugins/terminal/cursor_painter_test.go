@@ -3,8 +3,8 @@ package terminal
 import (
 	"testing"
 
-	"github.com/Gaurav-Gosain/mygo/style"
-	"github.com/Gaurav-Gosain/mygo/ui"
+	"github.com/Gaurav-Gosain/mygo/v2/style"
+	"github.com/Gaurav-Gosain/mygo/v2/ui"
 )
 
 // A CursorPainter paints the cursor in both layers, following it as it

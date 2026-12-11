@@ -6,7 +6,7 @@ import (
 	"runtime"
 	"sync"
 
-	"github.com/Gaurav-Gosain/mygo/internal/platform"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/platform"
 )
 
 // The icons of menu items: a GMenuItem's icon attribute, a GBytesIcon of

@@ -3,7 +3,7 @@ package main
 import (
 	"testing"
 
-	"github.com/Gaurav-Gosain/mygo/ui/editor"
+	"github.com/Gaurav-Gosain/mygo/v2/ui/editor"
 )
 
 // The marks hide, but on the lines with a caret.

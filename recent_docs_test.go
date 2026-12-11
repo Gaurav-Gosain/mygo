@@ -11,7 +11,7 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/Gaurav-Gosain/mygo/internal/platform"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/platform"
 )
 
 // testRecent gives the test empty recent documents in its own user data,

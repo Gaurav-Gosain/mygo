@@ -14,7 +14,7 @@ import (
 	"strings"
 	"testing"
 
-	androidHost "github.com/Gaurav-Gosain/mygo/internal/mobile/android"
+	androidHost "github.com/Gaurav-Gosain/mygo/v2/internal/mobile/android"
 )
 
 // fakeELF is the start of a 64-bit little-endian ELF shared library with a

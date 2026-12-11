@@ -18,7 +18,7 @@ import (
 	"github.com/ebitengine/purego"
 	"golang.org/x/image/draw"
 
-	"github.com/Gaurav-Gosain/mygo/internal/platform"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/platform"
 )
 
 // Tray icons are StatusNotifierItems (org.kde.StatusNotifierItem) that

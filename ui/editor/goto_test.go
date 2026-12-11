@@ -3,7 +3,7 @@ package editor
 import (
 	"testing"
 
-	"github.com/Gaurav-Gosain/mygo/ui"
+	"github.com/Gaurav-Gosain/mygo/v2/ui"
 )
 
 // gotoHunk moves the caret to the next hunk, then the one after it,

@@ -108,8 +108,8 @@ type attrMig struct {
 }
 
 const (
-	uiImport    = "github.com/Gaurav-Gosain/mygo/ui"
-	styleImport = "github.com/Gaurav-Gosain/mygo/style"
+	uiImport    = "github.com/Gaurav-Gosain/mygo/v2/ui"
+	styleImport = "github.com/Gaurav-Gosain/mygo/v2/style"
 )
 
 func newAttrMig(fs *token.FileSet, src []byte, f *ast.File) *attrMig {

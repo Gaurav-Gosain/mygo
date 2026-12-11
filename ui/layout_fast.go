@@ -1,8 +1,8 @@
 package ui
 
 import (
-	sa "github.com/Gaurav-Gosain/mygo/internal/styleattr"
-	"github.com/Gaurav-Gosain/mygo/style"
+	sa "github.com/Gaurav-Gosain/mygo/v2/internal/styleattr"
+	"github.com/Gaurav-Gosain/mygo/v2/style"
 )
 
 // layMeta is a compact, single-cache-line (64-byte) precomputed layout summary

@@ -4,8 +4,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/Gaurav-Gosain/mygo/internal/reactive"
-	"github.com/Gaurav-Gosain/mygo/style"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/reactive"
+	"github.com/Gaurav-Gosain/mygo/v2/style"
 )
 
 // renameDelay is how long after a click on the text of a chosen row

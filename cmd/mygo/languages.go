@@ -8,8 +8,8 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/Gaurav-Gosain/mygo/i18n"
-	"github.com/Gaurav-Gosain/mygo/internal/l10n"
+	"github.com/Gaurav-Gosain/mygo/v2/i18n"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/l10n"
 )
 
 // The languages a build declares to the systems, which they are in where

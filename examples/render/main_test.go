@@ -3,7 +3,7 @@ package main
 import (
 	"testing"
 
-	"github.com/Gaurav-Gosain/mygo/plugins/render"
+	"github.com/Gaurav-Gosain/mygo/v2/plugins/render"
 )
 
 // The promo's scenes draw where they should.

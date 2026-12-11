@@ -1,6 +1,6 @@
 package ui
 
-import "github.com/Gaurav-Gosain/mygo/internal/platform"
+import "github.com/Gaurav-Gosain/mygo/v2/internal/platform"
 
 // What an on-screen keyboard shows for a text input, as a phone's: its
 // keys, its return key, how it capitalizes and corrects, and what the

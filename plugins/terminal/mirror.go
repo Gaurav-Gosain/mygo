@@ -9,7 +9,7 @@ import (
 	"strconv"
 	"time"
 
-	"github.com/Gaurav-Gosain/mygo/plugins/terminal/internal/vt"
+	"github.com/Gaurav-Gosain/mygo/v2/plugins/terminal/internal/vt"
 )
 
 // Mirror frames what a terminal shows for another terminal to show, as a

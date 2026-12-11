@@ -25,7 +25,7 @@ import (
 	"regexp"
 	"strings"
 
-	"github.com/Gaurav-Gosain/mygo/internal/shaderir"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/shaderir"
 )
 
 const (

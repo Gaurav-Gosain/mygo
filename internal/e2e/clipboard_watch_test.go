@@ -7,8 +7,8 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/Gaurav-Gosain/mygo"
-	"github.com/Gaurav-Gosain/mygo/internal/wait"
+	"github.com/Gaurav-Gosain/mygo/v2"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/wait"
 )
 
 // clipboardChanges records the text the clipboard held at each change a

@@ -9,7 +9,7 @@ A native module is a Go package whose interfaces Swift, Kotlin, Rust or
 Zig implement. It is experimental: after upgrading MyGo, run `mygo native
 check` and follow the release notes, as the generated code and commands
 may change. Read `docs/native-modules.md` of the app's MyGo (`go list -m -f
-'{{.Dir}}' github.com/Gaurav-Gosain/mygo`) for the whole contract; this is the
+'{{.Dir}}' github.com/Gaurav-Gosain/mygo/v2`) for the whole contract; this is the
 loop.
 
 ## Make one

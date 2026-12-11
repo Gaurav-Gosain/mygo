@@ -4,7 +4,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/Gaurav-Gosain/mygo/internal/reactive"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/reactive"
 )
 
 // After runs fn on the main thread once d has passed, as an event handler

@@ -3,8 +3,8 @@
 package mygo
 
 import (
-	"github.com/Gaurav-Gosain/mygo/internal/linux"
-	"github.com/Gaurav-Gosain/mygo/internal/platform"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/linux"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/platform"
 )
 
 func newBackend() platform.Backend { return linux.New() }

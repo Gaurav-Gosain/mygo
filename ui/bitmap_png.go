@@ -9,7 +9,7 @@ import (
 	"io"
 	"strconv"
 
-	"github.com/Gaurav-Gosain/mygo/internal/scene"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/scene"
 )
 
 // Keep malformed dimensions from turning a thumbnail request into an

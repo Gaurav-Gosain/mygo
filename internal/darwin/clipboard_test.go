@@ -13,7 +13,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/Gaurav-Gosain/mygo/transfer"
+	"github.com/Gaurav-Gosain/mygo/v2/transfer"
 	"github.com/ebitengine/purego/objc"
 )
 

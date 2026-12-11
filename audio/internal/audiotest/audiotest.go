@@ -7,7 +7,7 @@ import (
 	"os"
 	"testing"
 
-	"github.com/Gaurav-Gosain/mygo/audio"
+	"github.com/Gaurav-Gosain/mygo/v2/audio"
 )
 
 // Read reads a file of testdata.

@@ -10,8 +10,8 @@ import (
 	"unicode"
 	"unicode/utf8"
 
-	"github.com/Gaurav-Gosain/mygo/plugins/terminal/internal/vt"
-	"github.com/Gaurav-Gosain/mygo/transfer"
+	"github.com/Gaurav-Gosain/mygo/v2/plugins/terminal/internal/vt"
+	"github.com/Gaurav-Gosain/mygo/v2/transfer"
 )
 
 // notTakenAfter is how long after a paste's offer is written OnPasteStatus

@@ -3,7 +3,7 @@ package richtext
 import (
 	"time"
 
-	"github.com/Gaurav-Gosain/mygo/internal/platform"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/platform"
 )
 
 // blinkInterval is how long the caret shows, and then hides, as it

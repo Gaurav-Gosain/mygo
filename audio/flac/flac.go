@@ -3,7 +3,7 @@
 // audio/mp4, as lossless DASH streams carry it. Import it for its side
 // effect:
 //
-//	import _ "github.com/Gaurav-Gosain/mygo/audio/flac"
+//	import _ "github.com/Gaurav-Gosain/mygo/v2/audio/flac"
 //
 // FLAC's frames stand alone, so a seek lands on the very frame of sound
 // asked for, without a seek table.
@@ -16,8 +16,8 @@ import (
 	"io"
 	"math"
 
-	"github.com/Gaurav-Gosain/mygo/audio"
-	"github.com/Gaurav-Gosain/mygo/audio/mp4"
+	"github.com/Gaurav-Gosain/mygo/v2/audio"
+	"github.com/Gaurav-Gosain/mygo/v2/audio/mp4"
 	"github.com/mewkiz/flac"
 	"github.com/mewkiz/flac/frame"
 	"github.com/mewkiz/flac/meta"

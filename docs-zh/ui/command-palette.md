@@ -4,8 +4,8 @@
 
 ```go
 import (
-	"github.com/Gaurav-Gosain/mygo/ui"
-	"github.com/Gaurav-Gosain/mygo/ui/command"
+	"github.com/Gaurav-Gosain/mygo/v2/ui"
+	"github.com/Gaurav-Gosain/mygo/v2/ui/command"
 )
 
 pal := command.NewState()

@@ -3,7 +3,7 @@ package windows
 import (
 	"testing"
 
-	"github.com/Gaurav-Gosain/mygo/internal/platform"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/platform"
 )
 
 func display(x, y, width, height, dpi int) screenDisplay {

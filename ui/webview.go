@@ -3,11 +3,11 @@ package ui
 import (
 	"slices"
 
-	"github.com/Gaurav-Gosain/mygo/internal/platform"
-	"github.com/Gaurav-Gosain/mygo/internal/scene"
-	"github.com/Gaurav-Gosain/mygo/internal/surface"
-	"github.com/Gaurav-Gosain/mygo/internal/viewhost"
-	"github.com/Gaurav-Gosain/mygo/style"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/platform"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/scene"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/surface"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/viewhost"
+	"github.com/Gaurav-Gosain/mygo/v2/style"
 )
 
 // NativeWebView is a web view a window made for its content to show,

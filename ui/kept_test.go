@@ -4,7 +4,7 @@ import (
 	"image"
 	"testing"
 
-	"github.com/Gaurav-Gosain/mygo/internal/raster"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/raster"
 )
 
 // TestKeptRunsDamageWhatChanged: the scenes a window paints tell what

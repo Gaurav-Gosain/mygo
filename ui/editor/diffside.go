@@ -6,8 +6,8 @@ import (
 	"strconv"
 	"time"
 
-	"github.com/Gaurav-Gosain/mygo/style"
-	"github.com/Gaurav-Gosain/mygo/ui"
+	"github.com/Gaurav-Gosain/mygo/v2/style"
+	"github.com/Gaurav-Gosain/mygo/v2/ui"
 )
 
 // diffSide shows a side of a diff in an editor.

@@ -3,7 +3,7 @@ package mygo
 import (
 	"sync"
 
-	"github.com/Gaurav-Gosain/mygo/internal/platform"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/platform"
 )
 
 // NetworkModule reports whether the computer is online. Use the Network

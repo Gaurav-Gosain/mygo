@@ -9,13 +9,13 @@ import (
 	"testing"
 	"testing/fstest"
 
-	"github.com/Gaurav-Gosain/mygo/internal/i18ngen"
-	. "github.com/Gaurav-Gosain/mygo/internal/l10n"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/i18ngen"
+	. "github.com/Gaurav-Gosain/mygo/v2/internal/l10n"
 
 	// The translations, which apps import for the languages they ship.
-	_ "github.com/Gaurav-Gosain/mygo/locales/ja"
-	_ "github.com/Gaurav-Gosain/mygo/locales/zh-Hans"
-	_ "github.com/Gaurav-Gosain/mygo/locales/zh-Hant"
+	_ "github.com/Gaurav-Gosain/mygo/v2/locales/ja"
+	_ "github.com/Gaurav-Gosain/mygo/v2/locales/zh-Hans"
+	_ "github.com/Gaurav-Gosain/mygo/v2/locales/zh-Hant"
 )
 
 // TestCatalogs checks the catalogs as `mygo generate` checks an app's: no

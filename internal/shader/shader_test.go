@@ -24,11 +24,11 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/Gaurav-Gosain/mygo/internal/shader"
-	"github.com/Gaurav-Gosain/mygo/internal/shaderir"
-	"github.com/Gaurav-Gosain/mygo/internal/shaderir/glsl"
-	"github.com/Gaurav-Gosain/mygo/internal/shaderir/hlsl"
-	"github.com/Gaurav-Gosain/mygo/internal/shaderir/msl"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/shader"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/shaderir"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/shaderir/glsl"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/shaderir/hlsl"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/shaderir/msl"
 )
 
 func glslVertexNormalize(str string) string {

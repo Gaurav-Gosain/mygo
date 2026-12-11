@@ -11,9 +11,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/Gaurav-Gosain/mygo/internal/shader"
-	"github.com/Gaurav-Gosain/mygo/internal/shaderir"
-	"github.com/Gaurav-Gosain/mygo/internal/shaderir/glsl"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/shader"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/shaderir"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/shaderir/glsl"
 )
 
 var update = flag.Bool("update", false, "rewrite testdata/*.spv with glslangValidator")

@@ -4,7 +4,7 @@ import (
 	"sync/atomic"
 	"weak"
 
-	"github.com/Gaurav-Gosain/mygo/internal/imagesrc"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/imagesrc"
 )
 
 // The textures of native modules (*native.Texture, internal/texture) show

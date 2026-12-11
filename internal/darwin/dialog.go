@@ -9,7 +9,7 @@ import (
 
 	"github.com/ebitengine/purego/objc"
 
-	"github.com/Gaurav-Gosain/mygo/internal/platform"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/platform"
 )
 
 type dialogs struct{ b *Backend }

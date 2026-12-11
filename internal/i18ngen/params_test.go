@@ -34,7 +34,7 @@ func TestParameterNamesCompile(t *testing.T) {
 	}
 	write("catalog_gen.go", src)
 	write("en.json", []byte(catalog))
-	write("go.mod", []byte(fmt.Sprintf("module example\n\ngo 1.27\nrequire github.com/Gaurav-Gosain/mygo v0.0.0\nreplace github.com/Gaurav-Gosain/mygo => %q\n", filepath.ToSlash(root))))
+	write("go.mod", []byte(fmt.Sprintf("module example\n\ngo 1.27\nrequire github.com/Gaurav-Gosain/mygo/v2 v0.0.0\nreplace github.com/Gaurav-Gosain/mygo/v2 => %q\n", filepath.ToSlash(root))))
 	write("catalog_test.go", []byte(`package example
 import "testing"
 func TestMessage(t *testing.T) {

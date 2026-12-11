@@ -3,7 +3,7 @@ package mygo
 import (
 	"fmt"
 
-	"github.com/Gaurav-Gosain/mygo/internal/platform"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/platform"
 )
 
 // Placement is where a flyout goes from its anchor: the side, and how it

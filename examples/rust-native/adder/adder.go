@@ -6,7 +6,7 @@ import (
 	_ "embed"
 	"unsafe"
 
-	"github.com/Gaurav-Gosain/mygo/ffi"
+	"github.com/Gaurav-Gosain/mygo/v2/ffi"
 )
 
 // Builds the crate for go run and go test: go generate ./examples/rust-native/...

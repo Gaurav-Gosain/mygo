@@ -3,8 +3,8 @@ package ui
 import (
 	"math"
 
-	"github.com/Gaurav-Gosain/mygo/internal/scene"
-	"github.com/Gaurav-Gosain/mygo/style"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/scene"
+	"github.com/Gaurav-Gosain/mygo/v2/style"
 )
 
 // poseMatrix returns the pose p of an element whose box is r, moved by

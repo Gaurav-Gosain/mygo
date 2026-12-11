@@ -11,7 +11,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/Gaurav-Gosain/mygo/internal/bridge"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/bridge"
 )
 
 // TestIPCConfig checks that the bridge posts with fetch where fetchIPC

@@ -19,8 +19,8 @@ import (
 	"sort"
 	"testing"
 
-	"github.com/Gaurav-Gosain/mygo/internal/shader"
-	"github.com/Gaurav-Gosain/mygo/internal/shaderir"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/shader"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/shaderir"
 )
 
 func compileToIR(src []byte) (*shaderir.Program, error) {

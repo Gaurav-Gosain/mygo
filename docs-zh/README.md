@@ -125,7 +125,7 @@ func main() {
 
 - [配置](configuration.md)：`mygo.config.ts`，或 `mygo.json`。
 - [mygo CLI](cli.md)：它的命令和标志。
-- Go API：`go doc -all github.com/Gaurav-Gosain/mygo`，包含每个类型和方法的文档。
+- Go API：`go doc -all github.com/Gaurav-Gosain/mygo/v2`，包含每个类型和方法的文档。
 - [架构](architecture.md)：MyGo 内部如何工作，面向贡献者，附各平台差异的表格。
 
 ## 要求

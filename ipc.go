@@ -19,7 +19,7 @@ import (
 	"sync"
 	"unsafe"
 
-	"github.com/Gaurav-Gosain/mygo/internal/tsgen"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/tsgen"
 )
 
 // jsonOptions are used for every value crossing the IPC boundary.

@@ -6,8 +6,8 @@ import (
 	"fmt"
 	"testing/fstest"
 
-	"github.com/Gaurav-Gosain/mygo/i18n"
-	locales "github.com/Gaurav-Gosain/mygo/internal/i18ngen/testdata/app"
+	"github.com/Gaurav-Gosain/mygo/v2/i18n"
+	locales "github.com/Gaurav-Gosain/mygo/v2/internal/i18ngen/testdata/app"
 )
 
 func main() {

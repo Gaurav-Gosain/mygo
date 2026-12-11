@@ -1,8 +1,8 @@
 package ui
 
 import (
-	"github.com/Gaurav-Gosain/mygo/internal/platform"
-	"github.com/Gaurav-Gosain/mygo/internal/reactive"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/platform"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/reactive"
 )
 
 // Vibrancy reports whether the window shows its material

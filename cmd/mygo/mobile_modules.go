@@ -13,7 +13,7 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/Gaurav-Gosain/mygo/internal/nativegen"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/nativegen"
 )
 
 // Phones build an app's native modules with it, from their sources: on

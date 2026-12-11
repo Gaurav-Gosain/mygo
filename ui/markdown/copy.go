@@ -7,9 +7,9 @@ import (
 	"unicode"
 	"unicode/utf8"
 
-	"github.com/Gaurav-Gosain/mygo/transfer"
-	"github.com/Gaurav-Gosain/mygo/ui"
-	"github.com/Gaurav-Gosain/mygo/ui/markdown/parser"
+	"github.com/Gaurav-Gosain/mygo/v2/transfer"
+	"github.com/Gaurav-Gosain/mygo/v2/ui"
+	"github.com/Gaurav-Gosain/mygo/v2/ui/markdown/parser"
 )
 
 // Copying: as text, a view joins its paragraphs with blank lines, a code

@@ -2,7 +2,7 @@
 
 package mobile
 
-import "github.com/Gaurav-Gosain/mygo/internal/nativehost"
+import "github.com/Gaurav-Gosain/mygo/v2/internal/nativehost"
 
 // Native modules' main-thread methods and views run on the UI thread, in
 // order with Go's calls of the host.

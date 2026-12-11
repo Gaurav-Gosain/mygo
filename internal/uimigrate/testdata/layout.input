@@ -3,7 +3,7 @@
 package layout
 
 import (
-	"github.com/Gaurav-Gosain/mygo/ui"
+	"github.com/Gaurav-Gosain/mygo/v2/ui"
 )
 
 var blue = ui.Hex("#00f")

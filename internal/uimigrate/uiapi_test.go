@@ -45,7 +45,7 @@ func TestUIAPI(t *testing.T) {
 // importUI imports packages ui and style from their export data.
 func importUI(t *testing.T) (ui, style *types.Package) {
 	t.Helper()
-	cmd := exec.Command("go", "list", "-export", "-deps", "-json", "github.com/Gaurav-Gosain/mygo/ui", "github.com/Gaurav-Gosain/mygo/style")
+	cmd := exec.Command("go", "list", "-export", "-deps", "-json", "github.com/Gaurav-Gosain/mygo/v2/ui", "github.com/Gaurav-Gosain/mygo/v2/style")
 	cmd.Stderr = os.Stderr
 	out, err := cmd.Output()
 	if err != nil {
@@ -66,11 +66,11 @@ func importUI(t *testing.T) (ui, style *types.Package) {
 	imp := importer.ForCompiler(fs, "gc", func(path string) (io.ReadCloser, error) {
 		return os.Open(exports[path])
 	})
-	ui, err = imp.Import("github.com/Gaurav-Gosain/mygo/ui")
+	ui, err = imp.Import("github.com/Gaurav-Gosain/mygo/v2/ui")
 	if err != nil {
 		t.Fatal(err)
 	}
-	style, err = imp.Import("github.com/Gaurav-Gosain/mygo/style")
+	style, err = imp.Import("github.com/Gaurav-Gosain/mygo/v2/style")
 	if err != nil {
 		t.Fatal(err)
 	}

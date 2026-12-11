@@ -13,7 +13,7 @@ socket that only the user can open.
 
 package main
 
-import _ "github.com/Gaurav-Gosain/mygo/plugins/automation"
+import _ "github.com/Gaurav-Gosain/mygo/v2/plugins/automation"
 ```
 
 ```sh
@@ -26,7 +26,7 @@ compact snapshots, short refs and diffs once the UI settled, whose guide
 it prints:
 
 ```sh
-go install github.com/Gaurav-Gosain/mygo/plugins/automation/cmd/mygo-automation
+go install github.com/Gaurav-Gosain/mygo/v2/plugins/automation/cmd/mygo-automation
 mygo-automation skills
 ```
 

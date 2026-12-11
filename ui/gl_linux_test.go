@@ -6,9 +6,9 @@ import (
 	"runtime"
 	"testing"
 
-	"github.com/Gaurav-Gosain/mygo/internal/gpu/gl"
-	"github.com/Gaurav-Gosain/mygo/internal/gpu/gputest"
-	"github.com/Gaurav-Gosain/mygo/style"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/gpu/gl"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/gpu/gputest"
+	"github.com/Gaurav-Gosain/mygo/v2/style"
 )
 
 // TestNestedClipKeepsRoundedCornersGPU draws, with OpenGL, a rounded card

@@ -8,7 +8,7 @@ import (
 	"log"
 	"unsafe"
 
-	"github.com/Gaurav-Gosain/mygo/internal/platform"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/platform"
 )
 
 // The keys a web view's page leaves unhandled go to the native UI around

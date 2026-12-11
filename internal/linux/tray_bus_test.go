@@ -20,8 +20,8 @@ import (
 
 	"github.com/ebitengine/purego"
 
-	"github.com/Gaurav-Gosain/mygo/internal/platform"
-	"github.com/Gaurav-Gosain/mygo/internal/wait"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/platform"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/wait"
 )
 
 // The tray on a bus of its own: a dbus-daemon the test starts, with no

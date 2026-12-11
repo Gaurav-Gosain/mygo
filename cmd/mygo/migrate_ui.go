@@ -9,7 +9,7 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/Gaurav-Gosain/mygo/internal/uimigrate"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/uimigrate"
 )
 
 func runMigrateUI(args []string) error {

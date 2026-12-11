@@ -12,10 +12,10 @@ import (
 	"strings"
 	"unicode/utf8"
 
-	"github.com/Gaurav-Gosain/mygo/internal/gridlayout"
-	"github.com/Gaurav-Gosain/mygo/internal/platform"
-	"github.com/Gaurav-Gosain/mygo/internal/reactive"
-	"github.com/Gaurav-Gosain/mygo/style"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/gridlayout"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/platform"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/reactive"
+	"github.com/Gaurav-Gosain/mygo/v2/style"
 )
 
 // The inspector shows the elements of a window in a panel docked at its
@@ -1148,7 +1148,7 @@ func (in *inspector) made(id nodeID) {
 }
 
 // uiPackage prefixes the names of the functions of package ui.
-const uiPackage = "github.com/Gaurav-Gosain/mygo/ui."
+const uiPackage = "github.com/Gaurav-Gosain/mygo/v2/ui."
 
 // source returns the file and line of the innermost call outside package
 // ui that made node id, or "" when it is not known.
@@ -1161,7 +1161,7 @@ func (in *inspector) source(id nodeID) string {
 	for {
 		f, more := frames.Next()
 		if f.Function != "" && !strings.HasPrefix(f.Function, uiPackage) && !strings.HasPrefix(f.Function, "runtime.") &&
-			!strings.HasPrefix(f.Function, "testing.") && !strings.HasPrefix(f.Function, "github.com/Gaurav-Gosain/mygo/internal/reactive.") {
+			!strings.HasPrefix(f.Function, "testing.") && !strings.HasPrefix(f.Function, "github.com/Gaurav-Gosain/mygo/v2/internal/reactive.") {
 			return f.File + ":" + strconv.Itoa(f.Line)
 		}
 		if !more {

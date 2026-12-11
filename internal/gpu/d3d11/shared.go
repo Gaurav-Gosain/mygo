@@ -9,8 +9,8 @@ import (
 	"sync"
 	"unsafe"
 
-	"github.com/Gaurav-Gosain/mygo/internal/gpu"
-	"github.com/Gaurav-Gosain/mygo/internal/gpu/d3d11/device"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/gpu"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/gpu/d3d11/device"
 )
 
 // The renderers of a process share one Direct3D 11 device and its

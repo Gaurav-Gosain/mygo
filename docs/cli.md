@@ -27,13 +27,13 @@ which `go tool mygo` runs at the version it pins.
 The CLI is a Go program, which Go runs too, without installing it:
 
 ```sh
-go run github.com/Gaurav-Gosain/mygo/cmd/mygo@v1.0.0-beta.11 init my-app
+go run github.com/Gaurav-Gosain/mygo/v2/cmd/mygo@v1.0.0-beta.11 init my-app
 ```
 
 `go install` puts `mygo` on your `PATH`:
 
 ```sh
-go install github.com/Gaurav-Gosain/mygo/cmd/mygo@v1.0.0-beta.11
+go install github.com/Gaurav-Gosain/mygo/v2/cmd/mygo@v1.0.0-beta.11
 ```
 
 Either way, building apps needs Go, which compiles them.
@@ -85,7 +85,7 @@ guide of `mygo-automation`), `maintenance` (maintain a MyGo app: element
 lifetimes, stable identity, threading, testing, upgrades) and
 `native-modules` (write and change native modules). The project's
 `mygo-skills` skill tells agents to run it with the CLI the project pins,
-`go tool mygo skills` or `go run github.com/Gaurav-Gosain/mygo/cmd/mygo skills`
+`go tool mygo skills` or `go run github.com/Gaurav-Gosain/mygo/v2/cmd/mygo skills`
 in the module, so the guidance follows the app's MyGo version without
 copies to refresh.
 

@@ -3,8 +3,8 @@ package ui
 import (
 	"math"
 
-	"github.com/Gaurav-Gosain/mygo/internal/scene"
-	"github.com/Gaurav-Gosain/mygo/internal/text"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/scene"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/text"
 )
 
 // Text and kept layers (Cache, an opacity's group) under a pose or a

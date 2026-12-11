@@ -1,6 +1,6 @@
 package surface
 
-import "github.com/Gaurav-Gosain/mygo/internal/platform"
+import "github.com/Gaurav-Gosain/mygo/v2/internal/platform"
 
 // Automated is what the content of a window tells plugins/automation,
 // which drives apps from another process. Package ui implements it. Its

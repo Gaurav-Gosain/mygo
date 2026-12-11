@@ -6,9 +6,9 @@ import (
 	"sync/atomic"
 	"testing"
 
-	"github.com/Gaurav-Gosain/mygo"
-	"github.com/Gaurav-Gosain/mygo/internal/darwin"
-	"github.com/Gaurav-Gosain/mygo/ui"
+	"github.com/Gaurav-Gosain/mygo/v2"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/darwin"
+	"github.com/Gaurav-Gosain/mygo/v2/ui"
 )
 
 // TestRouterSwipe goes back and forward with swipes, as a touchpad swiping

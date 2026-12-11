@@ -253,7 +253,7 @@ go tool mygo dev
 或者将现有应用升级到 beta 版本：
 
 ```sh
-go get github.com/Gaurav-Gosain/mygo@v1.0.0-beta.1
+go get github.com/Gaurav-Gosain/mygo/v2@v1.0.0-beta.1
 ```
 
 接下来可以阅读[文档](../../docs/README.md)、从[原生 UI](../../docs/ui/README.md) 入手，或运行控件展廊查看全部控件：

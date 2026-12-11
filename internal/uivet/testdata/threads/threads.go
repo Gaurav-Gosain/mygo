@@ -4,7 +4,7 @@ package threads
 import (
 	"context"
 
-	"github.com/Gaurav-Gosain/mygo/ui"
+	"github.com/Gaurav-Gosain/mygo/v2/ui"
 )
 
 func load() ([]string, error) { return nil, nil }

@@ -5,7 +5,7 @@ import (
 )
 
 // production is set to "1" by `mygo build` through
-// -ldflags "-X github.com/Gaurav-Gosain/mygo.production=1".
+// -ldflags "-X github.com/Gaurav-Gosain/mygo/v2.production=1".
 var production string
 
 // IsDev reports whether the app runs in development: true unless it was

@@ -1,9 +1,9 @@
 package terminal
 
 import (
-	"github.com/Gaurav-Gosain/mygo/plugins/terminal/internal/vt"
-	"github.com/Gaurav-Gosain/mygo/style"
-	"github.com/Gaurav-Gosain/mygo/ui"
+	"github.com/Gaurav-Gosain/mygo/v2/plugins/terminal/internal/vt"
+	"github.com/Gaurav-Gosain/mygo/v2/style"
+	"github.com/Gaurav-Gosain/mygo/v2/ui"
 )
 
 // Theme is the colors of a terminal, which programs may change (OSC 4,

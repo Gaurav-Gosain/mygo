@@ -76,7 +76,7 @@ func TestFeatures(t *testing.T) {
 	}
 	out := string(got.Source)
 	for _, want := range []string{
-		`"github.com/Gaurav-Gosain/mygo/style"`, // s is taken in the file
+		`"github.com/Gaurav-Gosain/mygo/v2/style"`, // s is taken in the file
 		`func header(title string) ui.Element`,
 		`ui.Text(title).Style(style.FontSize(20), style.FontWeight(style.Bold))`,
 		`header(s)`,
@@ -144,7 +144,7 @@ func TestCounterBuilds(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	gomod := "module example.com/counter\n\nrequire github.com/Gaurav-Gosain/mygo v0.0.0\n\nreplace github.com/Gaurav-Gosain/mygo => " + repo + "\n"
+	gomod := "module example.com/counter\n\nrequire github.com/Gaurav-Gosain/mygo/v2 v0.0.0\n\nreplace github.com/Gaurav-Gosain/mygo/v2 => " + repo + "\n"
 	for _, line := range strings.Split(string(mod), "\n") {
 		if strings.HasPrefix(line, "go ") {
 			gomod += line + "\n"
@@ -185,7 +185,7 @@ func TestCounterBuilds(t *testing.T) {
 
 // TestDotImport leaves a file importing ui with a dot as it is, saying why.
 func TestDotImport(t *testing.T) {
-	src := []byte("package p\n\nimport . \"github.com/Gaurav-Gosain/mygo/ui\"\n\nfunc v(c *Context) { Box(c) }\n")
+	src := []byte("package p\n\nimport . \"github.com/Gaurav-Gosain/mygo/v2/ui\"\n\nfunc v(c *Context) { Box(c) }\n")
 	got, err := File("p.go", src)
 	if err != nil {
 		t.Fatal(err)
@@ -201,18 +201,18 @@ func TestImports(t *testing.T) {
 	for _, tc := range []struct{ name, src, want string }{
 		{
 			"blocks",
-			"package p\n\nimport \"fmt\"\n\nimport \"github.com/Gaurav-Gosain/mygo/ui\"\n\nvar red = ui.Hex(\"#f00\")\n\nfunc v(c *ui.Context) { ui.Text(c, fmt.Sprintf(\"%d\", 1)) }\n",
-			"package p\n\nimport (\n\ts \"github.com/Gaurav-Gosain/mygo/style\"\n\t\"github.com/Gaurav-Gosain/mygo/ui\"\n)\n\nvar red = s.Hex(\"#f00\")\n\nfunc v() { ui.Textf(\"%d\", 1) }\n",
+			"package p\n\nimport \"fmt\"\n\nimport \"github.com/Gaurav-Gosain/mygo/v2/ui\"\n\nvar red = ui.Hex(\"#f00\")\n\nfunc v(c *ui.Context) { ui.Text(c, fmt.Sprintf(\"%d\", 1)) }\n",
+			"package p\n\nimport (\n\ts \"github.com/Gaurav-Gosain/mygo/v2/style\"\n\t\"github.com/Gaurav-Gosain/mygo/v2/ui\"\n)\n\nvar red = s.Hex(\"#f00\")\n\nfunc v() { ui.Textf(\"%d\", 1) }\n",
 		},
 		{
 			"style only",
-			"package p\n\nimport \"github.com/Gaurav-Gosain/mygo/ui\"\n\nvar red = ui.Hex(\"#f00\")\n",
-			"package p\n\nimport s \"github.com/Gaurav-Gosain/mygo/style\"\n\nvar red = s.Hex(\"#f00\")\n",
+			"package p\n\nimport \"github.com/Gaurav-Gosain/mygo/v2/ui\"\n\nvar red = ui.Hex(\"#f00\")\n",
+			"package p\n\nimport s \"github.com/Gaurav-Gosain/mygo/v2/style\"\n\nvar red = s.Hex(\"#f00\")\n",
 		},
 		{
 			"style only in a group",
-			"package p\n\nimport (\n\t\"os\"\n\n\t\"github.com/Gaurav-Gosain/mygo/ui\"\n)\n\nvar red = ui.Hex(\"#f00\")\nvar _ = os.Args\n",
-			"package p\n\nimport (\n\t\"os\"\n\n\ts \"github.com/Gaurav-Gosain/mygo/style\"\n)\n\nvar red = s.Hex(\"#f00\")\nvar _ = os.Args\n",
+			"package p\n\nimport (\n\t\"os\"\n\n\t\"github.com/Gaurav-Gosain/mygo/v2/ui\"\n)\n\nvar red = ui.Hex(\"#f00\")\nvar _ = os.Args\n",
+			"package p\n\nimport (\n\t\"os\"\n\n\ts \"github.com/Gaurav-Gosain/mygo/v2/style\"\n)\n\nvar red = s.Hex(\"#f00\")\nvar _ = os.Args\n",
 		},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
@@ -231,7 +231,7 @@ func TestImports(t *testing.T) {
 // another element has a method of that name: a TextInput's selection
 // color and a SplitButton's gap, while a Split's Gap stays its own.
 func TestStylesElsewhere(t *testing.T) {
-	src := "package p\n\nimport \"github.com/Gaurav-Gosain/mygo/ui\"\n\nvar red = ui.Hex(\"#f00\")\n\nfunc v(c *ui.Context, t *ui.Signal[string], n *ui.Signal[float32]) {\n" +
+	src := "package p\n\nimport \"github.com/Gaurav-Gosain/mygo/v2/ui\"\n\nvar red = ui.Hex(\"#f00\")\n\nfunc v(c *ui.Context, t *ui.Signal[string], n *ui.Signal[float32]) {\n" +
 		"\tui.TextInput(c, t).SelectionColor(red)\n" +
 		"\tui.SplitButton(c, \"Save\").Gap(4)\n" +
 		"\tui.Split(c, n, func() {}, func() {}).Gap(4)\n}\n"
@@ -321,7 +321,7 @@ func TestOtherCode(t *testing.T) {
 			// A function taking one of ui's events is a handler's, by
 			// name: the focus it gives, it gives once.
 			name: "focus from a handler by name",
-			src: "package app\n\nimport \"github.com/Gaurav-Gosain/mygo/ui\"\n\n" +
+			src: "package app\n\nimport \"github.com/Gaurav-Gosain/mygo/v2/ui\"\n\n" +
 				"func key(ctx *ui.Context, root ui.Element, ev ui.KeyEvent) bool {\n\tif ctx.FocusTakesText() {\n\t\treturn false\n\t}\n\troot.Focus()\n\treturn true\n}\n\n" +
 				"func view(ctx *ui.Context) {\n\troot := ui.Column()\n\troot.OnKey(func(ev ui.KeyEvent) bool { return key(ctx, root, ev) })\n}\n",
 			want: []string{"func key(root ui.Element, ev ui.KeyEvent) bool {", "root.Focus()", "return key(root, ev) })"},
@@ -331,7 +331,7 @@ func TestOtherCode(t *testing.T) {
 			// What 1.0 runs outside the frame, and the old ui had not:
 			// an effect, a watch's, a dynamic's part.
 			name: "focus from an effect",
-			src: "package app\n\nimport \"github.com/Gaurav-Gosain/mygo/ui\"\n\ntype app struct{ ask, mode *ui.Signal[int] }\n\n" +
+			src: "package app\n\nimport \"github.com/Gaurav-Gosain/mygo/v2/ui\"\n\ntype app struct{ ask, mode *ui.Signal[int] }\n\n" +
 				"func (a *app) title(c *ui.Context) { ui.Text(c, \"x\") }\n\n" +
 				"func (a *app) view() {\n\tin := ui.TextInput(nil)\n\tui.Effect(func() {\n\t\tif a.ask.Get() > 0 {\n\t\t\tin.Focus()\n\t\t}\n\t})\n" +
 				"\tui.Watch(a.ask.Get, func(int, int) { in.Focus() })\n\tui.DynamicOn(a.mode.Get, func(int) { in.Focus() })\n}\n",
@@ -341,14 +341,14 @@ func TestOtherCode(t *testing.T) {
 		{
 			// The old ui's view gave it every frame.
 			name: "focus in an old view",
-			src: "package app\n\nimport \"github.com/Gaurav-Gosain/mygo/ui\"\n\n" +
+			src: "package app\n\nimport \"github.com/Gaurav-Gosain/mygo/v2/ui\"\n\n" +
 				"func view(c *ui.Context, open bool) {\n\tin := ui.TextInput(c, nil)\n\tui.Column(c).Children(func() { in.Focus() })\n}\n",
 			want:  []string{"func view(open bool) {"},
 			notes: []string{".Focus() gives the focus once"},
 		},
 		{
 			name: "renamed import",
-			src: "package app\n\nimport native \"github.com/Gaurav-Gosain/mygo/ui\"\n\nfunc view(c *native.Context, v *bool) {\n" +
+			src: "package app\n\nimport native \"github.com/Gaurav-Gosain/mygo/v2/ui\"\n\nfunc view(c *native.Context, v *bool) {\n" +
 				"\tnative.Column(c).Padding(16).Children(func() {\n\t\te := native.Text(c, \"Hello\")\n\t\tif e.Valid() {\n\t\t\te.Focus()\n\t\t}\n" +
 				"\t\tnative.Button(c, \"Menu\").ContextMenu(func(m *native.Menu) { m.Item(\"Open\") })\n\t})\n}\n",
 			want: []string{
@@ -365,19 +365,19 @@ func TestOtherCode(t *testing.T) {
 		},
 		{
 			name: "other builders",
-			src: "package app\n\nimport \"github.com/Gaurav-Gosain/mygo/ui\"\n\ntype Other interface{ Children(func()) }\n\n" +
+			src: "package app\n\nimport \"github.com/Gaurav-Gosain/mygo/v2/ui\"\n\ntype Other interface{ Children(func()) }\n\n" +
 				"func render(c *ui.Context, foreign Other) {\n\tforeign.Children(func() { println(\"foreign\") })\n\tui.Column(c).Children(func() { ui.Text(c, \"UI\") })\n}\n",
 			want: []string{`foreign.Children(func() { println("foreign") })`, `ui.Column().Children(func() { ui.Text("UI") })`},
 		},
 		{
 			name: "keys",
-			src:  "package app\n\nimport \"github.com/Gaurav-Gosain/mygo/ui\"\n\nfunc view(c *ui.Context, v *ui.Signal[bool]) {\n\tui.Checkbox(c.Key(\"done\"), v, \"Done\").Disabled(false)\n\tif c != nil {\n\t\tprintln(\"context\")\n\t}\n}\n",
+			src:  "package app\n\nimport \"github.com/Gaurav-Gosain/mygo/v2/ui\"\n\nfunc view(c *ui.Context, v *ui.Signal[bool]) {\n\tui.Checkbox(c.Key(\"done\"), v, \"Done\").Disabled(false)\n\tif c != nil {\n\t\tprintln(\"context\")\n\t}\n}\n",
 			want: []string{`ui.Checkbox(v, "Done").Key("done").Disabled(false)`, "c := ui.Current()", "if c != nil {"},
 		},
 		{
 			// Polling is left as it was, with what to do instead.
 			name: "polling",
-			src: "package app\n\nimport \"github.com/Gaurav-Gosain/mygo/ui\"\n\ntype app struct{ checked *ui.Signal[bool] }\n\n" +
+			src: "package app\n\nimport \"github.com/Gaurav-Gosain/mygo/v2/ui\"\n\ntype app struct{ checked *ui.Signal[bool] }\n\n" +
 				"func (a *app) view(c *ui.Context) {\n\tif ui.Checkbox(c, a.checked, \"Field\").Changed() {\n\t\ta.save()\n\t}\n}\n\nfunc (a *app) save() {}\n",
 			want:  []string{`if ui.Checkbox(a.checked, "Field").Changed() {`, "a.save()"},
 			notes: []string{"Changed() is gone"},
@@ -386,7 +386,7 @@ func TestOtherCode(t *testing.T) {
 			// 1.0 code: a scroll state, shaping in attributes, and a With
 			// of another type are left as they are, with no TODO.
 			name: "1.0 scroll state",
-			src: "package app\n\nimport \"github.com/Gaurav-Gosain/mygo/ui\"\n\ntype view struct{ scroll *ui.ScrollState }\n\n" +
+			src: "package app\n\nimport \"github.com/Gaurav-Gosain/mygo/v2/ui\"\n\ntype view struct{ scroll *ui.ScrollState }\n\n" +
 				"func newView() *view {\n\tv := &view{scroll: ui.NewScrollState()}\n\tui.ScrollView().TrackScroll(v.scroll)\n\treturn v\n}\n",
 		},
 		{
@@ -394,7 +394,7 @@ func TestOtherCode(t *testing.T) {
 			// but its scroll state is made with 1.0's ui.NewScrollState,
 			// which the old ui did not have.
 			name: "1.0 scroll state beside a context",
-			src: "package app\n\nimport \"github.com/Gaurav-Gosain/mygo/ui\"\n\ntype view struct{ scroll *ui.ScrollState }\n\n" +
+			src: "package app\n\nimport \"github.com/Gaurav-Gosain/mygo/v2/ui\"\n\ntype view struct{ scroll *ui.ScrollState }\n\n" +
 				"func newView() *view { return &view{scroll: ui.NewScrollState()} }\n\n" +
 				"func (v *view) body(c *ui.Context) {\n\tui.ScrollView().TrackScroll(v.scroll)\n}\n",
 			want: []string{"func (v *view) body() {", "ui.ScrollView().TrackScroll(v.scroll)"},
@@ -402,20 +402,20 @@ func TestOtherCode(t *testing.T) {
 		},
 		{
 			name: "0.11 scroll state",
-			src: "package app\n\nimport \"github.com/Gaurav-Gosain/mygo/ui\"\n\ntype view struct{ scroll ui.ScrollState }\n\n" +
+			src: "package app\n\nimport \"github.com/Gaurav-Gosain/mygo/v2/ui\"\n\ntype view struct{ scroll ui.ScrollState }\n\n" +
 				"func (v *view) body(c *ui.Context) {\n\tui.ScrollView(c).TrackScroll(&v.scroll)\n}\n",
 			want:  []string{"func (v *view) body() {"},
 			notes: []string{"ui.NewScrollState()"},
 		},
 		{
 			name: "1.0 shaping",
-			src: "package app\n\nimport (\n\ts \"github.com/Gaurav-Gosain/mygo/style\"\n\t\"github.com/Gaurav-Gosain/mygo/ui\"\n)\n\n" +
+			src: "package app\n\nimport (\n\ts \"github.com/Gaurav-Gosain/mygo/v2/style\"\n\t\"github.com/Gaurav-Gosain/mygo/v2/ui\"\n)\n\n" +
 				"func font() s.Attr { return s.Of(s.FontSize(14)) }\n\n" +
 				"func shape(spans []ui.Span) int {\n\treturn len(ui.ShapeRichTextWith(spans, font(), ui.TextShape{}).Runes)\n}\n",
 		},
 		{
 			name: "a With of another type",
-			src: "package app\n\nimport \"github.com/Gaurav-Gosain/mygo/ui\"\n\ntype Modifiers uint8\n\n" +
+			src: "package app\n\nimport \"github.com/Gaurav-Gosain/mygo/v2/ui\"\n\ntype Modifiers uint8\n\n" +
 				"type chord struct{ mods Modifiers }\n\n" +
 				"func normalize(m Modifiers, c chord) Modifiers {\n\tvar out Modifiers\n\tif ui.Cmd == ui.Super {\n\t\tout = out.With(1)\n\t\tout = m.With(2)\n\t\tout = c.mods.With(3)\n\t}\n\treturn out\n}\n",
 		},
@@ -424,7 +424,7 @@ func TestOtherCode(t *testing.T) {
 			// element (Rect's Contains), and a field named as an element's
 			// field of another struct holds something else.
 			name: "1.0 element readers and fields",
-			src: "package app\n\nimport \"github.com/Gaurav-Gosain/mygo/ui\"\n\ntype values struct{ edge *ui.Signal[float32] }\n\n" +
+			src: "package app\n\nimport \"github.com/Gaurav-Gosain/mygo/v2/ui\"\n\ntype values struct{ edge *ui.Signal[float32] }\n\n" +
 				"type app struct {\n\tinput, edge ui.Element\n\tsh          values\n}\n\n" +
 				"func (a *app) on(p ui.Point) bool {\n\tvar st ui.Element\n\treturn a.input.Bounds().Contains(p) || st.Bounds().Contains(p) || a.sh.edge.Get() > 0\n}\n",
 		},
@@ -432,7 +432,7 @@ func TestOtherCode(t *testing.T) {
 			// 1.0 code: the parts of a base whose name goes on after
 			// Base, as ui.SelectBaseOpen, have the methods of its parts.
 			name: "1.0 bases named past Base",
-			src: "package app\n\nimport \"github.com/Gaurav-Gosain/mygo/ui\"\n\n" +
+			src: "package app\n\nimport \"github.com/Gaurav-Gosain/mygo/v2/ui\"\n\n" +
 				"func open(value *ui.Signal[string], shown *ui.Signal[bool]) ui.Element {\n\tsel := ui.SelectBaseOpen(value, shown)\n\tsel.Popup(func(panel ui.Element) {\n\t\tsel.Item(\"a\").Label(\"A\")\n\t})\n\treturn sel.Trigger\n}\n\n" +
 				"func multi(values *ui.Signal[[]string]) ui.Element {\n\tsel := ui.SelectBaseMultiple(values)\n\tsel.Popup(func(panel ui.Element) {\n\t\tsel.Item(\"a\").Label(\"A\")\n\t})\n\treturn sel.Trigger\n}\n",
 		},
@@ -441,7 +441,7 @@ func TestOtherCode(t *testing.T) {
 			// ui.Animate its transition, and an element's reader kept in a
 			// variable read with Get, are as they should be, with no TODO.
 			name: "1.0 pointers and readers",
-			src: "package app\n\nimport (\n\t\"github.com/Gaurav-Gosain/mygo/style\"\n\t\"github.com/Gaurav-Gosain/mygo/ui\"\n)\n\n" +
+			src: "package app\n\nimport (\n\t\"github.com/Gaurav-Gosain/mygo/v2/style\"\n\t\"github.com/Gaurav-Gosain/mygo/v2/ui\"\n)\n\n" +
 				"var fade ui.Transition\n\ntype app struct {\n\tbuf    ui.TextBuffer\n\tlevels ui.MeterLevels\n}\n\n" +
 				"func (a *app) view() {\n\tui.Box().Style(ui.Animate(&fade), style.Enter(style.Opacity(0)))\n\tui.TextInputBuffer(&a.buf)\n\tui.Meter(0.5, 0, 1, &a.levels)\n" +
 				"\tname := ui.Text(\"x\")\n\tcut, moving := name.Truncated(), name.Transitioning()\n\tvar shown = name.Truncated()\n" +
@@ -481,8 +481,8 @@ func TestOtherCode(t *testing.T) {
 	// A function of another file that took the context loses it at its
 	// calls in this one.
 	got, err := Files(map[string][]byte{
-		"a.go": []byte("package app\n\nimport \"github.com/Gaurav-Gosain/mygo/ui\"\n\nfunc header(c *ui.Context, title string) ui.Element { return ui.Text(c, title).Bold() }\n"),
-		"b.go": []byte("package app\n\nimport \"github.com/Gaurav-Gosain/mygo/ui\"\n\nfunc view(c *ui.Context) { header(c, \"x\").Padding(4) }\n"),
+		"a.go": []byte("package app\n\nimport \"github.com/Gaurav-Gosain/mygo/v2/ui\"\n\nfunc header(c *ui.Context, title string) ui.Element { return ui.Text(c, title).Bold() }\n"),
+		"b.go": []byte("package app\n\nimport \"github.com/Gaurav-Gosain/mygo/v2/ui\"\n\nfunc view(c *ui.Context) { header(c, \"x\").Padding(4) }\n"),
 	})
 	if err != nil {
 		t.Fatal(err)
@@ -498,9 +498,9 @@ func TestOtherCode(t *testing.T) {
 	// where it is ui.Current()'s: a call left with it would not build.
 	// A method of another type, taking other arguments, keeps its own.
 	files := map[string][]byte{
-		"a.go": []byte("package app\n\nimport \"github.com/Gaurav-Gosain/mygo/ui\"\n\ntype app struct{}\n\n" +
+		"a.go": []byte("package app\n\nimport \"github.com/Gaurav-Gosain/mygo/v2/ui\"\n\ntype app struct{}\n\n" +
 			"func (a *app) shellIn(c *ui.Context) string { return c.Theme().Name }\n\nfunc header(c *ui.Context, title string) {}\n"),
-		"b.go": []byte("package app\n\nimport \"github.com/Gaurav-Gosain/mygo/ui\"\n\ntype other struct{}\n\nfunc (other) header(v any) {}\n\n" +
+		"b.go": []byte("package app\n\nimport \"github.com/Gaurav-Gosain/mygo/v2/ui\"\n\ntype other struct{}\n\nfunc (other) header(v any) {}\n\n" +
 			"func (a *app) view() {\n\tc := ui.Current()\n\tui.Text(func() string { return a.shellIn(c) })\n\theader(ui.Current(), \"x\")\n\theader(c, \"y\")\n\tother{}.header(c)\n}\n\n" +
 			"func (a *app) bar() {\n\tc := ui.Current()\n\theader(c, \"z\")\n}\n\n" +
 			"func (a *app) kept(run func(func())) {\n\tvar c *ui.Context\n\trun(func() { c = ui.Current() })\n\theader(c, \"w\")\n}\n\n" +
@@ -535,7 +535,7 @@ func TestOtherCode(t *testing.T) {
 	// package that does not import ui, holds something else: what is
 	// called on it is its own.
 	files = map[string][]byte{
-		"a.go": []byte("package app\n\nimport \"github.com/Gaurav-Gosain/mygo/ui\"\n\ntype row struct{ el ui.Element }\n\n" +
+		"a.go": []byte("package app\n\nimport \"github.com/Gaurav-Gosain/mygo/v2/ui\"\n\ntype row struct{ el ui.Element }\n\n" +
 			"func version(d doc) uint64 { return d.el.Changes().Get() }\n"),
 		"doc.go": []byte("package app\n\nimport \"example.com/page\"\n\ntype doc struct{ el *page.Element }\n"),
 	}
@@ -554,8 +554,8 @@ func TestOtherCode(t *testing.T) {
 // without ui's import again on a second run.
 func TestNotesOnceUIGone(t *testing.T) {
 	src := map[string][]byte{
-		"a.go": []byte("package app\n\nimport \"github.com/Gaurav-Gosain/mygo/ui\"\n\nfunc btn(c *ui.Context, label string) ui.Element { return ui.Button(c, label) }\n"),
-		"b.go": []byte("package app\n\nimport \"github.com/Gaurav-Gosain/mygo/ui\"\n\nfunc row(c *ui.Context, k string) {\n\tbtn(c.Key(k), \"x\")\n}\n"),
+		"a.go": []byte("package app\n\nimport \"github.com/Gaurav-Gosain/mygo/v2/ui\"\n\nfunc btn(c *ui.Context, label string) ui.Element { return ui.Button(c, label) }\n"),
+		"b.go": []byte("package app\n\nimport \"github.com/Gaurav-Gosain/mygo/v2/ui\"\n\nfunc row(c *ui.Context, k string) {\n\tbtn(c.Key(k), \"x\")\n}\n"),
 	}
 	first, err := Files(src)
 	if err != nil {
@@ -584,7 +584,7 @@ func TestFlowOverState(t *testing.T) {
 import (
 	"strings"
 
-	"github.com/Gaurav-Gosain/mygo/ui"
+	"github.com/Gaurav-Gosain/mygo/v2/ui"
 )
 
 const wide = true
@@ -651,7 +651,7 @@ func (a *app) view(c *ui.Context) {
 func TestMigrateFixes(t *testing.T) {
 	src := []byte(`package p
 
-import "github.com/Gaurav-Gosain/mygo/ui"
+import "github.com/Gaurav-Gosain/mygo/v2/ui"
 
 func view(c *ui.Context, q *ui.Signal[string], img *ui.Bitmap, sh ui.TextShadow, ranges []ui.TextRange) {
 	t := c.Theme()
@@ -733,7 +733,7 @@ func view(c *ui.Context, q *ui.Signal[string], img *ui.Bitmap, sh ui.TextShadow,
 func TestMultilineTODO(t *testing.T) {
 	src := []byte(`package p
 
-import "github.com/Gaurav-Gosain/mygo/ui"
+import "github.com/Gaurav-Gosain/mygo/v2/ui"
 
 func view(c *ui.Context) {
 	ui.Box(c).MarginStart(func() float32 { return 4 }())
@@ -794,7 +794,7 @@ func TestAttrHints(t *testing.T) {
 		return names
 	}
 	pkgs := map[string]map[string]bool{"s": exported("../../style"), "ui": exported("../../ui")}
-	f, err := parser.ParseFile(token.NewFileSet(), "a.go", "package a\n\nimport \"github.com/Gaurav-Gosain/mygo/ui\"\n", 0)
+	f, err := parser.ParseFile(token.NewFileSet(), "a.go", "package a\n\nimport \"github.com/Gaurav-Gosain/mygo/v2/ui\"\n", 0)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -822,7 +822,7 @@ func TestAttrHints(t *testing.T) {
 func TestMigrateRealWorldFixes(t *testing.T) {
 	src := []byte(`package p
 
-import "github.com/Gaurav-Gosain/mygo/ui"
+import "github.com/Gaurav-Gosain/mygo/v2/ui"
 
 type section struct {
 	body func(c *ui.Context)

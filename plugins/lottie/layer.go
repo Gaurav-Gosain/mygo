@@ -6,7 +6,7 @@ import (
 	"math"
 	"strconv"
 
-	"github.com/Gaurav-Gosain/mygo/ui"
+	"github.com/Gaurav-Gosain/mygo/v2/ui"
 )
 
 // The types of layers (ty) that the subset draws, or that place others.

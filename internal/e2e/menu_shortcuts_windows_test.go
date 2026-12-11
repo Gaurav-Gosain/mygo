@@ -7,10 +7,10 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Gaurav-Gosain/mygo"
-	win "github.com/Gaurav-Gosain/mygo/internal/windows"
-	"github.com/Gaurav-Gosain/mygo/transfer"
-	"github.com/Gaurav-Gosain/mygo/ui"
+	"github.com/Gaurav-Gosain/mygo/v2"
+	win "github.com/Gaurav-Gosain/mygo/v2/internal/windows"
+	"github.com/Gaurav-Gosain/mygo/v2/transfer"
+	"github.com/Gaurav-Gosain/mygo/v2/ui"
 )
 
 // The shortcuts of the app's menu items work in a window of native UI, as

@@ -3,9 +3,9 @@ package ui
 import (
 	"unsafe"
 
-	"github.com/Gaurav-Gosain/mygo/internal/reactive"
-	sa "github.com/Gaurav-Gosain/mygo/internal/styleattr"
-	"github.com/Gaurav-Gosain/mygo/style"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/reactive"
+	sa "github.com/Gaurav-Gosain/mygo/v2/internal/styleattr"
+	"github.com/Gaurav-Gosain/mygo/v2/style"
 )
 
 // Style gives the element style attributes (package style, imported as

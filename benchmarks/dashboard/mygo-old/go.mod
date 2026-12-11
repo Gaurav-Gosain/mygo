@@ -1,8 +1,8 @@
-module github.com/Gaurav-Gosain/mygo/benchmarks/dashboard/mygo-old
+module github.com/egoist/mygo/benchmarks/dashboard/mygo-old
 
 go 1.27.3
 
-require github.com/Gaurav-Gosain/mygo v0.11.2-0.20261202202403-6c848a1d2817
+require github.com/egoist/mygo v0.11.2-0.20261202202403-6c848a1d2817
 
 require (
 	github.com/ebitengine/purego v0.11.1 // indirect

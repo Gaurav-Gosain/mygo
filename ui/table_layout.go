@@ -5,8 +5,8 @@ import (
 	"slices"
 	"sort"
 
-	"github.com/Gaurav-Gosain/mygo/internal/platform"
-	"github.com/Gaurav-Gosain/mygo/style"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/platform"
+	"github.com/Gaurav-Gosain/mygo/v2/style"
 )
 
 // tableCore is what the header and the rows of a Table share, apart from

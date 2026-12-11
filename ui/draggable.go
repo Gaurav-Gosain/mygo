@@ -4,8 +4,8 @@ import (
 	"math"
 	"time"
 
-	"github.com/Gaurav-Gosain/mygo/internal/reactive"
-	"github.com/Gaurav-Gosain/mygo/style"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/reactive"
+	"github.com/Gaurav-Gosain/mygo/v2/style"
 )
 
 // DraggableOptions are how an element that the pointer drags moves

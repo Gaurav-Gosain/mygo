@@ -4,7 +4,7 @@ import (
 	"math"
 	"testing"
 
-	"github.com/Gaurav-Gosain/mygo/style"
+	"github.com/Gaurav-Gosain/mygo/v2/style"
 )
 
 // widestWordOf returns the width the text system lays element el's text

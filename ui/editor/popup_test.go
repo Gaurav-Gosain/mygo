@@ -3,7 +3,7 @@ package editor
 import (
 	"testing"
 
-	"github.com/Gaurav-Gosain/mygo/ui"
+	"github.com/Gaurav-Gosain/mygo/v2/ui"
 )
 
 // TestCodeEditorPopup shows a list of the app's below the caret: it takes

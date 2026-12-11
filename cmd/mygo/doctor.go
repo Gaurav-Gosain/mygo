@@ -7,8 +7,8 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/Gaurav-Gosain/mygo/internal/nsis"
-	"github.com/Gaurav-Gosain/mygo/internal/webview2"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/nsis"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/webview2"
 )
 
 func runDoctor(args []string) error {

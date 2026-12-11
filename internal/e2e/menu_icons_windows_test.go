@@ -6,9 +6,9 @@ import (
 	"image/color"
 	"testing"
 
-	"github.com/Gaurav-Gosain/mygo"
-	win "github.com/Gaurav-Gosain/mygo/internal/windows"
-	"github.com/Gaurav-Gosain/mygo/ui"
+	"github.com/Gaurav-Gosain/mygo/v2"
+	win "github.com/Gaurav-Gosain/mygo/v2/internal/windows"
+	"github.com/Gaurav-Gosain/mygo/v2/ui"
 )
 
 // Menu items show icons beside their labels, with their checks, change

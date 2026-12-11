@@ -5,7 +5,7 @@ import (
 	"math"
 	"runtime"
 
-	"github.com/Gaurav-Gosain/mygo/internal/scene"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/scene"
 )
 
 // ClipMask updates a retained coverage image for nested clips in area.

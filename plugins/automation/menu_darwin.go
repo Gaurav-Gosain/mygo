@@ -3,8 +3,8 @@
 package automation
 
 import (
-	"github.com/Gaurav-Gosain/mygo"
-	"github.com/Gaurav-Gosain/mygo/internal/darwin"
+	"github.com/Gaurav-Gosain/mygo/v2"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/darwin"
 )
 
 // chooseMenuItem chooses an item of the application menu by the titles

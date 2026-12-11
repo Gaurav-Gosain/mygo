@@ -11,8 +11,8 @@ import (
 	"errors"
 	"syscall"
 
-	"github.com/Gaurav-Gosain/mygo/internal/platform"
-	"github.com/Gaurav-Gosain/mygo/internal/watchdriver"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/platform"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/watchdriver"
 )
 
 // vnodeEvents are what a target's descriptor reports.

@@ -1,9 +1,9 @@
 package editor
 
 import (
-	"github.com/Gaurav-Gosain/mygo/internal/gamut"
-	"github.com/Gaurav-Gosain/mygo/style"
-	"github.com/Gaurav-Gosain/mygo/ui"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/gamut"
+	"github.com/Gaurav-Gosain/mygo/v2/style"
+	"github.com/Gaurav-Gosain/mygo/v2/ui"
 )
 
 // Theme colors editors and diffs. Colors left zero take

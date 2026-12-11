@@ -3,9 +3,9 @@ package ui
 import (
 	"slices"
 
-	"github.com/Gaurav-Gosain/mygo/internal/l10n"
-	"github.com/Gaurav-Gosain/mygo/internal/platform"
-	"github.com/Gaurav-Gosain/mygo/style"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/l10n"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/platform"
+	"github.com/Gaurav-Gosain/mygo/v2/style"
 )
 
 // toolbarLooks are the looks of the widgets of this file, under the app's, made

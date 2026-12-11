@@ -4,8 +4,8 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/Gaurav-Gosain/mygo/internal/text"
-	"github.com/Gaurav-Gosain/mygo/style"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/text"
+	"github.com/Gaurav-Gosain/mygo/v2/style"
 )
 
 // A link wrapped over lines of a narrow paragraph is one: a click on any

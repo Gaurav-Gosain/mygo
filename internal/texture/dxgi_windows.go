@@ -2,7 +2,7 @@
 
 package texture
 
-import "github.com/Gaurav-Gosain/mygo/internal/scene"
+import "github.com/Gaurav-Gosain/mygo/v2/internal/scene"
 
 // SharedTexture identifies a Windows Direct3D 11 shared BGRA8 texture
 // (NT handle guarded by an IDXGIKeyedMutex on key 0) with a process-wide

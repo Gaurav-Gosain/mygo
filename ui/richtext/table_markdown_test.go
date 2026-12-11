@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/Gaurav-Gosain/mygo/ui/markdown/parser"
+	"github.com/Gaurav-Gosain/mygo/v2/ui/markdown/parser"
 )
 
 // gfmHTML renders Markdown as GitHub's Markdown would, through MyGo's own

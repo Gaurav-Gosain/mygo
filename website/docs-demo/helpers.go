@@ -1,8 +1,8 @@
 package main
 
 import (
-	s "github.com/Gaurav-Gosain/mygo/style"
-	"github.com/Gaurav-Gosain/mygo/ui"
+	s "github.com/Gaurav-Gosain/mygo/v2/style"
+	"github.com/Gaurav-Gosain/mygo/v2/ui"
 )
 
 // icon is a Lucide-style icon of 24×24 strokes in the text's color.

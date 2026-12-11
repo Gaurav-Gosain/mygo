@@ -5,16 +5,16 @@ import (
 	"strings"
 	"time"
 
-	"github.com/Gaurav-Gosain/mygo"
-	"github.com/Gaurav-Gosain/mygo/i18n"
-	s "github.com/Gaurav-Gosain/mygo/style"
-	"github.com/Gaurav-Gosain/mygo/ui"
+	"github.com/Gaurav-Gosain/mygo/v2"
+	"github.com/Gaurav-Gosain/mygo/v2/i18n"
+	s "github.com/Gaurav-Gosain/mygo/v2/style"
+	"github.com/Gaurav-Gosain/mygo/v2/ui"
 
 	// MyGo's own strings in the languages of the gallery that MyGo is
 	// translated to; its others show them in English.
-	_ "github.com/Gaurav-Gosain/mygo/locales/ja"
-	_ "github.com/Gaurav-Gosain/mygo/locales/zh-Hans"
-	_ "github.com/Gaurav-Gosain/mygo/locales/zh-Hant"
+	_ "github.com/Gaurav-Gosain/mygo/v2/locales/ja"
+	_ "github.com/Gaurav-Gosain/mygo/v2/locales/zh-Hans"
+	_ "github.com/Gaurav-Gosain/mygo/v2/locales/zh-Hant"
 )
 
 // galleryLanguages are the languages the gallery declares, its own first:

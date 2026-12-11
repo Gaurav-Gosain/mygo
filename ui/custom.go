@@ -1,7 +1,7 @@
 package ui
 
 import (
-	"github.com/Gaurav-Gosain/mygo/internal/platform"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/platform"
 )
 
 // What widgets of their own use, as the code editor of package

@@ -7,8 +7,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/Gaurav-Gosain/mygo/internal/rope"
-	"github.com/Gaurav-Gosain/mygo/ui"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/rope"
+	"github.com/Gaurav-Gosain/mygo/v2/ui"
 )
 
 // written returns what b's WriteTo writes.

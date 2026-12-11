@@ -1,6 +1,6 @@
 package ui
 
-import "github.com/Gaurav-Gosain/mygo/internal/platform"
+import "github.com/Gaurav-Gosain/mygo/v2/internal/platform"
 
 // Scrolling by the keyboard, as browsers scroll pages: the arrows by a
 // line, Page Up, Page Down and Space by a page, Home and End to the ends.

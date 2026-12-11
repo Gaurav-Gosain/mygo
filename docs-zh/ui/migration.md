@@ -12,7 +12,7 @@ MyGo 1.0 用一个保留式、基于信号的引擎取代了即时模式的 `ui`
 | `if ui.Button(c, "Save").Clicked() { ... }` | `ui.Button("Save").OnClick(func() { ... })` |
 | 绑定的指针（`ui.TextInput(c, &draft)` + `.Submitted()`） | 信号（`ui.TextInput(draft).OnSubmit(...)`、`ui.Checkbox(done, "Done")`、`ui.Slider(vol, 0, 1)`） |
 | 视图主体中的普通 `if` 和 `for` | `ui.Show`、`ui.For`、`ui.Dynamic` |
-| 链式样式方法（`.Padding(16).Gap(8).Bold()`） | 样式属性 `.Style(s.Padding(16), s.Gap(8), s.FontWeight(s.Bold))`，配合 `s "github.com/Gaurav-Gosain/mygo/style"`，用 `s.Of` 打包 |
+| 链式样式方法（`.Padding(16).Gap(8).Bold()`） | 样式属性 `.Style(s.Padding(16), s.Gap(8), s.FontWeight(s.Bold))`，配合 `s "github.com/Gaurav-Gosain/mygo/v2/style"`，用 `s.Of` 打包 |
 | `ui.Grid(c).ColumnTracks(ui.FitContent(), ui.Fr(1)).ColumnSpan(2)`、`.Wrap()`、`.GapX(8)` | 在子元素或容器的样式中给出 `s.Columns(s.Tracks(s.FitContent(), s.Fr(1)))`、`s.ColumnSpan(2)`、`s.Wrap(true)`、`s.GapX(8)` |
 | `if row.Hovered() { row.Background(t.SurfaceHover) }` | `s.Hover(s.Background(s.Palette.SurfaceHover))`（还有 `s.Pressed`、`s.Focused`、`s.FocusVisible`、`s.Disabled`、`s.Checked`、`s.Invalid`） |
 | `t := c.Theme(); ...Background(t.Surface)` | `s.Palette.Surface`、`s.LightDark(light, dark)` 和 `t.Resolve(color)` |
@@ -181,8 +181,8 @@ func (a *App) view(c *ui.Context) {
 ```go
 // 1.0
 import (
-	s "github.com/Gaurav-Gosain/mygo/style"
-	"github.com/Gaurav-Gosain/mygo/ui"
+	s "github.com/Gaurav-Gosain/mygo/v2/style"
+	"github.com/Gaurav-Gosain/mygo/v2/ui"
 )
 
 var (
@@ -899,7 +899,7 @@ ui.Spans(tokens)
 
 ### 4. 把链式样式转换为样式属性
 
-在 `"github.com/Gaurav-Gosain/mygo/ui"` 旁边导入 `s "github.com/Gaurav-Gosain/mygo/style"`。在包级别用 `s.Of(...)` 定义可复用的属性包，并同样组合它们：`s.Of(card, s.BorderColor(…))`，后面的属性优先。把样式中的 `c.Theme().X` 换成 `s.Palette.X` 令牌（自定义的浅色/深色颜色对用 `s.LightDark(light, dark)`），它们无需绑定就会跟随主题变化。和链式方法一样，`.Style(…)` 的多次调用会叠加：组件可以返回已设好样式的元素，调用者的 `.Style(s.Width(340))` 合并到它之上。
+在 `"github.com/Gaurav-Gosain/mygo/v2/ui"` 旁边导入 `s "github.com/Gaurav-Gosain/mygo/v2/style"`。在包级别用 `s.Of(...)` 定义可复用的属性包，并同样组合它们：`s.Of(card, s.BorderColor(…))`，后面的属性优先。把样式中的 `c.Theme().X` 换成 `s.Palette.X` 令牌（自定义的浅色/深色颜色对用 `s.LightDark(light, dark)`），它们无需绑定就会跟随主题变化。和链式方法一样，`.Style(…)` 的多次调用会叠加：组件可以返回已设好样式的元素，调用者的 `.Style(s.Width(340))` 合并到它之上。
 
 ### 5. 从组件签名中去掉 `c *ui.Context`
 

@@ -4,8 +4,8 @@ import (
 	"math"
 	"testing"
 
-	s "github.com/Gaurav-Gosain/mygo/style"
-	"github.com/Gaurav-Gosain/mygo/ui"
+	s "github.com/Gaurav-Gosain/mygo/v2/style"
+	"github.com/Gaurav-Gosain/mygo/v2/ui"
 )
 
 // A parent pose must not move a link's hit target or the caret rectangle

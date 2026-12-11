@@ -3,7 +3,7 @@ package main
 import (
 	"testing"
 
-	"github.com/Gaurav-Gosain/mygo/ui"
+	"github.com/Gaurav-Gosain/mygo/v2/ui"
 )
 
 // The gallery shows the names it is given, and its options change them.

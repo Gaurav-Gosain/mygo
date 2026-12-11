@@ -1,7 +1,7 @@
 package spirv
 
 import (
-	"github.com/Gaurav-Gosain/mygo/internal/shaderir"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/shaderir"
 )
 
 // pointer is a pointer to a value of type t, in a storage class: a

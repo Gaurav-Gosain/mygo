@@ -1,8 +1,8 @@
 package main
 
 import (
-	s "github.com/Gaurav-Gosain/mygo/style"
-	"github.com/Gaurav-Gosain/mygo/ui"
+	s "github.com/Gaurav-Gosain/mygo/v2/style"
+	"github.com/Gaurav-Gosain/mygo/v2/ui"
 )
 
 // word is a text shaped letter by letter, as Chrome lays out the demo's

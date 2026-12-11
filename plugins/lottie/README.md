@@ -8,7 +8,7 @@ null layers and parents that place them, MyGo draws itself, with
 renderer or native library of its own.
 
 ```go
-import "github.com/Gaurav-Gosain/mygo/plugins/lottie"
+import "github.com/Gaurav-Gosain/mygo/v2/plugins/lottie"
 
 animation, err := lottie.Load(data)
 if err != nil {

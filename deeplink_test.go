@@ -14,7 +14,7 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/Gaurav-Gosain/mygo/internal/wait"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/wait"
 )
 
 func TestURLSchemes(t *testing.T) {

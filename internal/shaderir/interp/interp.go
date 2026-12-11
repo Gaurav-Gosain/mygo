@@ -16,7 +16,7 @@ import (
 	"math"
 	"sync"
 
-	"github.com/Gaurav-Gosain/mygo/internal/shaderir"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/shaderir"
 )
 
 // Image is an image a shader reads: its size in pixels, and its pixels,

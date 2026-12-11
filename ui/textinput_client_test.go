@@ -7,9 +7,9 @@ import (
 	"unsafe"
 	"weak"
 
-	"github.com/Gaurav-Gosain/mygo/internal/platform"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/platform"
 
-	"github.com/Gaurav-Gosain/mygo/style"
+	"github.com/Gaurav-Gosain/mygo/v2/style"
 )
 
 // clientTester shows a text input, or a text area, of v with the focus.

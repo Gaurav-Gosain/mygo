@@ -1,7 +1,7 @@
 package editor
 
 import (
-	"github.com/Gaurav-Gosain/mygo/internal/l10n"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/l10n"
 	"regexp"
 	"slices"
 	"sort"

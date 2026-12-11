@@ -27,7 +27,7 @@ import (
 	"embed"
 	"io/fs"
 
-	"github.com/Gaurav-Gosain/mygo"
+	"github.com/Gaurav-Gosain/mygo/v2"
 )
 
 //go:embed all:` + frontendGenDir + `

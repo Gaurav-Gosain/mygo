@@ -8,9 +8,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Gaurav-Gosain/mygo/i18n"
+	"github.com/Gaurav-Gosain/mygo/v2/i18n"
 
-	_ "github.com/Gaurav-Gosain/mygo/locales/zh-Hans"
+	_ "github.com/Gaurav-Gosain/mygo/v2/locales/zh-Hans"
 )
 
 func TestPermissions(t *testing.T) {

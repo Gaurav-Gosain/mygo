@@ -6,8 +6,8 @@ import (
 	"sync/atomic"
 	"testing"
 
-	"github.com/Gaurav-Gosain/mygo"
-	win "github.com/Gaurav-Gosain/mygo/internal/windows"
+	"github.com/Gaurav-Gosain/mygo/v2"
+	win "github.com/Gaurav-Gosain/mygo/v2/internal/windows"
 )
 
 // TestPanelAltF4 asks to close a panel on Alt+F4, which has no window menu

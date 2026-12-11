@@ -3,8 +3,8 @@ package terminal
 import (
 	"unicode"
 
-	"github.com/Gaurav-Gosain/mygo/plugins/terminal/internal/vt"
-	"github.com/Gaurav-Gosain/mygo/ui"
+	"github.com/Gaurav-Gosain/mygo/v2/plugins/terminal/internal/vt"
+	"github.com/Gaurav-Gosain/mygo/v2/ui"
 )
 
 // keys maps MyGo's keys to Ghostty's, and to the character they type

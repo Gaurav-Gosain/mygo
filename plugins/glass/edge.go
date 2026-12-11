@@ -1,8 +1,8 @@
 package glass
 
 import (
-	"github.com/Gaurav-Gosain/mygo/style"
-	"github.com/Gaurav-Gosain/mygo/ui"
+	"github.com/Gaurav-Gosain/mygo/v2/style"
+	"github.com/Gaurav-Gosain/mygo/v2/ui"
 )
 
 // ScrollEdge is the scroll edge effect of macOS 26 and later, a

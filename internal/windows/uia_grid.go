@@ -5,7 +5,7 @@ package windows
 import (
 	"syscall"
 
-	"github.com/Gaurav-Gosain/mygo/internal/platform"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/platform"
 )
 
 // Tables, grids and tree grids have UI Automation's Grid and Table

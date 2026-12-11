@@ -6,9 +6,9 @@ import (
 	"math"
 	"testing"
 
-	"github.com/Gaurav-Gosain/mygo/internal/platform"
-	"github.com/Gaurav-Gosain/mygo/internal/vec"
-	"github.com/Gaurav-Gosain/mygo/style"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/platform"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/vec"
+	"github.com/Gaurav-Gosain/mygo/v2/style"
 )
 
 // Elements of an app's own take the roles, levels, states, values and

@@ -6,9 +6,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/Gaurav-Gosain/mygo/internal/platform"
-	_ "github.com/Gaurav-Gosain/mygo/locales/zh-Hans"
-	"github.com/Gaurav-Gosain/mygo/ui"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/platform"
+	_ "github.com/Gaurav-Gosain/mygo/v2/locales/zh-Hans"
+	"github.com/Gaurav-Gosain/mygo/v2/ui"
 )
 
 func TestRanking(t *testing.T) {

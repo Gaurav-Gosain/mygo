@@ -3,7 +3,7 @@ package frontend
 import (
 	"testing"
 
-	"github.com/Gaurav-Gosain/mygo"
+	"github.com/Gaurav-Gosain/mygo/v2"
 )
 
 type fakeWindow struct {

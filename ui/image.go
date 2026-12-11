@@ -12,12 +12,12 @@ import (
 	"slices"
 	"sync/atomic"
 
-	"github.com/Gaurav-Gosain/mygo/internal/imagesrc"
-	"github.com/Gaurav-Gosain/mygo/internal/scene"
-	"github.com/Gaurav-Gosain/mygo/internal/svg"
-	"github.com/Gaurav-Gosain/mygo/internal/text"
-	"github.com/Gaurav-Gosain/mygo/internal/texture"
-	"github.com/Gaurav-Gosain/mygo/style"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/imagesrc"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/scene"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/svg"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/text"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/texture"
+	"github.com/Gaurav-Gosain/mygo/v2/style"
 )
 
 // Bitmap is a raster image to show with Image. Make it once, outside the

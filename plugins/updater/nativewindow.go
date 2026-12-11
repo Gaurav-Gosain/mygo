@@ -4,10 +4,10 @@ import (
 	"math"
 	"slices"
 
-	"github.com/Gaurav-Gosain/mygo/plugins/updater/internal/frontend"
-	"github.com/Gaurav-Gosain/mygo/plugins/updater/internal/markdown"
-	"github.com/Gaurav-Gosain/mygo/style"
-	"github.com/Gaurav-Gosain/mygo/ui"
+	"github.com/Gaurav-Gosain/mygo/v2/plugins/updater/internal/frontend"
+	"github.com/Gaurav-Gosain/mygo/v2/plugins/updater/internal/markdown"
+	"github.com/Gaurav-Gosain/mygo/v2/style"
+	"github.com/Gaurav-Gosain/mygo/v2/ui"
 )
 
 // window is the update window of a session.

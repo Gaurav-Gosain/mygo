@@ -9,7 +9,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Gaurav-Gosain/mygo/audio"
+	"github.com/Gaurav-Gosain/mygo/v2/audio"
 )
 
 // tone.mp3 is 0.5 s of a 440 Hz sine at 44.1 kHz, in mono, which decodes

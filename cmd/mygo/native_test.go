@@ -14,8 +14,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/Gaurav-Gosain/mygo/internal/nativegen"
-	"github.com/Gaurav-Gosain/mygo/internal/nativelib"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/nativegen"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/nativelib"
 )
 
 func TestMergeModulePlists(t *testing.T) {

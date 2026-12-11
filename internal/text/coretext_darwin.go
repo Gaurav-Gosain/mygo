@@ -17,7 +17,7 @@ import (
 	"unicode"
 	"unsafe"
 
-	"github.com/Gaurav-Gosain/mygo/internal/scene"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/scene"
 	"github.com/ebitengine/purego"
 	"github.com/ebitengine/purego/objc"
 	"github.com/go-text/typesetting/segmenter"

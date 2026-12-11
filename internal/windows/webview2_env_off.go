@@ -5,7 +5,7 @@ package windows
 import (
 	"errors"
 
-	"github.com/Gaurav-Gosain/mygo/internal/platform"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/platform"
 )
 
 // The tag mygo_nowebview builds the backend without WebView2, for apps whose

@@ -1,8 +1,8 @@
 package mygo
 
 import (
-	"github.com/Gaurav-Gosain/mygo/internal/l10n"
-	"github.com/Gaurav-Gosain/mygo/internal/platform"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/l10n"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/platform"
 )
 
 // The labels menu items take from their role (MenuItem.Role) are MyGo's

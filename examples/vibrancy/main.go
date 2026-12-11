@@ -11,9 +11,9 @@ import (
 	"log"
 	"time"
 
-	"github.com/Gaurav-Gosain/mygo"
-	s "github.com/Gaurav-Gosain/mygo/style"
-	"github.com/Gaurav-Gosain/mygo/ui"
+	"github.com/Gaurav-Gosain/mygo/v2"
+	s "github.com/Gaurav-Gosain/mygo/v2/style"
+	"github.com/Gaurav-Gosain/mygo/v2/ui"
 )
 
 // material is a Vibrancy the sidebar offers: its constant in package mygo,

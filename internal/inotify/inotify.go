@@ -12,8 +12,8 @@ import (
 	"sync"
 	"syscall"
 
-	"github.com/Gaurav-Gosain/mygo/internal/platform"
-	"github.com/Gaurav-Gosain/mygo/internal/watchdriver"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/platform"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/watchdriver"
 )
 
 // inotifyUser is a target of a watch sharing an inotify watch descriptor.

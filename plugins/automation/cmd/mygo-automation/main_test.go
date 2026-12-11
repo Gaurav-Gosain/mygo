@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/Gaurav-Gosain/mygo/internal/automationcli"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/automationcli"
 )
 
 // TestSkills checks that skills prints SKILL.md as it is, and that the

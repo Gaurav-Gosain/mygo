@@ -9,7 +9,7 @@ package main
 import (
 	"log"
 
-	"github.com/Gaurav-Gosain/mygo"
+	"github.com/Gaurav-Gosain/mygo/v2"
 )
 
 func main() {

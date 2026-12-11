@@ -4,7 +4,7 @@ import (
 	"math"
 	"testing"
 
-	sty "github.com/Gaurav-Gosain/mygo/style"
+	sty "github.com/Gaurav-Gosain/mygo/v2/style"
 )
 
 // flexBoxes lays out view in a window w×h and returns the boxes of the

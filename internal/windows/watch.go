@@ -14,8 +14,8 @@ import (
 	"unicode/utf16"
 	"unsafe"
 
-	"github.com/Gaurav-Gosain/mygo/internal/platform"
-	"github.com/Gaurav-Gosain/mygo/internal/watchdriver"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/platform"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/watchdriver"
 )
 
 // directoryWatch watches directories with ReadDirectoryChangesW, every

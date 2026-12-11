@@ -3,8 +3,8 @@ package main
 import (
 	"testing"
 
-	"github.com/Gaurav-Gosain/mygo/plugins/loading"
-	"github.com/Gaurav-Gosain/mygo/ui"
+	"github.com/Gaurav-Gosain/mygo/v2/plugins/loading"
+	"github.com/Gaurav-Gosain/mygo/v2/ui"
 )
 
 // The gallery shows every indicator, named, and its options change them.

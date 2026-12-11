@@ -3,8 +3,8 @@
 package ui
 
 import (
-	"github.com/Gaurav-Gosain/mygo/internal/gpu/gl"
-	"github.com/Gaurav-Gosain/mygo/internal/platform"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/gpu/gl"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/platform"
 )
 
 // newGPURenderer returns a WebGL 2 renderer, package gl's, for a canvas

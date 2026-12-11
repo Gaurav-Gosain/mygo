@@ -3,7 +3,7 @@ package ui
 import (
 	"testing"
 
-	sty "github.com/Gaurav-Gosain/mygo/style"
+	sty "github.com/Gaurav-Gosain/mygo/v2/style"
 )
 
 // luma is how light c is, 0 to 255.

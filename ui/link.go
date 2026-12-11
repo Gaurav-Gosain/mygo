@@ -1,6 +1,6 @@
 package ui
 
-import "github.com/Gaurav-Gosain/mygo/style"
+import "github.com/Gaurav-Gosain/mygo/v2/style"
 
 // linkStyle is the look of a Link.
 var linkStyle = &lazyStyle{make: func() style.Attr {

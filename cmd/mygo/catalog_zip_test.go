@@ -14,7 +14,7 @@ import (
 	"testing"
 	"testing/fstest"
 
-	"github.com/Gaurav-Gosain/mygo/internal/i18ngen"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/i18ngen"
 )
 
 // catalogApp writes an app into dir whose catalogs are catalogs and whose
@@ -31,7 +31,7 @@ func catalogApp(t *testing.T, dir string, catalogs map[string]string, keys []str
 		t.Fatal(err)
 	}
 	files := map[string]string{
-		"go.mod":   "module demo-app\n\ngo " + goVersion() + "\n\nrequire github.com/Gaurav-Gosain/mygo v0.0.0\n\nreplace github.com/Gaurav-Gosain/mygo => " + filepath.ToSlash(checkout) + "\n",
+		"go.mod":   "module demo-app\n\ngo " + goVersion() + "\n\nrequire github.com/Gaurav-Gosain/mygo/v2 v0.0.0\n\nreplace github.com/Gaurav-Gosain/mygo/v2 => " + filepath.ToSlash(checkout) + "\n",
 		"go.sum":   string(sum),
 		jsonConfig: `{"i18n": {}}`,
 		"main.go":  catalogMain(keys),

@@ -1,7 +1,7 @@
 package richtext
 
 import (
-	"github.com/Gaurav-Gosain/mygo/style"
+	"github.com/Gaurav-Gosain/mygo/v2/style"
 )
 
 // Theme is how the editor's text looks: its colors, the font of code, the

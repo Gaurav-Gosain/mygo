@@ -3,7 +3,7 @@ package gputest
 import (
 	"math"
 
-	"github.com/Gaurav-Gosain/mygo/internal/scene"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/scene"
 )
 
 // CanvasScene returns a 120×80 scene showing canvases (scene.NewCanvas): a

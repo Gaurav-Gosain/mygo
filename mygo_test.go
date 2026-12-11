@@ -27,13 +27,13 @@ import (
 	"testing/fstest"
 	"time"
 
-	"github.com/Gaurav-Gosain/mygo/internal/appbackend"
-	"github.com/Gaurav-Gosain/mygo/internal/fake"
-	"github.com/Gaurav-Gosain/mygo/internal/platform"
-	"github.com/Gaurav-Gosain/mygo/internal/tsgen"
-	"github.com/Gaurav-Gosain/mygo/internal/wait"
-	"github.com/Gaurav-Gosain/mygo/transfer"
-	"github.com/Gaurav-Gosain/mygo/ui"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/appbackend"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/fake"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/platform"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/tsgen"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/wait"
+	"github.com/Gaurav-Gosain/mygo/v2/transfer"
+	"github.com/Gaurav-Gosain/mygo/v2/ui"
 )
 
 var fb *fake.Backend

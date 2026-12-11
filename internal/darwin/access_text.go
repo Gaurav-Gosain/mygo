@@ -5,7 +5,7 @@ package darwin
 import (
 	"unicode/utf16"
 
-	"github.com/Gaurav-Gosain/mygo/internal/platform"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/platform"
 )
 
 // attributedAccessString returns the attributed string of the UTF-16

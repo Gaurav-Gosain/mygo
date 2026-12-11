@@ -11,9 +11,9 @@ import (
 	"embed"
 	"log"
 
-	"github.com/Gaurav-Gosain/mygo"
-	s "github.com/Gaurav-Gosain/mygo/style"
-	"github.com/Gaurav-Gosain/mygo/ui"
+	"github.com/Gaurav-Gosain/mygo/v2"
+	s "github.com/Gaurav-Gosain/mygo/v2/style"
+	"github.com/Gaurav-Gosain/mygo/v2/ui"
 )
 
 // frontend is the notes page, which the app serves: a page loaded from a

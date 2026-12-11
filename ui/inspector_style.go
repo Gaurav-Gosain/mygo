@@ -7,8 +7,8 @@ import (
 	"strings"
 	"sync"
 
-	sa "github.com/Gaurav-Gosain/mygo/internal/styleattr"
-	"github.com/Gaurav-Gosain/mygo/style"
+	sa "github.com/Gaurav-Gosain/mygo/v2/internal/styleattr"
+	"github.com/Gaurav-Gosain/mygo/v2/style"
 )
 
 // styleField is a field of Style as the Styles tab shows and edits it:

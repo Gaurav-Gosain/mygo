@@ -7,7 +7,7 @@ import (
 	"io"
 	"iter"
 
-	"github.com/Gaurav-Gosain/mygo/native"
+	"github.com/Gaurav-Gosain/mygo/v2/native"
 )
 
 // A takes parameters named as the generated code's identifiers.

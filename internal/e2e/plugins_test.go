@@ -17,12 +17,12 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Gaurav-Gosain/mygo"
-	"github.com/Gaurav-Gosain/mygo/internal/wait"
-	"github.com/Gaurav-Gosain/mygo/plugins/fetch"
-	"github.com/Gaurav-Gosain/mygo/plugins/sqlite"
-	"github.com/Gaurav-Gosain/mygo/plugins/watch"
-	"github.com/Gaurav-Gosain/mygo/plugins/websocket"
+	"github.com/Gaurav-Gosain/mygo/v2"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/wait"
+	"github.com/Gaurav-Gosain/mygo/v2/plugins/fetch"
+	"github.com/Gaurav-Gosain/mygo/v2/plugins/sqlite"
+	"github.com/Gaurav-Gosain/mygo/v2/plugins/watch"
+	"github.com/Gaurav-Gosain/mygo/v2/plugins/websocket"
 )
 
 // pluginsPage loads the plugins' JavaScript packages, as built, with an

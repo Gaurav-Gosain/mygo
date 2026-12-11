@@ -1,11 +1,11 @@
 package shader
 
 import (
-	"github.com/Gaurav-Gosain/mygo/internal/gpu/d3d11"
-	"github.com/Gaurav-Gosain/mygo/internal/scene"
-	"github.com/Gaurav-Gosain/mygo/internal/shader"
-	"github.com/Gaurav-Gosain/mygo/internal/shaderir"
-	"github.com/Gaurav-Gosain/mygo/internal/shaderir/hlsl"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/gpu/d3d11"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/scene"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/shader"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/shaderir"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/shaderir/hlsl"
 )
 
 // code gives fx p's code for the Direct3D renderer, as an effect's, with

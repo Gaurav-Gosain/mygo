@@ -14,7 +14,7 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/Gaurav-Gosain/mygo/internal/uimigrate"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/uimigrate"
 )
 
 func main() {

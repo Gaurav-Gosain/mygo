@@ -5,7 +5,7 @@ package windows
 import (
 	"testing"
 
-	"github.com/Gaurav-Gosain/mygo/internal/platform"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/platform"
 )
 
 // TestInitialWindowBounds creates a restored window, and one with a

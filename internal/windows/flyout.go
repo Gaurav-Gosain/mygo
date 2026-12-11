@@ -5,7 +5,7 @@ package windows
 import (
 	"unsafe"
 
-	"github.com/Gaurav-Gosain/mygo/internal/platform"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/platform"
 )
 
 // A flyout (WindowOptions.Flyout) is a WS_POPUP window owned by its

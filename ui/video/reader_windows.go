@@ -10,8 +10,8 @@ import (
 	"time"
 	"unsafe"
 
-	"github.com/Gaurav-Gosain/mygo/internal/gpu/d3d11/device"
-	"github.com/Gaurav-Gosain/mygo/ui"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/gpu/d3d11/device"
+	"github.com/Gaurav-Gosain/mygo/v2/ui"
 )
 
 // On Windows, a Media Foundation Source Reader decodes the pictures of

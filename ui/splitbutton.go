@@ -1,8 +1,8 @@
 package ui
 
 import (
-	"github.com/Gaurav-Gosain/mygo/internal/l10n"
-	"github.com/Gaurav-Gosain/mygo/style"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/l10n"
+	"github.com/Gaurav-Gosain/mygo/v2/style"
 )
 
 // SplitButtonParts are the parts of a split button (SplitButton,

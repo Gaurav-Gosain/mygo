@@ -9,7 +9,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/Gaurav-Gosain/mygo/internal/pacing"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/pacing"
 )
 
 // Frame statistics: with MYGO_FRAME_STATS set, the engine logs each frame

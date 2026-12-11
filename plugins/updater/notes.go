@@ -4,9 +4,9 @@ import (
 	"strconv"
 	"unicode"
 
-	"github.com/Gaurav-Gosain/mygo/plugins/updater/internal/markdown"
-	"github.com/Gaurav-Gosain/mygo/style"
-	"github.com/Gaurav-Gosain/mygo/ui"
+	"github.com/Gaurav-Gosain/mygo/v2/plugins/updater/internal/markdown"
+	"github.com/Gaurav-Gosain/mygo/v2/style"
+	"github.com/Gaurav-Gosain/mygo/v2/ui"
 )
 
 // notes makes release notes, in the manner of the page of package

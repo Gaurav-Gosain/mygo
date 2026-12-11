@@ -3,8 +3,8 @@ package ui
 import (
 	"time"
 
-	"github.com/Gaurav-Gosain/mygo/i18n"
-	"github.com/Gaurav-Gosain/mygo/style"
+	"github.com/Gaurav-Gosain/mygo/v2/i18n"
+	"github.com/Gaurav-Gosain/mygo/v2/style"
 )
 
 // dateLook is the look of calendars and date inputs, made as the first of them is

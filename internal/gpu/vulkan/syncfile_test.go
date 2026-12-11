@@ -6,7 +6,7 @@ import (
 	"syscall"
 	"testing"
 
-	"github.com/Gaurav-Gosain/mygo/internal/gpu/gputest"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/gpu/gputest"
 )
 
 // TestDMABUFFence checks that a DMA-BUF takes a frame's sync file as its

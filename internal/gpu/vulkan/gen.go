@@ -24,7 +24,7 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/Gaurav-Gosain/mygo/internal/gpu"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/gpu"
 )
 
 func main() {

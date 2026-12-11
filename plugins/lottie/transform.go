@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"math"
 
-	"github.com/Gaurav-Gosain/mygo/ui"
+	"github.com/Gaurav-Gosain/mygo/v2/ui"
 )
 
 // rawTransform is a layer's ks, or a group's tr item: its anchor (a),

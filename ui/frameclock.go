@@ -4,7 +4,7 @@ import (
 	"slices"
 	"time"
 
-	"github.com/Gaurav-Gosain/mygo/internal/reactive"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/reactive"
 )
 
 // The window's frame clock, for what runs frame by frame: a FrameLoop

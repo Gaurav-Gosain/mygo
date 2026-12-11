@@ -2,7 +2,7 @@
 
 package darwin
 
-import "github.com/Gaurav-Gosain/mygo/internal/platform"
+import "github.com/Gaurav-Gosain/mygo/v2/internal/platform"
 
 // The Dock tile shows progress (Window.SetProgressBar) under the app icon.
 // NSProgressIndicator does not draw in a Dock tile, which renders its

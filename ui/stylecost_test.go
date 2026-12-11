@@ -9,8 +9,8 @@ import (
 	"testing"
 	"unsafe"
 
-	sa "github.com/Gaurav-Gosain/mygo/internal/styleattr"
-	"github.com/Gaurav-Gosain/mygo/style"
+	sa "github.com/Gaurav-Gosain/mygo/v2/internal/styleattr"
+	"github.com/Gaurav-Gosain/mygo/v2/style"
 )
 
 // The table "What a style change costs" in docs/ui/performance.md says

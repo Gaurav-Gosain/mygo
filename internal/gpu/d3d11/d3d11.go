@@ -22,10 +22,10 @@ import (
 	"unsafe"
 	"weak"
 
-	"github.com/Gaurav-Gosain/mygo/internal/gpu"
-	"github.com/Gaurav-Gosain/mygo/internal/gpu/d3d11/device"
-	"github.com/Gaurav-Gosain/mygo/internal/pacing"
-	"github.com/Gaurav-Gosain/mygo/internal/scene"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/gpu"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/gpu/d3d11/device"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/pacing"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/scene"
 )
 
 var (

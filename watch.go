@@ -9,7 +9,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/Gaurav-Gosain/mygo/internal/platform"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/platform"
 )
 
 // FileOp is the kind of a FileEvent.

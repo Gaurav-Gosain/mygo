@@ -9,7 +9,7 @@ import (
 	"strings"
 	"sync"
 
-	"github.com/Gaurav-Gosain/mygo/internal/platform"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/platform"
 )
 
 // gtk4-layer-shell makes panels surfaces of the wlr-layer-shell protocol

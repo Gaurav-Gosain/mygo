@@ -4,7 +4,7 @@ package windows
 // pixels and DIPs is plain arithmetic over the displays, tested on every
 // platform.
 
-import "github.com/Gaurav-Gosain/mygo/internal/platform"
+import "github.com/Gaurav-Gosain/mygo/v2/internal/platform"
 
 // screenDisplay is a display in the screen's pixels, in which displays
 // never overlap, with its DPI. handle is its HMONITOR.

@@ -177,7 +177,7 @@ static void start(uintptr_t vm, uintptr_t context) {
 */
 import "C"
 
-import "github.com/Gaurav-Gosain/mygo"
+import "github.com/Gaurav-Gosain/mygo/v2"
 
 func Start() { C.start(C.uintptr_t(mygo.JavaVM()), C.uintptr_t(mygo.AndroidContext())) }
 ```

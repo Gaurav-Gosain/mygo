@@ -5,9 +5,9 @@ package shader
 import (
 	"testing"
 
-	"github.com/Gaurav-Gosain/mygo/internal/gpu/gputest"
-	"github.com/Gaurav-Gosain/mygo/internal/gpu/vulkan"
-	"github.com/Gaurav-Gosain/mygo/internal/scene"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/gpu/gputest"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/gpu/vulkan"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/scene"
 )
 
 // vulkanRender draws sc with Vulkan, skipping the test where there is no

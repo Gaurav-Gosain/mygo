@@ -53,8 +53,8 @@ import (
 	"unsafe"
 	"weak"
 
-	"github.com/Gaurav-Gosain/mygo/internal/gpu"
-	"github.com/Gaurav-Gosain/mygo/internal/scene"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/gpu"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/scene"
 )
 
 // ringSize bounds the frames in flight: each slot has its command buffer,

@@ -5,7 +5,7 @@ import (
 	"image/color"
 	"testing"
 
-	"github.com/Gaurav-Gosain/mygo/style"
+	"github.com/Gaurav-Gosain/mygo/v2/style"
 )
 
 // A Style.Blur that goes back to none paints what is inside the element

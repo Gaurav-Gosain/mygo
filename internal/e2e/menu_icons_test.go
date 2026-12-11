@@ -7,7 +7,7 @@ import (
 	"image/png"
 	"testing"
 
-	"github.com/Gaurav-Gosain/mygo"
+	"github.com/Gaurav-Gosain/mygo/v2"
 )
 
 // menuIcon makes a menu icon of w by h pixels in one color.

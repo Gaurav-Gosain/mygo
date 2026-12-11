@@ -8,8 +8,8 @@ loading 插件将 Jakub Krehel 为 React 编写的 `loading-dev` 中的 29 种 [
 
 ```go
 import (
-	"github.com/Gaurav-Gosain/mygo/plugins/loading"
-	"github.com/Gaurav-Gosain/mygo/ui"
+	"github.com/Gaurav-Gosain/mygo/v2/plugins/loading"
+	"github.com/Gaurav-Gosain/mygo/v2/ui"
 )
 
 ui.Row().Style(s.Gap(8)).Children(func() {

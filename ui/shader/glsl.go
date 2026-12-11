@@ -3,10 +3,10 @@
 package shader
 
 import (
-	"github.com/Gaurav-Gosain/mygo/internal/scene"
-	"github.com/Gaurav-Gosain/mygo/internal/shader"
-	"github.com/Gaurav-Gosain/mygo/internal/shaderir"
-	"github.com/Gaurav-Gosain/mygo/internal/shaderir/glsl"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/scene"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/shader"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/shaderir"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/shaderir/glsl"
 )
 
 // glslCode gives fx p's code for the OpenGL and WebGL 2 renderer, as an

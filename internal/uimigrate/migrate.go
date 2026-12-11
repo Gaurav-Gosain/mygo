@@ -33,8 +33,8 @@ import (
 )
 
 const (
-	uiPath    = "github.com/Gaurav-Gosain/mygo/ui"
-	stylePath = "github.com/Gaurav-Gosain/mygo/style"
+	uiPath    = "github.com/Gaurav-Gosain/mygo/v2/ui"
+	stylePath = "github.com/Gaurav-Gosain/mygo/v2/style"
 	// todoPrefix starts the comments the migration leaves.
 	todoPrefix = "TODO(mygo 1.0): "
 	sentinel   = "__mygoMigrateTODO__"
@@ -163,7 +163,7 @@ func Files(sources map[string][]byte) (map[string]Result, error) {
 
 // updaterPath is package updater's path, whose Plugin and New show the
 // window of native UI that package updater/native did before 1.0.
-const updaterPath = "github.com/Gaurav-Gosain/mygo/plugins/updater"
+const updaterPath = "github.com/Gaurav-Gosain/mygo/v2/plugins/updater"
 
 // nativeUpdater moves what f takes of package updater/native, which is
 // gone, to package updater, whose Plugin and New are its twins: it reports
@@ -431,8 +431,8 @@ func newMigration(fs *token.FileSet, f *ast.File, alias string, facts *packageFa
 		transforms: map[*ast.SelectorExpr]bool{},
 	}
 	m.richtext = importName(f, uiPath+"/richtext")
-	m.glass = importName(f, "github.com/Gaurav-Gosain/mygo/plugins/glass")
-	m.mygo = importName(f, "github.com/Gaurav-Gosain/mygo")
+	m.glass = importName(f, "github.com/Gaurav-Gosain/mygo/v2/plugins/glass")
+	m.mygo = importName(f, "github.com/Gaurav-Gosain/mygo/v2")
 	m.style = importName(f, stylePath)
 	m.usedBefore = importUses(f)
 	return m

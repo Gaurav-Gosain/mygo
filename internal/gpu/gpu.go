@@ -34,7 +34,7 @@ import (
 	"sync/atomic"
 	"unsafe"
 
-	"github.com/Gaurav-Gosain/mygo/internal/scene"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/scene"
 )
 
 // GoBytes returns the Go declaration of a variable name holding b, as

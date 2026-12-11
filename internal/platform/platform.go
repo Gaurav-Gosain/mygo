@@ -13,7 +13,7 @@ import (
 	"io"
 	"time"
 
-	"github.com/Gaurav-Gosain/mygo/transfer"
+	"github.com/Gaurav-Gosain/mygo/v2/transfer"
 )
 
 // ErrDownloadCanceled is the cause a download the app canceled ends with;

@@ -3,8 +3,8 @@ package main
 import (
 	"testing"
 
-	"github.com/Gaurav-Gosain/mygo/transfer"
-	"github.com/Gaurav-Gosain/mygo/ui"
+	"github.com/Gaurav-Gosain/mygo/v2/transfer"
+	"github.com/Gaurav-Gosain/mygo/v2/ui"
 )
 
 // The note drags out as text, HTML and JSON, the JSON made only when read,

@@ -5,7 +5,7 @@ package darwin
 import (
 	"testing"
 
-	"github.com/Gaurav-Gosain/mygo/internal/platform"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/platform"
 )
 
 // TestOcclusionChange tells a popover flyout's surface shown and hidden once

@@ -1,7 +1,7 @@
 package ui
 
 import (
-	"github.com/Gaurav-Gosain/mygo/internal/platform"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/platform"
 )
 
 // Key identifies a key. Letter and digit keys follow the keyboard layout:

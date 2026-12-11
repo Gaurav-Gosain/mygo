@@ -4,7 +4,7 @@ import (
 	"math"
 	"testing"
 
-	"github.com/Gaurav-Gosain/mygo/style"
+	"github.com/Gaurav-Gosain/mygo/v2/style"
 )
 
 func nearPoint(t *testing.T, what string, x, y, wx, wy float32) {

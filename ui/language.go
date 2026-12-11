@@ -6,9 +6,9 @@ import (
 	"unsafe"
 	"weak"
 
-	"github.com/Gaurav-Gosain/mygo/i18n"
-	"github.com/Gaurav-Gosain/mygo/internal/i18nlink"
-	"github.com/Gaurav-Gosain/mygo/internal/reactive"
+	"github.com/Gaurav-Gosain/mygo/v2/i18n"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/i18nlink"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/reactive"
 )
 
 // The language the app shows, as its catalogs' messages and MyGo's own

@@ -23,8 +23,8 @@ import (
 	"syscall/js"
 	"time"
 
-	"github.com/Gaurav-Gosain/mygo/internal/platform"
-	"github.com/Gaurav-Gosain/mygo/transfer"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/platform"
+	"github.com/Gaurav-Gosain/mygo/v2/transfer"
 )
 
 var errUnsupported = platform.Unsupported("mygo: browsers do not support this")

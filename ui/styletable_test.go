@@ -7,8 +7,8 @@ import (
 	"testing"
 	"unsafe"
 
-	sa "github.com/Gaurav-Gosain/mygo/internal/styleattr"
-	"github.com/Gaurav-Gosain/mygo/style"
+	sa "github.com/Gaurav-Gosain/mygo/v2/internal/styleattr"
+	"github.com/Gaurav-Gosain/mygo/v2/style"
 )
 
 // The style table keeps one copy of each distinct style, telling apart

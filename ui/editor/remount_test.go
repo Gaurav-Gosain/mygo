@@ -4,8 +4,8 @@ import (
 	"image"
 	"testing"
 
-	"github.com/Gaurav-Gosain/mygo/style"
-	"github.com/Gaurav-Gosain/mygo/ui"
+	"github.com/Gaurav-Gosain/mygo/v2/style"
+	"github.com/Gaurav-Gosain/mygo/v2/ui"
 )
 
 // inkOf counts the pixels of img unlike its bottom right corner's.

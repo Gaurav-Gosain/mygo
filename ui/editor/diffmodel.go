@@ -6,8 +6,8 @@ import (
 	"strings"
 	"sync/atomic"
 
-	"github.com/Gaurav-Gosain/mygo/internal/diff"
-	"github.com/Gaurav-Gosain/mygo/internal/rope"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/diff"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/rope"
 )
 
 // diffModel keeps the hunks between the lines of two buffers, old and

@@ -4,8 +4,8 @@ import (
 	"image"
 	"slices"
 
-	"github.com/Gaurav-Gosain/mygo/plugins/terminal/internal/vt"
-	"github.com/Gaurav-Gosain/mygo/ui"
+	"github.com/Gaurav-Gosain/mygo/v2/plugins/terminal/internal/vt"
+	"github.com/Gaurav-Gosain/mygo/v2/ui"
 )
 
 // Layers of images (Kitty graphics), as Ghostty draws them, by their z.

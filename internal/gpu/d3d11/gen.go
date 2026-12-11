@@ -14,7 +14,7 @@ import (
 	"syscall"
 	"unsafe"
 
-	"github.com/Gaurav-Gosain/mygo/internal/gpu"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/gpu"
 )
 
 // classSets are the classes that get shaders of their own, from those holding

@@ -3,7 +3,7 @@ package gputest
 import (
 	"math"
 
-	"github.com/Gaurav-Gosain/mygo/internal/scene"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/scene"
 )
 
 // CullCases are scenes of overlapping fills and what they hide: text,

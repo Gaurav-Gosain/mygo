@@ -10,7 +10,7 @@ package media
 import (
 	"time"
 
-	"github.com/Gaurav-Gosain/mygo/internal/scene"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/scene"
 )
 
 // An Engine plays one video. Its methods are called on the main thread,

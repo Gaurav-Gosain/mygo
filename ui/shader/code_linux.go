@@ -6,11 +6,11 @@ import (
 	"bytes"
 	"log"
 
-	"github.com/Gaurav-Gosain/mygo/internal/gpu/vulkan"
-	"github.com/Gaurav-Gosain/mygo/internal/scene"
-	"github.com/Gaurav-Gosain/mygo/internal/shader"
-	"github.com/Gaurav-Gosain/mygo/internal/shaderir"
-	"github.com/Gaurav-Gosain/mygo/internal/shaderir/spirv"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/gpu/vulkan"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/scene"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/shader"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/shaderir"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/shaderir/spirv"
 )
 
 // code gives fx p's code for the Vulkan renderer, as an effect's: the

@@ -6,10 +6,10 @@ import (
 	"embed"
 	"time"
 
-	"github.com/Gaurav-Gosain/mygo/i18n"
+	"github.com/Gaurav-Gosain/mygo/v2/i18n"
 
 	// MyGo's own strings in the app's languages.
-	_ "github.com/Gaurav-Gosain/mygo/locales/zh-Hant"
+	_ "github.com/Gaurav-Gosain/mygo/v2/locales/zh-Hant"
 )
 
 //go:embed *.json

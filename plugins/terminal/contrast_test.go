@@ -3,7 +3,7 @@ package terminal
 import (
 	"testing"
 
-	"github.com/Gaurav-Gosain/mygo/style"
+	"github.com/Gaurav-Gosain/mygo/v2/style"
 )
 
 func TestContrasted(t *testing.T) {

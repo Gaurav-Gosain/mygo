@@ -1,9 +1,9 @@
 package ui
 
 import (
-	"github.com/Gaurav-Gosain/mygo/internal/gridlayout"
-	sa "github.com/Gaurav-Gosain/mygo/internal/styleattr"
-	"github.com/Gaurav-Gosain/mygo/style"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/gridlayout"
+	sa "github.com/Gaurav-Gosain/mygo/v2/internal/styleattr"
+	"github.com/Gaurav-Gosain/mygo/v2/style"
 )
 
 // The flex layout is CSS flexbox with box-sizing: border-box, as MyGo

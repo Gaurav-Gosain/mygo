@@ -3,7 +3,7 @@
 permissionflow 插件检查和请求辅助功能、屏幕录制、麦克风等需要用户授权的系统权限，并引导用户到相应位置授权。在 macOS 上，它会打开系统设置的对应页面，在窗口下方显示随窗口移动的面板，供用户将应用拖入权限列表，与 [PermissionFlow](https://github.com/jaywcjlove/PermissionFlow) 在 Swift 应用中的行为相同。插件完全用 Go 编写，没有 JavaScript 包，也无需调用 `mygo.Use`；网页通过应用自己的绑定访问它。
 
 ```go
-import "github.com/Gaurav-Gosain/mygo/plugins/permissionflow"
+import "github.com/Gaurav-Gosain/mygo/v2/plugins/permissionflow"
 
 st, err := permissionflow.Check(permissionflow.Accessibility)
 if err == nil && st != permissionflow.Granted {

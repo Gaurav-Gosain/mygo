@@ -4,7 +4,7 @@ import (
 	"runtime"
 	"strings"
 
-	"github.com/Gaurav-Gosain/mygo/internal/reactive"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/reactive"
 )
 
 // changeSig is a signal a getter of Context reads, so that a binding, memo

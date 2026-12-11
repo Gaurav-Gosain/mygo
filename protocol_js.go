@@ -2,7 +2,7 @@
 
 package mygo
 
-import "github.com/Gaurav-Gosain/mygo/internal/platform"
+import "github.com/Gaurav-Gosain/mygo/v2/internal/platform"
 
 // ProtocolModule registers custom URL schemes served by Go, for web pages,
 // which browsers do not show. Builds for them leave out net/http, and with

@@ -19,13 +19,13 @@ bunx mygo doctor       # any command, in the project
 CLI 是一个 Go 程序，Go 也能直接运行它，无需安装：
 
 ```sh
-go run github.com/Gaurav-Gosain/mygo/cmd/mygo@v1.0.0-beta.11 init my-app
+go run github.com/Gaurav-Gosain/mygo/v2/cmd/mygo@v1.0.0-beta.11 init my-app
 ```
 
 `go install` 会把 `mygo` 放进你的 `PATH`：
 
 ```sh
-go install github.com/Gaurav-Gosain/mygo/cmd/mygo@v1.0.0-beta.11
+go install github.com/Gaurav-Gosain/mygo/v2/cmd/mygo@v1.0.0-beta.11
 ```
 
 无论用哪种方式，构建应用都需要 Go，因为应用由 Go 编译。
@@ -58,7 +58,7 @@ mygo skills
 mygo skills get <name>
 ```
 
-列出这个版本的 CLI 携带的智能体指南，每个都说明何时使用，或者打印其中一个：`automation`（驱动运行中的应用，即 `mygo-automation` 的指南）、`maintenance`（维护 MyGo 应用：元素生命周期、稳定标识、线程、测试、升级）和 `native-modules`（编写和修改原生模块）。项目的 `mygo-skills` 技能让智能体用项目固定的 CLI 运行它，即模块中的 `go tool mygo skills` 或 `go run github.com/Gaurav-Gosain/mygo/cmd/mygo skills`，这样指导内容随应用的 MyGo 版本更新，无需刷新副本。
+列出这个版本的 CLI 携带的智能体指南，每个都说明何时使用，或者打印其中一个：`automation`（驱动运行中的应用，即 `mygo-automation` 的指南）、`maintenance`（维护 MyGo 应用：元素生命周期、稳定标识、线程、测试、升级）和 `native-modules`（编写和修改原生模块）。项目的 `mygo-skills` 技能让智能体用项目固定的 CLI 运行它，即模块中的 `go tool mygo skills` 或 `go run github.com/Gaurav-Gosain/mygo/v2/cmd/mygo skills`，这样指导内容随应用的 MyGo 版本更新，无需刷新副本。
 
 ## mygo install-skills
 

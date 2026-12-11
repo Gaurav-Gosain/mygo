@@ -5,8 +5,8 @@ package windows
 import (
 	"unsafe"
 
-	"github.com/Gaurav-Gosain/mygo/internal/menuicon"
-	"github.com/Gaurav-Gosain/mygo/internal/platform"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/menuicon"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/platform"
 )
 
 // The icons of menu items. Windows 11's popup menus, which MyGo draws

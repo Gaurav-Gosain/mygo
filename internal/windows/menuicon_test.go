@@ -9,7 +9,7 @@ import (
 	"image/png"
 	"testing"
 
-	"github.com/Gaurav-Gosain/mygo/internal/platform"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/platform"
 )
 
 func testIcon(t *testing.T, w, h int, c color.NRGBA, template bool) *platform.MenuIcon {

@@ -6,8 +6,8 @@ import (
 	"io"
 	"testing"
 
-	"github.com/Gaurav-Gosain/mygo/audio/flac"
-	"github.com/Gaurav-Gosain/mygo/audio/internal/audiotest"
+	"github.com/Gaurav-Gosain/mygo/v2/audio/flac"
+	"github.com/Gaurav-Gosain/mygo/v2/audio/internal/audiotest"
 )
 
 // tone.flac is 2 s of two chirps at 44.1 kHz, one in each channel, in

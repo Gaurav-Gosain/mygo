@@ -10,7 +10,7 @@ import (
 	"io"
 	"testing"
 
-	"github.com/Gaurav-Gosain/mygo/internal/wait"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/wait"
 )
 
 // An Equal that reads the document it compares for: Set and saving once

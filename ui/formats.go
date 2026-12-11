@@ -4,8 +4,8 @@ import (
 	"sync"
 	"time"
 
-	"github.com/Gaurav-Gosain/mygo/i18n"
-	"github.com/Gaurav-Gosain/mygo/internal/l10n"
+	"github.com/Gaurav-Gosain/mygo/v2/i18n"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/l10n"
 )
 
 // Dates and times in the user's regional formats, and MyGo's own strings

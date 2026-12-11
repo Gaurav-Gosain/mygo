@@ -5,7 +5,7 @@ import (
 	"image/color"
 	"testing"
 
-	"github.com/Gaurav-Gosain/mygo/style"
+	"github.com/Gaurav-Gosain/mygo/v2/style"
 )
 
 // ObjectPosition places an Image's picture where Fit crops it or leaves

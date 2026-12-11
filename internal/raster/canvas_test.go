@@ -8,7 +8,7 @@ import (
 	"testing"
 	"weak"
 
-	"github.com/Gaurav-Gosain/mygo/internal/scene"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/scene"
 )
 
 // A redraw starts transparent, including after a different canvas used the

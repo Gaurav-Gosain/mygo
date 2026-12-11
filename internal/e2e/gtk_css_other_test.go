@@ -2,7 +2,7 @@
 
 package e2e
 
-import "github.com/Gaurav-Gosain/mygo"
+import "github.com/Gaurav-Gosain/mygo/v2"
 
 // gtkCSSBeforeRun gives Theme.SetGTKCSS a sheet that does not even parse,
 // which it ignores where GTK draws nothing for the app.

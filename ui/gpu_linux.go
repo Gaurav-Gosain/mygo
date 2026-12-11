@@ -5,8 +5,8 @@ package ui
 import (
 	"errors"
 
-	"github.com/Gaurav-Gosain/mygo/internal/gpu/vulkan"
-	"github.com/Gaurav-Gosain/mygo/internal/platform"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/gpu/vulkan"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/platform"
 )
 
 // Making the device takes tens of milliseconds, which the first frame

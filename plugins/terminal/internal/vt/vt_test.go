@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/Gaurav-Gosain/mygo/plugins/terminal/internal/library"
+	"github.com/Gaurav-Gosain/mygo/v2/plugins/terminal/internal/library"
 )
 
 // loadLib loads the libghostty-vt of the terminal plugin, which it

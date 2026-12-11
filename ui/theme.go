@@ -4,7 +4,7 @@ import (
 	"runtime"
 	"time"
 
-	"github.com/Gaurav-Gosain/mygo/style"
+	"github.com/Gaurav-Gosain/mygo/v2/style"
 )
 
 // Theme holds the colors and metrics of a window. Styles name its colors

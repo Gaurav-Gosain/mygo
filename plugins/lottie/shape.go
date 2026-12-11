@@ -4,7 +4,7 @@ import (
 	"math"
 	"slices"
 
-	"github.com/Gaurav-Gosain/mygo/ui"
+	"github.com/Gaurav-Gosain/mygo/v2/ui"
 )
 
 // shapes is what a layer draws: its items, in a group under the layer's

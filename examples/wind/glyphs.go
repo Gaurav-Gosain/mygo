@@ -3,8 +3,8 @@ package main
 import (
 	"math"
 
-	s "github.com/Gaurav-Gosain/mygo/style"
-	"github.com/Gaurav-Gosain/mygo/ui"
+	s "github.com/Gaurav-Gosain/mygo/v2/style"
+	"github.com/Gaurav-Gosain/mygo/v2/ui"
 )
 
 // charset is the characters an atlas holds, ASCII's printable ones and a

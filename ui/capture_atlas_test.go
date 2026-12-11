@@ -4,7 +4,7 @@ import (
 	"bytes"
 	"testing"
 
-	sty "github.com/Gaurav-Gosain/mygo/style"
+	sty "github.com/Gaurav-Gosain/mygo/v2/style"
 )
 
 // A capture of a window shows what it shows, though another window drew

@@ -3,7 +3,7 @@ package ui
 import (
 	"math"
 
-	"github.com/Gaurav-Gosain/mygo/style"
+	"github.com/Gaurav-Gosain/mygo/v2/style"
 )
 
 // The bases are the widgets without a look, as Base UI's components: an

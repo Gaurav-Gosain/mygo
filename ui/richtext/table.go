@@ -3,7 +3,7 @@ package richtext
 import (
 	"strings"
 
-	"github.com/Gaurav-Gosain/mygo/ui/markdown/parser"
+	"github.com/Gaurav-Gosain/mygo/v2/ui/markdown/parser"
 )
 
 // TableRow is what row of a table a paragraph is (ParagraphStyle.Row).

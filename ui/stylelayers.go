@@ -1,9 +1,9 @@
 package ui
 
 import (
-	"github.com/Gaurav-Gosain/mygo/internal/reactive"
-	sa "github.com/Gaurav-Gosain/mygo/internal/styleattr"
-	"github.com/Gaurav-Gosain/mygo/style"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/reactive"
+	sa "github.com/Gaurav-Gosain/mygo/v2/internal/styleattr"
+	"github.com/Gaurav-Gosain/mygo/v2/style"
 )
 
 // What the app's style of a node is made of (node.styled).

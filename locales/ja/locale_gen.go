@@ -6,13 +6,13 @@
 // imports it for the app's languages; an app without catalogs imports it
 // itself:
 //
-//	import _ "github.com/Gaurav-Gosain/mygo/locales/ja"
+//	import _ "github.com/Gaurav-Gosain/mygo/v2/locales/ja"
 package ja
 
 import (
 	"embed"
 
-	"github.com/Gaurav-Gosain/mygo/internal/l10n"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/l10n"
 )
 
 //go:embed ja.json

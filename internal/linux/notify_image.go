@@ -5,7 +5,7 @@ package linux
 import (
 	"sync"
 
-	"github.com/Gaurav-Gosain/mygo/internal/platform"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/platform"
 )
 
 // notificationImageHint is imageHint once LinkNotificationImages links

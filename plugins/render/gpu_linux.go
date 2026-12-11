@@ -5,8 +5,8 @@ package render
 import (
 	"errors"
 
-	"github.com/Gaurav-Gosain/mygo/internal/gpu/vulkan"
-	"github.com/Gaurav-Gosain/mygo/internal/scene"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/gpu/vulkan"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/scene"
 )
 
 // vkDrawer draws frames with Vulkan, without a window, and reads them

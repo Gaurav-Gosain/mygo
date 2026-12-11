@@ -11,9 +11,9 @@ import (
 	"image/png"
 	"testing"
 
-	"github.com/Gaurav-Gosain/mygo"
-	"github.com/Gaurav-Gosain/mygo/internal/wait"
-	win "github.com/Gaurav-Gosain/mygo/internal/windows"
+	"github.com/Gaurav-Gosain/mygo/v2"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/wait"
+	win "github.com/Gaurav-Gosain/mygo/v2/internal/windows"
 )
 
 // TestThumbBar sets a thumbnail toolbar on a real window, updates it, and

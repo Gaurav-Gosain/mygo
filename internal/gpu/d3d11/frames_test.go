@@ -10,8 +10,8 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/Gaurav-Gosain/mygo/internal/gpu/d3d11/device"
-	"github.com/Gaurav-Gosain/mygo/internal/gpu/gputest"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/gpu/d3d11/device"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/gpu/gputest"
 )
 
 // TestFramesOnThreads draws the frames of videos with Frames on several

@@ -1,6 +1,6 @@
 package ui
 
-import "github.com/Gaurav-Gosain/mygo/style"
+import "github.com/Gaurav-Gosain/mygo/v2/style"
 
 // InViewOptions say when an element counts as in view (Element.InView).
 type InViewOptions struct {

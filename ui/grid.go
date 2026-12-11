@@ -1,8 +1,8 @@
 package ui
 
 import (
-	"github.com/Gaurav-Gosain/mygo/internal/gridlayout"
-	"github.com/Gaurav-Gosain/mygo/style"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/gridlayout"
+	"github.com/Gaurav-Gosain/mygo/v2/style"
 )
 
 // A grid's layout (s.Columns and s.Rows) is package gridlayout's,

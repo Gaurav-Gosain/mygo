@@ -6,8 +6,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/Gaurav-Gosain/mygo/native/internal/roundtrip"
-	"github.com/Gaurav-Gosain/mygo/native/internal/roundtrip/uses"
+	"github.com/Gaurav-Gosain/mygo/v2/native/internal/roundtrip"
+	"github.com/Gaurav-Gosain/mygo/v2/native/internal/roundtrip/uses"
 )
 
 // mixer makes the module's implementation, skipping where it is not built:

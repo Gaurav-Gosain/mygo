@@ -7,9 +7,9 @@ import (
 	"slices"
 	"time"
 
-	s "github.com/Gaurav-Gosain/mygo/style"
-	"github.com/Gaurav-Gosain/mygo/ui"
-	"github.com/Gaurav-Gosain/mygo/ui/chart"
+	s "github.com/Gaurav-Gosain/mygo/v2/style"
+	"github.com/Gaurav-Gosain/mygo/v2/ui"
+	"github.com/Gaurav-Gosain/mygo/v2/ui/chart"
 )
 
 // scatterPoint is a point of the scatter plot: a car's weight and fuel use.

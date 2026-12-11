@@ -3,7 +3,7 @@ package ui
 import (
 	"time"
 
-	"github.com/Gaurav-Gosain/mygo/internal/platform"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/platform"
 )
 
 // pacing is what the drawings asking for frames at a rate of their own

@@ -7,8 +7,8 @@ move.
 
 ```go
 import (
-	"github.com/Gaurav-Gosain/mygo/plugins/loading"
-	s "github.com/Gaurav-Gosain/mygo/style"
+	"github.com/Gaurav-Gosain/mygo/v2/plugins/loading"
+	s "github.com/Gaurav-Gosain/mygo/v2/style"
 )
 
 loading.Arc().Label("Saving")

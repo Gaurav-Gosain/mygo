@@ -4,7 +4,7 @@ import (
 	"math"
 	"slices"
 
-	"github.com/Gaurav-Gosain/mygo/style"
+	"github.com/Gaurav-Gosain/mygo/v2/style"
 )
 
 // The edge glow's colors, and how its stops move: every shuffleEvery

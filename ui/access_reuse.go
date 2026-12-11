@@ -5,7 +5,7 @@ import (
 	"os"
 	"slices"
 
-	"github.com/Gaurav-Gosain/mygo/internal/platform"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/platform"
 )
 
 // The tree assistive technology reads is the window's, made after each

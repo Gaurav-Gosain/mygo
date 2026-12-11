@@ -11,17 +11,17 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Gaurav-Gosain/mygo/i18n"
-	"github.com/Gaurav-Gosain/mygo/internal/bridge"
-	"github.com/Gaurav-Gosain/mygo/internal/l10n"
-	"github.com/Gaurav-Gosain/mygo/internal/platform"
-	"github.com/Gaurav-Gosain/mygo/style"
-	"github.com/Gaurav-Gosain/mygo/ui"
+	"github.com/Gaurav-Gosain/mygo/v2/i18n"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/bridge"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/l10n"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/platform"
+	"github.com/Gaurav-Gosain/mygo/v2/style"
+	"github.com/Gaurav-Gosain/mygo/v2/ui"
 
 	// MyGo's own strings in the languages the tests show.
-	_ "github.com/Gaurav-Gosain/mygo/locales/ja"
-	_ "github.com/Gaurav-Gosain/mygo/locales/zh-Hans"
-	_ "github.com/Gaurav-Gosain/mygo/locales/zh-Hant"
+	_ "github.com/Gaurav-Gosain/mygo/v2/locales/ja"
+	_ "github.com/Gaurav-Gosain/mygo/v2/locales/zh-Hans"
+	_ "github.com/Gaurav-Gosain/mygo/v2/locales/zh-Hant"
 )
 
 // localeTest gives a test the app written in langs, the user reading

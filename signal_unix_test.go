@@ -13,7 +13,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Gaurav-Gosain/mygo/internal/wait"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/wait"
 )
 
 // TestSystemTerm: where the system ends apps, SIGTERM ends the process by

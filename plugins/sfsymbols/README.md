@@ -7,8 +7,8 @@ image.
 
 ```go
 import (
-	"github.com/Gaurav-Gosain/mygo/plugins/sfsymbols"
-	s "github.com/Gaurav-Gosain/mygo/style"
+	"github.com/Gaurav-Gosain/mygo/v2/plugins/sfsymbols"
+	s "github.com/Gaurav-Gosain/mygo/v2/style"
 )
 
 sfsymbols.Symbol("gearshape")

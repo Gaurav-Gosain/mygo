@@ -1,6 +1,6 @@
 package editor
 
-import "github.com/Gaurav-Gosain/mygo/ui"
+import "github.com/Gaurav-Gosain/mygo/v2/ui"
 
 // Command is something a code editor does, which a key binding runs:
 // st.Run(ui.ToggleComment).

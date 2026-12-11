@@ -4,7 +4,7 @@ import (
 	"image"
 	"math"
 
-	"github.com/Gaurav-Gosain/mygo/transfer"
+	"github.com/Gaurav-Gosain/mygo/v2/transfer"
 )
 
 // FramePixels returns the size in device pixels of the frames of a

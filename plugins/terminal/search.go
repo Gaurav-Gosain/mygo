@@ -3,7 +3,7 @@ package terminal
 import (
 	"time"
 
-	"github.com/Gaurav-Gosain/mygo/plugins/terminal/internal/vt"
+	"github.com/Gaurav-Gosain/mygo/v2/plugins/terminal/internal/vt"
 )
 
 // SearchStatus is how a search of the terminal goes (Terminal.Search,

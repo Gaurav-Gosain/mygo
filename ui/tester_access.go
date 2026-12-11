@@ -1,6 +1,6 @@
 package ui
 
-import "github.com/Gaurav-Gosain/mygo/internal/platform"
+import "github.com/Gaurav-Gosain/mygo/v2/internal/platform"
 
 // AccessInfo is what assistive technology reads of an element of the
 // window (Tester.AccessNamed, AccessByRole, AccessAll): its role, name,

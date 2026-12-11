@@ -3,7 +3,7 @@ package editor
 import (
 	"testing"
 
-	"github.com/Gaurav-Gosain/mygo/ui"
+	"github.com/Gaurav-Gosain/mygo/v2/ui"
 )
 
 // A split diff has one find bar, which counts and steps through the matches

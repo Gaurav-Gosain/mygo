@@ -7,7 +7,7 @@ import (
 	"runtime"
 	"sync"
 
-	"github.com/Gaurav-Gosain/mygo/internal/mobile/wire"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/mobile/wire"
 )
 
 // The text of native UI on Android, which the host's Paint measures and

@@ -3,7 +3,7 @@ package richtext
 import (
 	"time"
 
-	"github.com/Gaurav-Gosain/mygo/internal/reactive"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/reactive"
 )
 
 // Document is what an Editor edits: a Text, its

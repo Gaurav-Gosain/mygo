@@ -10,8 +10,8 @@ import (
 	"sync"
 	"time"
 
-	"github.com/Gaurav-Gosain/mygo/audio"
-	"github.com/Gaurav-Gosain/mygo/ui"
+	"github.com/Gaurav-Gosain/mygo/v2/audio"
+	"github.com/Gaurav-Gosain/mygo/v2/ui"
 )
 
 // sampleRate is the rate of the sound videos carry: 48 kHz, stereo.

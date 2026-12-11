@@ -8,8 +8,8 @@ included.
 
 ```go
 import (
-	"github.com/Gaurav-Gosain/mygo/audio"
-	_ "github.com/Gaurav-Gosain/mygo/audio/vorbis" // Ogg Vorbis
+	"github.com/Gaurav-Gosain/mygo/v2/audio"
+	_ "github.com/Gaurav-Gosain/mygo/v2/audio/vorbis" // Ogg Vorbis
 )
 
 //go:embed sounds
@@ -210,7 +210,7 @@ Apple Lossless is built in, and `audio/aac` and `audio/flac` add AAC and
 FLAC in MP4, importing `audio/mp4` themselves:
 
 ```go
-import _ "github.com/Gaurav-Gosain/mygo/audio/aac" // .m4a of AAC, and .aac
+import _ "github.com/Gaurav-Gosain/mygo/v2/audio/aac" // .m4a of AAC, and .aac
 
 f, _ := os.Open("song.m4a")
 music, err := audio.OpenStream(f)

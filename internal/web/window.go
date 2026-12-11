@@ -5,7 +5,7 @@ package web
 import (
 	"syscall/js"
 
-	"github.com/Gaurav-Gosain/mygo/internal/platform"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/platform"
 )
 
 // window is a window of the page: an element filling the page's element

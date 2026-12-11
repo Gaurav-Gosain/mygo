@@ -2,7 +2,7 @@
 
 package mygo
 
-import "github.com/Gaurav-Gosain/mygo/internal/platform"
+import "github.com/Gaurav-Gosain/mygo/v2/internal/platform"
 
 // Browsers show no web pages, for which `mygo generate` writes the client:
 // builds for them leave out the TypeScript generator, with go/parser.

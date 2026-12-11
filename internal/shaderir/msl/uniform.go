@@ -3,7 +3,7 @@ package msl
 import (
 	"fmt"
 
-	"github.com/Gaurav-Gosain/mygo/internal/shaderir"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/shaderir"
 )
 
 // UniformLayout returns where each of p's uniform variables lies in the

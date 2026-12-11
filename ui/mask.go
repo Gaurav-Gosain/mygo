@@ -6,8 +6,8 @@ import (
 	"math"
 	"slices"
 
-	"github.com/Gaurav-Gosain/mygo/internal/raster"
-	"github.com/Gaurav-Gosain/mygo/internal/scene"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/raster"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/scene"
 )
 
 // Mask is a layer of an element's mask (Element.Mask), as one image of

@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"math"
 
-	"github.com/Gaurav-Gosain/mygo/style"
+	"github.com/Gaurav-Gosain/mygo/v2/style"
 )
 
 // hsva is a color as its hue, from 0 to 360, saturation, value and alpha,

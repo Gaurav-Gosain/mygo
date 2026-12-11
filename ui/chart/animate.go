@@ -1,6 +1,6 @@
 package chart
 
-import "github.com/Gaurav-Gosain/mygo/ui"
+import "github.com/Gaurav-Gosain/mygo/v2/ui"
 
 // AnimateLinear returns a scale that follows target's, as a says: when
 // target's domain changes, the scale moves from the domain it shows to

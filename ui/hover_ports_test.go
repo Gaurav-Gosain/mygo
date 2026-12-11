@@ -5,7 +5,7 @@ import (
 	"slices"
 	"testing"
 
-	sty "github.com/Gaurav-Gosain/mygo/style"
+	sty "github.com/Gaurav-Gosain/mygo/v2/style"
 )
 
 // A row whose button shows while the pointer is over it: deleting the

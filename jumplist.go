@@ -5,7 +5,7 @@ import (
 	"slices"
 	"sync"
 
-	"github.com/Gaurav-Gosain/mygo/internal/platform"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/platform"
 )
 
 // JumpList controls the app's jump list on Windows, the menu of its

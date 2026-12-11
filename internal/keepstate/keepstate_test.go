@@ -7,8 +7,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Gaurav-Gosain/mygo/internal/reactive"
-	"github.com/Gaurav-Gosain/mygo/internal/scene"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/reactive"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/scene"
 )
 
 func init() {
@@ -148,7 +148,7 @@ func TestCodeChanged(t *testing.T) {
 // may hold a handle that reaches all of a window's elements.
 func TestFrameworkPointers(t *testing.T) {
 	defer func(m string) { ownModule = m }(ownModule)
-	ownModule = "github.com/Gaurav-Gosain/mygo"
+	ownModule = "github.com/Gaurav-Gosain/mygo/v2"
 	a := &inner{Name: "x"}
 	type holder struct {
 		in  *inner
@@ -348,7 +348,7 @@ func TestTooLarge(t *testing.T) {
 // nil.
 func TestSignals(t *testing.T) {
 	defer func(m string) { ownModule = m }(ownModule)
-	ownModule = "github.com/Gaurav-Gosain/mygo"
+	ownModule = "github.com/Gaurav-Gosain/mygo/v2"
 	type state struct {
 		tab   *reactive.Signal[int]
 		rows  *reactive.Signal[[]string]

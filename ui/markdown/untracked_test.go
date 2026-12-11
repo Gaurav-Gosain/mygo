@@ -3,7 +3,7 @@ package markdown
 import (
 	"testing"
 
-	"github.com/Gaurav-Gosain/mygo/ui"
+	"github.com/Gaurav-Gosain/mygo/v2/ui"
 )
 
 // TestNoUntrackedReads streams a document with every kind of block: the

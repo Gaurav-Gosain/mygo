@@ -5,9 +5,9 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/Gaurav-Gosain/mygo/audio"
-	_ "github.com/Gaurav-Gosain/mygo/audio/aac"
-	"github.com/Gaurav-Gosain/mygo/audio/internal/audiotest"
+	"github.com/Gaurav-Gosain/mygo/v2/audio"
+	_ "github.com/Gaurav-Gosain/mygo/v2/audio/aac"
+	"github.com/Gaurav-Gosain/mygo/v2/audio/internal/audiotest"
 )
 
 // readErrSeeker reads through r except for the nth read asking for a packet,

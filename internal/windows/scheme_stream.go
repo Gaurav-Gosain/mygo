@@ -11,7 +11,7 @@ import (
 	"time"
 	"unsafe"
 
-	"github.com/Gaurav-Gosain/mygo/internal/schemestream"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/schemestream"
 )
 
 // A bodyStream is the IStream through which WebView2 reads a custom

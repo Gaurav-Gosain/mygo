@@ -2,7 +2,7 @@
 
 package mygo
 
-import "github.com/Gaurav-Gosain/mygo/internal/darwin"
+import "github.com/Gaurav-Gosain/mygo/v2/internal/darwin"
 
 // fixPrintedPDF gives the text of a PDF that WebKit printed the characters
 // it names radicals for (pdf_text.go).

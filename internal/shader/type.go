@@ -22,7 +22,7 @@ import (
 	gconstant "go/constant"
 	"strings"
 
-	"github.com/Gaurav-Gosain/mygo/internal/shaderir"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/shaderir"
 )
 
 // maxArrayLength is the maximum length of an array type.

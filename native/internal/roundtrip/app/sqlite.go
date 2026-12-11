@@ -5,8 +5,8 @@ import (
 	"errors"
 	"reflect"
 
-	"github.com/Gaurav-Gosain/mygo/native/internal/roundtrip/check"
-	"github.com/Gaurav-Gosain/mygo/plugins/sqlite"
+	"github.com/Gaurav-Gosain/mygo/v2/native/internal/roundtrip/check"
+	"github.com/Gaurav-Gosain/mygo/v2/plugins/sqlite"
 )
 
 // checkSQLite checks the SQLite plugin's native module, which phones build

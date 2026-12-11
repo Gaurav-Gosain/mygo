@@ -1,6 +1,6 @@
 package gpu
 
-import "github.com/Gaurav-Gosain/mygo/internal/scene"
+import "github.com/Gaurav-Gosain/mygo/v2/internal/scene"
 
 // TextureSize returns the size of the texture holding an image of w×h
 // pixels on a GPU whose textures are at most limit pixels a side: the

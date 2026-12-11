@@ -9,7 +9,7 @@ import (
 	"sync"
 	"weak"
 
-	"github.com/Gaurav-Gosain/mygo/internal/platform"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/platform"
 )
 
 // MenuItemType is the kind of a menu item.

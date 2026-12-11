@@ -1,11 +1,11 @@
 package shader
 
 import (
-	"github.com/Gaurav-Gosain/mygo/internal/gpu/metal"
-	"github.com/Gaurav-Gosain/mygo/internal/scene"
-	"github.com/Gaurav-Gosain/mygo/internal/shader"
-	"github.com/Gaurav-Gosain/mygo/internal/shaderir"
-	"github.com/Gaurav-Gosain/mygo/internal/shaderir/msl"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/gpu/metal"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/scene"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/shader"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/shaderir"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/shaderir/msl"
 )
 
 // code gives fx p's code for the Metal renderer, and returns where the

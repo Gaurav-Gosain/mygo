@@ -4,9 +4,9 @@ import (
 	"runtime"
 	"slices"
 
-	"github.com/Gaurav-Gosain/mygo/internal/mobile/wire"
-	"github.com/Gaurav-Gosain/mygo/internal/platform"
-	"github.com/Gaurav-Gosain/mygo/internal/schemehost"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/mobile/wire"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/platform"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/schemehost"
 )
 
 // mapsSchemes tells that the web view loads no custom scheme, as

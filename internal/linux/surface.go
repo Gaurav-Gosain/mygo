@@ -230,6 +230,9 @@ type surface struct {
 	// and opaque that its pixels have no alpha.
 	texture       ptr
 	width, height int
+	// share holds the buffers of frames drawn in memory that GTK reads in
+	// place (frameShare).
+	share frameShare
 	// tick is the tick callback drawing frames, while one is asked for
 	// (RequestFrame); again tells that another was asked for while it drew
 	// one, ticking that it draws one, and snapshotting that the snapshot
@@ -349,6 +352,7 @@ func (s *surface) destroy() {
 		gObjectUnref(s.texture)
 		s.texture = 0
 	}
+	s.share.release()
 }
 
 // setLastPointer keeps event, a reference of it, as the last press or
@@ -583,7 +587,10 @@ func (s *surface) PresentDamage(pix []byte, stride, width, height int, damage []
 	if len(pix) < stride*height || width <= 0 || height <= 0 || s.w.closed {
 		return
 	}
-	bytes := gBytesNew(unsafe.Pointer(&pix[0]), uintptr(stride*height))
+	bytes := s.share.bytes(pix, stride, width, height, damage)
+	if bytes == 0 {
+		bytes = gBytesNew(unsafe.Pointer(&pix[0]), uintptr(stride*height))
+	}
 	defer gBytesUnref(bytes)
 	format := s.memoryFormat()
 	if gdkMemoryBuilderNew == nil {
@@ -638,6 +645,9 @@ func (s *surface) PresentDMABUF(buf platform.DMABUF, damage []image.Rectangle, r
 	if len(buf.Planes) == 0 {
 		releaseLater(release)
 		return false
+	}
+	if s.share.bufs != nil {
+		s.share.release() // the GPU draws the frames now
 	}
 	b := gdkDmabufBuilderNew()
 	defer gObjectUnref(b)

@@ -1364,12 +1364,25 @@ func (e *pangoEngine) scaledFont(f *Font, scale float32, subpixel, hint bool) ui
 	return sf
 }
 
-// textParams leaves coverage as it is: cairo blends glyphs in sRGB space,
-// as renderers do, with subpixel antialiasing where the desktop's settings
-// ask for it.
+// textParams leaves coverage as it is unless MYGO_TEXT_GAMMA asks for a
+// correction: cairo blends glyphs in sRGB space, as renderers do, with
+// subpixel antialiasing where the desktop's settings ask for it.
 func (e *pangoEngine) textParams() (scene.TextParams, bool) {
-	return scene.TextParams{}, e.antialias == cairoAntialiasSubpixel
+	return textGamma(), e.antialias == cairoAntialiasSubpixel
 }
+
+// textGamma is the coverage correction MYGO_TEXT_GAMMA asks for: Direct2D's
+// alpha correction of that gamma, between 1 (none) and 2.2. Light text on
+// a dark background blended in sRGB space comes out thinner than
+// terminals that blend in linear space and add contrast, as kitty does; a
+// gamma of 2.2 gives regular text about kitty's weight.
+var textGamma = sync.OnceValue(func() scene.TextParams {
+	g, err := strconv.ParseFloat(os.Getenv("MYGO_TEXT_GAMMA"), 32)
+	if err != nil || g <= 1 {
+		return scene.TextParams{}
+	}
+	return scene.TextParams{GammaRatios: scene.GammaRatios(float32(min(g, 2.2)))}
+})
 
 // positions puts glyphs on whole pixels, as GTK does: Pango rounds their
 // positions, and labels sit on whole pixels.

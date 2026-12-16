@@ -467,6 +467,7 @@ func (v *view) cancel(slot *func()) {
 // focus follows the keyboard focus.
 func (v *view) focus(in bool) {
 	v.focused = in
+	v.t.focused.Store(in)
 	v.blinkStart = v.now()
 	if !in {
 		// Input methods drop their composition with the focus; the

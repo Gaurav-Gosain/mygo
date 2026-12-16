@@ -424,6 +424,7 @@ func (v *view) build(c *ui.Context, e ui.Element) {
 	}
 	if focused != v.focused {
 		v.focused = focused
+		t.focused.Store(focused)
 		v.blinkStart = c.Now()
 		if !focused {
 			// Input methods drop their composition with the focus.

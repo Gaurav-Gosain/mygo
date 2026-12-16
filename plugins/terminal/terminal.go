@@ -166,6 +166,13 @@ type Options struct {
 	// 52, OSC 5522), as Ghostty's clipboard-write = deny. Writes go
 	// through unless it is set; reads are governed by ClipboardRead.
 	NoClipboardWrite bool
+	// AllowClipboardWrite, when set, decides each write a program makes
+	// to the clipboard that NoClipboardWrite lets through: false drops
+	// it. focused tells whether a view of the terminal has the keyboard
+	// focus. It runs on the goroutine that reads the program's output,
+	// with the terminal locked, so it must return at once and must not
+	// call the terminal.
+	AllowClipboardWrite func(text string, focused bool) bool
 	// ClipboardRead is what programs get when they read the clipboard
 	// (OSC 52 with "?", OSC 5522): ClipboardDeny by default, so reads
 	// stay refused — refused with EPERM for OSC 5522 — until an app opts
@@ -550,7 +557,8 @@ type Terminal struct {
 	asked   gridSize // what the view last asked Conn for, with ResizeByConn
 	events  events
 	closed  bool
-	clipOut []string // what programs copied, for the view to write
+	focused atomic.Bool // a view has the keyboard focus, for AllowClipboardWrite
+	clipOut []string    // what programs copied, for the view to write
 	// prompt is guarded by mu too; shellDir is immutable after New and removed
 	// once the program exits, including a terminal closed before it starts.
 	prompt   promptTracker
@@ -764,7 +772,7 @@ func (t *Terminal) newVT(cols, rows int, quiet *quietVT) (*vt.Terminal, error) {
 			}
 		},
 		Clipboard: func(text string, primary bool) bool {
-			if q() || primary || t.opts.NoClipboardWrite {
+			if q() || primary || t.opts.NoClipboardWrite || t.opts.AllowClipboardWrite != nil && !t.opts.AllowClipboardWrite(text, t.focused.Load()) {
 				return false
 			}
 			t.clipOut = queue(t.clipOut, text)

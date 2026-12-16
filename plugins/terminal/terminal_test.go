@@ -3267,6 +3267,40 @@ func TestNoClipboardWrite(t *testing.T) {
 	}
 }
 
+// TestAllowClipboardWrite: AllowClipboardWrite decides each write.
+func TestAllowClipboardWrite(t *testing.T) {
+	loadLib(t)
+	for _, allow := range []bool{true, false} {
+		var asked []string
+		var focus []bool
+		term, err := New(Options{Conn: newPipe(), AllowClipboardWrite: func(text string, focused bool) bool {
+			asked, focus = append(asked, text), append(focus, focused)
+			return allow
+		}})
+		if err != nil {
+			t.Fatal(err)
+		}
+		tt := newTester(func() { show(term) }, 400, 200)
+		tt.Frame()
+		term.Feed([]byte("\x1b]52;c;" + base64.StdEncoding.EncodeToString([]byte("copied")) + "\x1b\\"))
+		tt.Frame()
+		want := "copied"
+		if !allow {
+			want = ""
+		}
+		if got := tt.Clipboard(); got != want {
+			t.Errorf("AllowClipboardWrite %v: a program copied %q", allow, got)
+		}
+		if len(asked) != 1 || asked[0] != "copied" {
+			t.Errorf("AllowClipboardWrite %v: asked about %q, want one write of \"copied\"", allow, asked)
+		}
+		if len(focus) != 1 || !focus[0] {
+			t.Errorf("AllowClipboardWrite %v: focused %v, want true for the focused view", allow, focus)
+		}
+		term.Close()
+	}
+}
+
 // TestClipboardReadAllow: with ClipboardRead ClipboardAllow the terminal
 // answers a program's read of the clipboard (OSC 52) with it, from the
 // view, on the main thread.

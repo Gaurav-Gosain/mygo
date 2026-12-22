@@ -392,8 +392,8 @@ type view struct {
 	openingPath bool
 	// copying is the selection a release ended with Options.CopyOnSelect,
 	// copied once t.mu is released, as opening is.
-	copying    string
-	scrolled   float32 // vertical scrolling not yet a whole row, for OnScroll
+	copying  string
+	scrolled float32 // vertical scrolling not yet a whole row, for OnScroll
 	// smooth moves the scrollback on the frame clock (frames), and pull
 	// is how far it pulls the content down past the viewport's top row,
 	// in DIPs, under a row (smooth.go); painted is the pull the rows last

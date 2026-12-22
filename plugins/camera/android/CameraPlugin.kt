@@ -4,20 +4,25 @@ import android.Manifest
 import android.content.Context
 import android.graphics.BitmapFactory
 import android.os.SystemClock
+import android.util.Size
 import androidx.camera.core.CameraSelector
 import androidx.camera.core.ImageAnalysis
 import androidx.camera.core.ImageCapture
 import androidx.camera.core.ImageCaptureException
 import androidx.camera.core.Preview
 import androidx.camera.core.UseCase
+import androidx.camera.core.resolutionselector.ResolutionSelector
+import androidx.camera.core.resolutionselector.ResolutionStrategy
 import androidx.camera.lifecycle.ProcessCameraProvider
 import androidx.camera.view.PreviewView
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.LifecycleOwner
 import com.google.zxing.BinaryBitmap
 import com.google.zxing.DecodeHintType
+import com.google.zxing.LuminanceSource
 import com.google.zxing.PlanarYUVLuminanceSource
 import com.google.zxing.ReaderException
+import com.google.zxing.Result
 import com.google.zxing.common.HybridBinarizer
 import com.google.zxing.multi.qrcode.QRCodeMultiReader
 import org.json.JSONArray
@@ -104,10 +109,29 @@ class CameraPlugin : MyGoPlugin {
     /**
      * Reads the QR codes in the camera's frames, from their luminance, as they come: every code in a
      * frame, as iOS's metadata output reads them, not only the first one found.
+     *
+     * CameraX analyses 640 by 480 unless told otherwise, which leaves a dense code (a long link, on
+     * another screen) under four pixels a module, too few to read. A frame 1080 pixels on its short
+     * side reads it. A light code on a dark ground, as terminals draw them, is read too: the frame is
+     * tried inverted when nothing was found in it.
      */
     private fun codeReader(c: Cam): ImageAnalysis {
-        val analysis = ImageAnalysis.Builder().setBackpressureStrategy(ImageAnalysis.STRATEGY_KEEP_ONLY_LATEST).build()
+        val size = ResolutionSelector.Builder().setResolutionStrategy(
+            ResolutionStrategy(Size(1440, 1080), ResolutionStrategy.FALLBACK_RULE_CLOSEST_LOWER_THEN_HIGHER)
+        ).build()
+        val analysis = ImageAnalysis.Builder()
+            .setResolutionSelector(size)
+            .setBackpressureStrategy(ImageAnalysis.STRATEGY_KEEP_ONLY_LATEST)
+            .build()
         val reader = QRCodeMultiReader()
+        val hints = mapOf(DecodeHintType.TRY_HARDER to true)
+        fun read(source: LuminanceSource): Array<Result> = try {
+            reader.decodeMultiple(BinaryBitmap(HybridBinarizer(source)), hints)
+        } catch (e: ReaderException) {
+            emptyArray()
+        } finally {
+            reader.reset()
+        }
         val thread = Executors.newSingleThreadExecutor()
         c.codes = thread
         analysis.setAnalyzer(thread) { image ->
@@ -120,13 +144,7 @@ class CameraPlugin : MyGoPlugin {
                 val now = SystemClock.elapsedRealtime()
                 // A code unread for a second has left the view.
                 c.seen.values.removeAll { now - it > 1000 }
-                val results = try {
-                    reader.decodeMultiple(BinaryBitmap(HybridBinarizer(source)))
-                } catch (e: ReaderException) {
-                    emptyArray()
-                } finally {
-                    reader.reset()
-                }
+                val results = read(source).ifEmpty { read(source.invert()) }
                 for (r in results) {
                     val text = r.text ?: continue
                     if (c.seen.put(text, now) == null) {

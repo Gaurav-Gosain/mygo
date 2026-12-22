@@ -35,6 +35,7 @@ import (
 	"context"
 	"encoding/json/v2"
 	"errors"
+	"io/fs"
 	"os"
 	"path/filepath"
 	"slices"
@@ -54,6 +55,12 @@ type Options struct {
 	// SetAutomaticChecks turns them on, for apps that ask the user first or
 	// only check from the menu.
 	DisableAutomaticChecks bool
+	// OfferRelaunch shows the update window offering to relaunch the app
+	// once an update found in the background is installed without asking
+	// (AutomaticDownloads), as it does after the user installed one.
+	// Otherwise such an update runs at the next launch, and the window
+	// offers to relaunch into it only when the user checks for updates.
+	OfferRelaunch bool
 	// Icon is the PNG image shown in the update window. Nil means icon.png
 	// among the app's resources, the default icon of `mygo build`, when
 	// there is one.
@@ -72,16 +79,23 @@ type Options struct {
 	//		"sv": {Title: "Programuppdatering", ...},
 	//	}
 	Strings map[string]Strings
+	// ErrorDetail is the detail line the error window shows under its
+	// message. Nil shows the error's own text, which names the framework
+	// and is untranslated. An app that shows its users something else
+	// returns that text, or an empty string to hide the line, as it logs
+	// the error itself. It is called on the goroutine of the check, not
+	// on the main thread, so it must be safe to call from any goroutine.
+	ErrorDetail func(error) string
 }
 
 // Plugin is the plugin with the default options.
 var Plugin = New(Options{})
 
 // New returns the plugin with options. Use one of them only.
-func New(opts Options) mygo.Plugin { return newPlugin(opts, openWindow) }
+func New(opts Options) mygo.Plugin { return newPlugin(opts, func(s *session) { openNative(s) }) }
 
 func init() {
-	// Package native shows the window in native UI.
+	// The bridge makes the plugin for windows of other packages too.
 	frontend.Plugin = func(opts any, open frontend.Open) mygo.Plugin {
 		return newPlugin(opts.(Options), func(s *session) { open(s) })
 	}
@@ -91,8 +105,7 @@ func init() {
 func newPlugin(opts Options, open func(*session)) mygo.Plugin {
 	u := newUpdater(opts, open)
 	return mygo.Plugin{
-		Name:    "updater",
-		Service: &service{u},
+		Name: "updater",
 		Setup: func() error {
 			if err := checkStrings(opts.Strings); err != nil {
 				return err
@@ -110,7 +123,8 @@ func newPlugin(opts Options, open func(*session)) mygo.Plugin {
 // or a button: the update window shows right away, says when the app is up
 // to date or the check failed, and shows updates the user skipped. It
 // returns at once; while a check is under way it brings its window to the
-// front.
+// front, and while the window offers an update it checks again first, so
+// that it offers a newer version that came out since.
 func CheckForUpdates() {
 	u := used()
 	go u.begin(true)
@@ -156,7 +170,7 @@ func AutomaticDownloads() bool {
 // SetAutomaticDownloads turns installing updates found in the background
 // without asking on or off.
 func SetAutomaticDownloads(on bool) {
-	used().update(func(s *state) { s.AutomaticDownloads = on })
+	used().setAutomaticDownloads(on)
 }
 
 // LastCheck returns when the app last checked for updates successfully, or
@@ -185,7 +199,21 @@ func AvailableVersion() string {
 // SetAutomaticChecks or SetAutomaticDownloads. A preferences page that shows
 // AutomaticChecks, AutomaticDownloads or LastCheck reads them again. It
 // returns a function that removes fn.
-func OnChange(fn func()) (off func()) { return used().onChange(fn) }
+func OnChange(fn func()) (off func()) {
+	u := used()
+	return u.add(&u.changes, fn)
+}
+
+// OnInstalled calls fn on the main thread once an update is installed,
+// whether the user installed it or it was installed in the background
+// (AutomaticDownloads), before the app relaunches into it. On Windows and
+// Linux the app's executable is then the new version's; on macOS the new
+// version is staged until the app quits. It returns a function that
+// removes fn.
+func OnInstalled(fn func()) (off func()) {
+	u := used()
+	return u.add(&u.installs, fn)
+}
 
 // active is the plugin that was used.
 var active atomic.Pointer[updater]
@@ -206,6 +234,7 @@ var (
 	appVersion     = mygo.App.Version
 	locale         = mygo.App.Locale
 	now            = time.Now
+	afterFunc      = time.AfterFunc
 	stateDir       = func() (string, error) { return mygo.App.Path(mygo.PathUserData) }
 	resourcesDir   = func() (string, error) { return mygo.App.Path(mygo.PathResources) }
 	runOnMain      = mygo.RunOnMain
@@ -263,15 +292,19 @@ type updater struct {
 	mu       sync.Mutex
 	file     string // "" when the state cannot be saved
 	state    state
-	// changes are the functions of OnChange, in the order they were added.
-	changes []*func()
+	// changes are the functions of OnChange, and installs those of
+	// OnInstalled, in the order they were added.
+	changes  []*func()
+	installs []*func()
 	// running is set once the app is ready and can update itself: only
 	// then are checks scheduled.
 	running bool
 	timer   *time.Timer
-	// failed is when the last automatic check failed, which retries sooner
-	// than the interval.
-	failed time.Time
+	// failed is when the last check failed, and installFailed when the
+	// last silent background install failed; both retry sooner than the
+	// interval.
+	failed        time.Time
+	installFailed time.Time
 	// launchChecked is set once a check began since launch: until then the
 	// next one is soon, however recent the last check of an earlier launch.
 	launchChecked bool
@@ -287,6 +320,16 @@ func newUpdater(opts Options, open func(*session)) *updater {
 		opts.Interval = 24 * time.Hour
 	}
 	return &updater{opts: opts, open: open}
+}
+
+// detail returns the detail line the error window shows for err: the
+// app's own text for it, if it has one (Options.ErrorDetail), else the
+// error's own text.
+func (u *updater) detail(err error) string {
+	if f := u.opts.ErrorDetail; f != nil {
+		return f(err)
+	}
+	return err.Error()
 }
 
 // text returns the texts of the window in the language the app shows now
@@ -328,10 +371,17 @@ func (u *updater) load() {
 		}
 		u.mu.Lock()
 		defer u.mu.Unlock()
-		u.file = filepath.Join(dir, stateFile)
-		if data, err := os.ReadFile(u.file); err == nil {
+		file := filepath.Join(dir, stateFile)
+		data, err := os.ReadFile(file)
+		switch {
+		case err == nil:
 			_ = json.Unmarshal(data, &u.state) // a damaged file is ignored
+		case !errors.Is(err, fs.ErrNotExist):
+			// One that cannot be read is not saved over, which would lose
+			// the version the user skipped: the state stays in memory.
+			return
 		}
+		u.file = file
 	})
 }
 
@@ -349,14 +399,20 @@ func (u *updater) update(fn func(*state)) {
 		changes = slices.Clone(u.changes)
 	}
 	u.mu.Unlock()
-	if len(changes) > 0 {
-		// From a goroutine of its own: no caller waits for the main thread.
-		go runOnMain(func() {
-			for _, fn := range changes {
-				(*fn)()
-			}
-		})
+	call(changes)
+}
+
+// call calls fns on the main thread, from a goroutine of its own: no
+// caller waits for the main thread.
+func call(fns []*func()) {
+	if len(fns) == 0 {
+		return
 	}
+	go runOnMain(func() {
+		for _, fn := range fns {
+			(*fn)()
+		}
+	})
 }
 
 // save writes the state file. u.mu is held.
@@ -373,15 +429,17 @@ func (u *updater) save() {
 	}
 }
 
-func (u *updater) onChange(fn func()) (off func()) {
+// add adds fn to the functions fns, which u.mu guards, and returns a
+// function that removes it.
+func (u *updater) add(fns *[]*func(), fn func()) (off func()) {
 	p := &fn
 	u.mu.Lock()
-	u.changes = append(u.changes, p)
+	*fns = append(*fns, p)
 	u.mu.Unlock()
 	return func() {
 		u.mu.Lock()
 		defer u.mu.Unlock()
-		u.changes = slices.DeleteFunc(u.changes, func(q *func()) bool { return q == p })
+		*fns = slices.DeleteFunc(*fns, func(q *func()) bool { return q == p })
 	}
 }
 
@@ -390,6 +448,20 @@ func (u *updater) automaticChecks() bool {
 		return *u.state.AutomaticChecks
 	}
 	return !u.opts.DisableAutomaticChecks
+}
+
+func (u *updater) setAutomaticDownloads(on bool) {
+	reschedule := false
+	u.update(func(s *state) {
+		s.AutomaticDownloads = on
+		if !on && !u.installFailed.IsZero() {
+			u.installFailed = time.Time{}
+			reschedule = true
+		}
+	})
+	if reschedule {
+		u.schedule()
+	}
 }
 
 // schedule arms the timer of the next automatic check.
@@ -405,21 +477,41 @@ func (u *updater) schedule() {
 	}
 	wait := firstCheckWait
 	if u.launchChecked {
-		wait = max(nextCheck(u.state.LastCheck, u.failed, u.opts.Interval, now()).Sub(now()), firstCheckWait)
+		t := now()
+		installFailed := u.installFailed
+		if !u.state.AutomaticDownloads {
+			installFailed = time.Time{}
+		}
+		wait = max(nextCheck(u.state.LastCheck, u.failed, installFailed, u.opts.Interval, t).Sub(t), firstCheckWait)
 	}
-	u.timer = time.AfterFunc(wait, func() { u.begin(false) })
+	u.timer = afterFunc(wait, func() { u.begin(false) })
 }
 
 // nextCheck returns when the next automatic check is due: an interval
-// after the last successful one, and when a check failed since, an hour
-// after that at most.
-func nextCheck(last, failed time.Time, interval time.Duration, now time.Time) time.Time {
+// after the last successful one, pulled in to an hour at most after a
+// failed background install, and pushed out to an hour at most after a
+// failed check.
+func nextCheck(last, failed, installFailed time.Time, interval time.Duration, now time.Time) time.Time {
 	if last.After(now) { // the clock was set back
 		last = now
 	}
+	backoff := min(interval, time.Hour)
 	due := last.Add(interval)
-	if retry := failed.Add(min(interval, time.Hour)); !failed.IsZero() && retry.After(due) {
-		due = retry
+	if !installFailed.IsZero() {
+		if installFailed.After(now) {
+			installFailed = now
+		}
+		if retry := installFailed.Add(backoff); retry.Before(due) {
+			due = retry
+		}
+	}
+	if !failed.IsZero() {
+		if failed.After(now) {
+			failed = now
+		}
+		if retry := failed.Add(backoff); retry.After(due) {
+			due = retry
+		}
 	}
 	return due
 }
@@ -434,6 +526,7 @@ func (u *updater) checked(err error, version string, user bool) {
 		return
 	}
 	u.failed = time.Time{}
+	u.installFailed = time.Time{}
 	u.mu.Unlock()
 	t := now()
 	u.update(func(s *state) {
@@ -455,7 +548,7 @@ func (u *updater) begin(user bool) {
 	u.mu.Lock()
 	if s := u.session; s != nil {
 		u.mu.Unlock()
-		if user {
+		if user && !s.recheck() {
 			s.promote()
 		}
 		return
@@ -521,7 +614,7 @@ func (u *updater) run(s *session) {
 	switch {
 	case err != nil:
 		if s.User() {
-			s.set(t.errorView(t.CheckError, err))
+			s.set(t.errorView(t.CheckError, u.detail(err)))
 			s.wait()
 		}
 		return
@@ -546,9 +639,7 @@ func (u *updater) run(s *session) {
 			return
 		}
 	}
-	s.set(t.availableView(r, automatic))
-	s.show()
-	resp := s.wait()
+	r, resp := u.offer(s, r, automatic)
 	if resp.action == actionClose {
 		return
 	}
@@ -560,12 +651,64 @@ func (u *updater) run(s *session) {
 		}
 	})
 	if resp.action == actionInstall {
+		// A newer version may have come out while the window was open.
+		s.set(t.checkingView())
+		r = u.recheck(s, r)
+		if s.ctx.Err() != nil {
+			return // canceled
+		}
 		u.install(s, r)
 	}
 }
 
+// offer shows the window offering r and waits for the user's response.
+// CheckForUpdates meanwhile checks again, and a newer version found takes
+// the place of r. It returns the release offered last.
+func (u *updater) offer(s *session, r *release, automatic bool) (*release, response) {
+	t := s.t
+	// Offering before the window shows the offer: CheckForUpdates as soon
+	// as it does checks again, rather than only bringing it to the front.
+	s.setOffering(true)
+	defer s.setOffering(false)
+	s.set(t.availableView(r, automatic))
+	s.show()
+	for {
+		select {
+		case resp := <-s.responses:
+			return r, resp
+		case <-s.rechecks:
+			if newer := u.recheck(s, r); newer != r {
+				r = newer
+				u.mu.Lock()
+				automatic = u.state.AutomaticDownloads
+				u.mu.Unlock()
+				s.set(t.availableView(r, automatic))
+			}
+			s.promote()
+		case <-s.ctx.Done():
+			return r, response{action: actionClose}
+		}
+	}
+}
+
+// recheck checks for updates again while the window offers r, and returns
+// the newer release it finds, else r: when the check fails, finds nothing
+// newer or is canceled, r stays.
+func (u *updater) recheck(s *session, r *release) *release {
+	found, err := check(s.ctx)
+	if err != nil || found == nil || s.ctx.Err() != nil {
+		return r
+	}
+	if mygo.CompareUpdateVersions(found.version, r.version) > 0 {
+		r = found
+	}
+	u.checked(nil, r.version, true)
+	return r
+}
+
 // install downloads and installs r, showing its progress when the window
-// shows, then offers to relaunch.
+// shows, then offers to relaunch: when the window shows, or for an update
+// installed in the background, when OfferRelaunch asks.
 func (u *updater) install(s *session, r *release) {
 	t := s.t
 	s.set(t.downloadingView(0, 0))
@@ -581,16 +724,23 @@ func (u *updater) install(s *session, r *release) {
 	}
 	if err != nil {
 		if s.User() || s.isShown() {
-			s.set(t.errorView(t.InstallError, err))
+			s.set(t.errorView(t.InstallError, u.detail(err)))
 			s.show()
 			s.wait()
+		} else {
+			u.mu.Lock()
+			u.installFailed = now()
+			u.mu.Unlock()
 		}
 		return
 	}
 	u.mu.Lock()
 	u.installed = r
+	u.installFailed = time.Time{}
+	installs := slices.Clone(u.installs)
 	u.mu.Unlock()
-	if s.User() || s.isShown() {
+	call(installs)
+	if s.User() || s.isShown() || u.opts.OfferRelaunch {
 		u.offerRelaunch(s, r)
 	}
 }

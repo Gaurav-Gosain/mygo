@@ -1,6 +1,7 @@
 package main
 
 import (
+	"cmp"
 	"context"
 	"crypto/sha256"
 	"encoding/hex"
@@ -10,8 +11,10 @@ import (
 	"html"
 	"net"
 	"net/http"
+	"net/url"
 	"os"
 	"os/exec"
+	"path"
 	"path/filepath"
 	"runtime"
 	"slices"
@@ -31,10 +34,13 @@ import (
 // "web".
 const webPlatform = "js/wasm"
 
+func (c *Config) webBase() string { return (&url.URL{Path: c.WebBasePath}).EscapedPath() }
+
 // webPage returns the page loading the app from wasm: a spinner while it
 // loads, then its windows, which fill the page. In development, it reloads
 // as the app is rebuilt, and shows why a build failed.
 func webPage(c *Config, wasm, icon string, dev bool, locale string) string {
+	base := c.webBase()
 	var b strings.Builder
 	b.WriteString(`<!doctype html>
 <html lang="en">
@@ -44,7 +50,7 @@ func webPage(c *Config, wasm, icon string, dev bool, locale string) string {
     <title>` + html.EscapeString(c.Name) + `</title>
 `)
 	if icon != "" {
-		b.WriteString(`    <link rel="icon" href="` + icon + `" />
+		b.WriteString(`    <link rel="icon" href="` + html.EscapeString(base+icon) + `" />
 `)
 	}
 	b.WriteString(`    <style>
@@ -61,7 +67,7 @@ func webPage(c *Config, wasm, icon string, dev bool, locale string) string {
     </style>
   </head>
   <body>
-    <svg class="spinner" viewBox="0 0 24 24" role="progressbar" aria-label="Loading">
+    <svg id="mygo-loading" class="spinner" viewBox="0 0 24 24" role="progressbar" aria-label="Loading">
       <g transform="translate(12 12)">
 `)
 	for i := range 12 {
@@ -70,7 +76,7 @@ func webPage(c *Config, wasm, icon string, dev bool, locale string) string {
 	}
 	b.WriteString(`      </g>
     </svg>
-    <script src="wasm_exec.js"></script>
+    <script src="` + html.EscapeString(base) + `wasm_exec.js"></script>
     <script>
       const go = new Go()
 `)
@@ -84,6 +90,7 @@ func webPage(c *Config, wasm, icon string, dev bool, locale string) string {
       // mygo dev: a new build reloads the page; one that failed shows why.
       const events = new EventSource("` + devEvents + `")
       events.addEventListener("reload", () => location.reload())
+      events.addEventListener("move", (e) => location.replace(e.data))
       events.addEventListener("build-error", (e) => {
         let pre = document.getElementById("mygo-build-error")
         if (!pre) {
@@ -95,7 +102,7 @@ func webPage(c *Config, wasm, icon string, dev bool, locale string) string {
       })
 `)
 	}
-	b.WriteString(`      WebAssembly.instantiateStreaming(fetch("` + wasm + `"), go.importObject)
+	b.WriteString(`      WebAssembly.instantiateStreaming(fetch("` + base + wasm + `"), go.importObject)
         .then((r) => go.run(r.instance))
         .catch((e) => {
           const p = document.createElement("p")
@@ -168,6 +175,9 @@ func buildWeb(c *Config, opts buildOptions) ([]string, error) {
 	if err == nil {
 		err = compileWeb(context.Background(), c, t, wasm, opts.debug, overlay)
 	}
+	if err == nil {
+		err = checkSize(wasm, opts.maxSize)
+	}
 	if err := t.end(err, "Compiled "+webPlatform); err != nil {
 		return nil, err
 	}
@@ -219,44 +229,65 @@ const devEvents = "/__mygo/events"
 // loader and the last build that compiled, with the events that reload
 // pages.
 type webDev struct {
-	c      *Config
+	origin string
 	loader []byte
-	icon   []byte
 	locale string // of -lang, which the app reads as MYGO_LOCALE
 
 	mu      sync.Mutex
+	c       *Config
+	icon    []byte
 	wasm    []byte
 	failure string // why the last build failed, "" after one that compiled
 	clients map[chan [2]string]bool
 }
 
+func (d *webDev) url() string { return d.origin + cmp.Or(d.c.webBase(), "/") }
+
 func (d *webDev) ServeHTTP(w http.ResponseWriter, r *http.Request) {
+	d.mu.Lock()
+	c, icon, wasm := d.c, d.icon, d.wasm
+	d.mu.Unlock()
 	w.Header().Set("Cache-Control", "no-store")
-	switch r.URL.Path {
-	case "/", "/index.html":
-		icon := ""
-		if d.icon != nil {
-			icon = "icon" + filepath.Ext(d.c.Icon)
+	p := r.URL.Path
+	if p == devEvents {
+		d.events(w, r)
+		return
+	}
+	if base := strings.TrimSuffix(c.WebBasePath, "/"); base != "" {
+		if p != base && !strings.HasPrefix(p, base+"/") {
+			http.NotFound(w, r)
+			return
 		}
+		p = p[len(base):]
+	}
+	iconName := ""
+	if icon != nil {
+		iconName = "icon" + filepath.Ext(c.Icon)
+	}
+	page := func() {
 		w.Header().Set("Content-Type", "text/html; charset=utf-8")
-		_, _ = w.Write([]byte(webPage(d.c, "app.wasm", icon, true, d.locale)))
+		_, _ = w.Write([]byte(webPage(c, "app.wasm", iconName, true, d.locale)))
+	}
+	switch p {
+	case "", "/", "/index.html":
+		page()
 	case "/wasm_exec.js":
 		w.Header().Set("Content-Type", "text/javascript; charset=utf-8")
 		_, _ = w.Write(d.loader)
 	case "/app.wasm":
-		d.mu.Lock()
-		wasm := d.wasm
-		d.mu.Unlock()
 		w.Header().Set("Content-Type", "application/wasm")
 		_, _ = w.Write(wasm)
-	case devEvents:
-		d.events(w, r)
 	default:
-		if d.icon != nil && r.URL.Path == "/icon"+filepath.Ext(d.c.Icon) {
-			_, _ = w.Write(d.icon)
-			return
+		switch {
+		case icon != nil && p == "/"+iconName:
+			_, _ = w.Write(icon)
+		// A route of the app: what a tab opens, as "/files/a.md", but not
+		// a file a page asks for, which is missing.
+		case c.WebBasePath != "" && (path.Ext(strings.TrimRight(p, "/")) == "" || strings.Contains(r.Header.Get("Accept"), "text/html")):
+			page()
+		default:
+			http.NotFound(w, r)
 		}
-		http.NotFound(w, r)
 	}
 }
 
@@ -310,6 +341,70 @@ func (d *webDev) broadcast(event, data string) {
 	}
 }
 
+// build recompiles the app and tells open pages of the result.
+// why is what changed, as "main.go changed", or "".
+func (d *webDev) build(ctx context.Context, wasm, why string) bool {
+	d.mu.Lock()
+	c := d.c
+	d.mu.Unlock()
+	title := "Building " + c.Name + " for browsers"
+	if why != "" {
+		title += " (" + why + ")"
+	}
+	t := con.start(title)
+	var err error
+	var icon []byte
+	if c2, cerr := loadConfig(c.root); cerr != nil {
+		err = cerr
+	} else if out, ierr := writeI18n(c2); ierr != nil {
+		err = ierr
+	} else {
+		for _, f := range out.written {
+			t.set("wrote " + f)
+		}
+		c = c2
+		if icon, err = webIcon(c); err == nil {
+			err = compileWeb(ctx, c, t, wasm, true, "")
+		}
+	}
+	var data []byte
+	if err == nil {
+		data, err = os.ReadFile(wasm)
+	}
+	switch {
+	case errors.Is(err, context.Canceled):
+		t.stop()
+		return false
+	case err != nil:
+		t.fail()
+		con.details(err)
+		con.println("  " + dim("The page shows why: save a fix to try again."))
+		b, _ := json.Marshal(err.Error())
+		d.mu.Lock()
+		d.failure = err.Error()
+		d.mu.Unlock()
+		d.broadcast("build-error", string(b))
+		return false
+	}
+	detail := formatSize(int64(len(data)))
+	if why != "" {
+		detail = why + ", " + detail
+	}
+	t.done("Built " + c.Name + " for browsers " + dim("("+detail+")"))
+	d.mu.Lock()
+	moved := d.c.WebBasePath != c.WebBasePath
+	d.c, d.icon = c, icon
+	d.wasm, d.failure = data, ""
+	d.mu.Unlock()
+	if moved {
+		con.println("  " + cyan(con.sym.arrow) + " Serving at " + bold(d.url()))
+		d.broadcast("move", cmp.Or(c.webBase(), "/"))
+	} else {
+		d.broadcast("reload", "{}")
+	}
+	return true
+}
+
 // runWebDev develops the app in browsers: it serves it on port, or the
 // next free one, opens it unless told not to, and rebuilds it as its code
 // changes, which reloads the pages showing it.
@@ -332,10 +427,10 @@ func runWebDev(ctx context.Context, c *Config, port int, open bool, locale strin
 	if err != nil {
 		return err
 	}
+	d.origin = "http://localhost:" + strconv.Itoa(ln.Addr().(*net.TCPAddr).Port)
 	srv := &http.Server{Handler: d, ReadHeaderTimeout: 10 * time.Second}
 	go func() { _ = srv.Serve(ln) }()
 	defer srv.Close()
-	url := "http://localhost:" + strconv.Itoa(ln.Addr().(*net.TCPAddr).Port) + "/"
 
 	work, err := os.MkdirTemp("", "mygo-web-dev-")
 	if err != nil {
@@ -343,54 +438,6 @@ func runWebDev(ctx context.Context, c *Config, port int, open bool, locale strin
 	}
 	defer os.RemoveAll(work)
 	wasm := filepath.Join(work, "app.wasm")
-	// why is what changed, as "main.go changed", or "".
-	build := func(why string) bool {
-		title := "Building " + c.Name + " for browsers"
-		if why != "" {
-			title += " (" + why + ")"
-		}
-		t := con.start(title)
-		var err error
-		if c2, cerr := loadConfig(c.root); cerr != nil {
-			err = cerr
-		} else if out, ierr := writeI18n(c2); ierr != nil {
-			err = ierr
-		} else {
-			for _, f := range out.written {
-				t.set("wrote " + f)
-			}
-			err = compileWeb(ctx, c, t, wasm, true, "")
-		}
-		var data []byte
-		if err == nil {
-			data, err = os.ReadFile(wasm)
-		}
-		switch {
-		case errors.Is(err, context.Canceled):
-			t.stop()
-			return false
-		case err != nil:
-			t.fail()
-			con.details(err)
-			con.println("  " + dim("The page shows why: save a fix to try again."))
-			b, _ := json.Marshal(err.Error())
-			d.mu.Lock()
-			d.failure = err.Error()
-			d.mu.Unlock()
-			d.broadcast("build-error", string(b))
-			return false
-		}
-		detail := formatSize(int64(len(data)))
-		if why != "" {
-			detail = why + ", " + detail
-		}
-		t.done("Built " + c.Name + " for browsers " + dim("("+detail+")"))
-		d.mu.Lock()
-		d.wasm, d.failure = data, ""
-		d.mu.Unlock()
-		d.broadcast("reload", "{}")
-		return true
-	}
 
 	w := &watcher{}
 	if in, err := listBuildInputs(c); err == nil {
@@ -403,10 +450,10 @@ func runWebDev(ctx context.Context, c *Config, port int, open bool, locale strin
 	if err := generateI18n(c); err != nil {
 		return err
 	}
-	build("")
-	con.println("\n  " + cyan(con.sym.arrow) + " Serving at " + bold(url))
+	d.build(ctx, wasm, "")
+	con.println("\n  " + cyan(con.sym.arrow) + " Serving at " + bold(d.url()))
 	if open {
-		openBrowser(url)
+		openBrowser(d.url())
 	}
 	msg := "  " + cyan(con.sym.arrow) + " Watching for changes\n"
 	if keys != nil {
@@ -418,7 +465,7 @@ func runWebDev(ctx context.Context, c *Config, port int, open bool, locale strin
 		case <-ctx.Done():
 			return nil
 		case paths := <-changes:
-			build(changeSummary(c.root, paths))
+			d.build(ctx, wasm, changeSummary(c.root, paths))
 			if c2, err := loadConfig(c.root); err == nil {
 				if in, err := listBuildInputs(c2); err == nil {
 					w.set(in)
@@ -429,9 +476,9 @@ func runWebDev(ctx context.Context, c *Config, port int, open bool, locale strin
 			case !ok:
 				keys = nil
 			case key == "r":
-				build("")
+				d.build(ctx, wasm, "")
 			case key == "o":
-				openBrowser(url)
+				openBrowser(d.url())
 			case key == "c":
 				con.clearScreen()
 			case key == "q":

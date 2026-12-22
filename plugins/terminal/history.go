@@ -20,7 +20,9 @@ var ErrFullScreen = errors.New("terminal: a full-screen program's screen shows")
 // before. rows are VT sequences, row after row, each ended by "\r\n", or
 // soft wrapped by running on to the last column, as History returns them.
 // It returns how many rows the scrollback grew by, which is fewer than
-// rows holds where the scrollback's limit lets go of the oldest.
+// rows holds where the scrollback's limit lets go of the oldest: OnNearTop
+// is not called again then, as older rows would not get past the limit
+// either.
 //
 // What the view shows stays where it is: scrolled into the history, it
 // shows the same rows after, which are now further from the top; at the
@@ -93,10 +95,25 @@ func (t *Terminal) PrependHistory(rows []byte) (int, error) {
 	} else {
 		term.ScrollToRow(int(old.Scrollbar().Offset) + added)
 	}
+	// Rows only grow as they wrap: fewer added than given were let go of,
+	// the scrollback being at its limit, which older rows would not get
+	// past either.
+	given := bytes.Count(rows, []byte("\n"))
+	if !bytes.HasSuffix(rows, []byte("\n")) {
+		given++
+	}
+	if added < given {
+		t.historyFull = true
+	}
+	if added <= 0 {
+		term.Free()
+		t.mu.Unlock()
+		return 0, nil
+	}
 	t.swap(term)
 	t.mu.Unlock()
 	t.redraw()
-	return max(added, 0), nil
+	return added, nil
 }
 
 // prependBuilt, for tests, runs once PrependHistory built the new
@@ -243,12 +260,10 @@ func (s *prependSnapshot) marks(b *bytes.Buffer) {
 func (t *Terminal) swap(term *vt.Terminal) {
 	old := t.term
 	t.term = term
+	// The view's render state knows the old emulator's pages: its next
+	// update copies this one whole (stateForUpdate).
 	t.rmu.Lock()
-	if t.held {
-		// The render state holds what the old one showed until the
-		// program's synchronized update ends: what this one shows now.
-		t.rs.Update(term)
-	}
+	t.rsStale = true
 	t.rmu.Unlock()
 	if f := &t.find; f.s != nil {
 		f.s.Free()
@@ -272,7 +287,7 @@ func (t *Terminal) swap(term *vt.Terminal) {
 // held.
 func (v *view) nearTop(t *Terminal) bool {
 	term := t.term
-	if t.opts.OnNearTop == nil || term.AtBottom() || term.AltScreen() {
+	if t.opts.OnNearTop == nil || t.historyFull || term.AtBottom() || term.AltScreen() {
 		v.toldTop = false
 		return false
 	}

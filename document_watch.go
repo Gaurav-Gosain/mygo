@@ -72,7 +72,12 @@ func (b *docBase) watch() {
 func watchDocumentFile(ctx context.Context, path string) {
 	w, err := WatchFiles(ctx, path, FileWatchOptions{Debounce: 100 * time.Millisecond})
 	if err != nil {
-		return // the file is gone: focus checks remain
+		// The file may have gone before the watch started, renamed after
+		// the document read it: nothing would look for it until a focus.
+		for _, b := range documentsAt(path) {
+			go b.checkDisk()
+		}
+		return
 	}
 	defer w.Close()
 	// What changed before the watch started, as after a rename.
@@ -165,6 +170,7 @@ func (b *docBase) checkDisk() {
 	b.io.Lock()
 	b.mu.Lock()
 	path, known, edited, closed := b.path, b.stamp, b.edited, b.closed
+	at := b.changes
 	wasDeleted, conflict := b.deleted, b.conflict
 	b.mu.Unlock()
 	if path == "" || closed {
@@ -212,8 +218,8 @@ func (b *docBase) checkDisk() {
 			b.notify()
 		}
 	case !edited:
-		b.io.Unlock()
-		_ = b.reload(path)
+		// An edit since edited was read is kept.
+		_ = b.reloadLocked(path, &at)
 	default:
 		b.mu.Lock()
 		changed := !b.conflict || b.deleted
@@ -231,6 +237,7 @@ func (b *docBase) moved(path string) {
 	b.mu.Lock()
 	b.path = path
 	b.mu.Unlock()
+	b.backupMoved()
 	addRecent(path)
 	b.watch()
 	b.notify()

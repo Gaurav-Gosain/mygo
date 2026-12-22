@@ -11,14 +11,21 @@ type Automated interface {
 	// gave elements (ui's Key), by element ID.
 	AutomationTree() (tree *platform.AccessTree, keys map[uint64]any)
 	// FramePending reports whether the content asked for a frame that has
-	// not come yet, as it does after input and while something animates.
+	// not come yet, as it does after input and while something animates;
+	// in a window none of which shows, a frame that waits to be built.
 	FramePending() bool
+	// Settle builds at once the frame the content waits to build, if one
+	// waits, in a window none of which shows, whose surface may draw no
+	// frame until it shows (on macOS a hidden window's, or any while the
+	// screen is locked): the view then takes the input the plugin gave it,
+	// as a press, and the tree and captures are of what it shows now.
+	Settle()
 }
 
-// Automate is set by plugins/automation, in an app that links it and
-// whose MYGO_AUTOMATION asks for it, before any window opens. Package ui
-// then calls it on the main thread with the connection and the content of
-// each window of native UI as the content attaches. Apps that don't link
+// Automate is set by plugins/automation before any window opens in an
+// app that enables automation. As each native UI window attaches its
+// content, package ui calls it on the main thread with the connection
+// and the content. Apps that don't link
 // the plugin leave it nil and link none of Automated's methods, which
 // only the plugin calls.
 var Automate func(conn *Conn, content Automated)

@@ -138,7 +138,7 @@ func TestOnNearTop(t *testing.T) {
 		t.Fatal(err)
 	}
 	defer term.Close()
-	tt := ui.NewTester(func(c *ui.Context) { View(c, term).Fill().AutoFocus() }, 400, 200)
+	tt := newTester(func() { show(term) }, 400, 200)
 	var b strings.Builder
 	for i := range 40 {
 		b.WriteString("line " + itoa(i) + "\r\n")
@@ -308,5 +308,53 @@ func TestPrependHistoryOffLock(t *testing.T) {
 	}
 	if bells != 1 {
 		t.Errorf("rang %d times, want 1", bells)
+	}
+}
+
+// A scrollback at its limit lets go of rows PrependHistory adds: it adds
+// fewer than it was given, and OnNearTop is not called again, so that an
+// app does not fetch on every row it scrolls.
+func TestPrependHistoryFull(t *testing.T) {
+	loadLib(t)
+	asked := 0
+	term, err := New(Options{Conn: newPipe(), Scrollback: 1, OnNearTop: func() { asked++ }})
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer term.Close()
+	tt := newTester(func() { show(term) }, 400, 200)
+	var b strings.Builder
+	for i := range 5000 {
+		b.WriteString("line " + itoa(i) + "\r\n")
+	}
+	term.Feed([]byte(b.String()))
+	tt.Frame()
+	term.mu.Lock()
+	term.term.ScrollToRow(0)
+	term.mu.Unlock()
+	term.redraw()
+	tt.Frame()
+	if asked != 1 {
+		t.Fatalf("asked %d times at the top, want 1", asked)
+	}
+	var older strings.Builder
+	for i := range 5000 {
+		older.WriteString("older " + itoa(i) + "\r\n")
+	}
+	added, err := term.PrependHistory([]byte(older.String()))
+	if err != nil || added >= 5000 {
+		t.Fatalf("PrependHistory on a full scrollback: added %d, %v", added, err)
+	}
+	tt.Key(ui.Shift, ui.KeyPageDown)
+	tt.Frame()
+	tt.Key(ui.Shift, ui.KeyPageUp)
+	tt.Frame()
+	term.mu.Lock()
+	term.term.ScrollToRow(0)
+	term.mu.Unlock()
+	term.redraw()
+	tt.Frame()
+	if asked != 1 {
+		t.Errorf("asked %d times after the scrollback was full, want 1", asked)
 	}
 }

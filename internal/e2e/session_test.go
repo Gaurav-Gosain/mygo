@@ -3,9 +3,14 @@
 package e2e
 
 import (
+	"context"
 	"fmt"
+	"io"
 	"net/http"
 	"net/http/httptest"
+	"os"
+	"os/exec"
+	"path/filepath"
 	"strings"
 	"sync"
 	"testing"
@@ -13,6 +18,7 @@ import (
 
 	"github.com/egoist/mygo"
 	"github.com/egoist/mygo/internal/wait"
+	"github.com/egoist/mygo/protocol"
 )
 
 // sessionServer serves a page titled "sessions" and, at /echo, the
@@ -206,5 +212,94 @@ func TestEphemeralSession(t *testing.T) {
 	w3 := sessionWindow(t, private, url+"/", "Private again")
 	if got := mustEval(t, w3, fmt.Sprintf(`document.cookie.includes("%s=") || localStorage.getItem("who")`, name)); got != false && got != nil {
 		t.Fatalf("the private session kept its data after its last window closed: %v", got)
+	}
+}
+
+// TestSessionSchemeDownload downloads an attachment that a scheme serves
+// in a page of a session that no default window uses the scheme in. On
+// Linux the response policy read only the default web context's schemes,
+// so the session's download went to WebKitGTK, which cannot download
+// from a custom scheme, and failed (#3494).
+func TestSessionSchemeDownload(t *testing.T) {
+	const scheme = "sessiondl"
+	err := protocol.HandleFunc(scheme, func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path == "/report.bin" {
+			w.Header().Set("Content-Type", "application/octet-stream")
+			w.Header().Set("Content-Disposition", `attachment; filename="report.bin"`)
+			io.WriteString(w, "session report")
+			return
+		}
+		w.Header().Set("Content-Type", "text/html")
+		io.WriteString(w, "<!doctype html><title>sessions</title><body>sessions</body>")
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { protocol.Unhandle(scheme) })
+	w := sessionWindow(t, mygo.NewEphemeralSession(), scheme+"://localhost/", "Session download")
+	dir := t.TempDir()
+	w.Page().OnWillDownload(func(e *mygo.DownloadEvent) { e.Path = filepath.Join(dir, e.SuggestedName) })
+	done := make(chan *mygo.Download, 1)
+	w.Page().OnDownloadDone(func(d *mygo.Download) { done <- d })
+	mustEval(t, w, `(location.href = "report.bin", true)`)
+	select {
+	case d := <-done:
+		if d.Err != nil {
+			t.Fatal(d.Err)
+		}
+		if b, err := os.ReadFile(d.Path); err != nil || string(b) != "session report" {
+			t.Errorf("saved %q, %v", b, err)
+		}
+	case <-time.After(wait.Guard):
+		t.Fatal("OnDownloadDone was not called")
+	}
+}
+
+// TestWebViewAvailableOffMain asks WebViewAvailable on another goroutine
+// before any window shows a page, then opens one of an ephemeral session.
+// On Linux the call loaded WebKitGTK there and made its first call into
+// it, so that WebKitGTK took that thread for its UI thread and aborted as
+// the main thread made the session (#1383). The calls run in a helper
+// process, which has loaded no web view before.
+func TestWebViewAvailableOffMain(t *testing.T) {
+	ctx, cancel := context.WithTimeout(t.Context(), wait.Guard)
+	defer cancel()
+	cmd := exec.CommandContext(ctx, os.Args[0], "-test.run=^$")
+	cmd.Env = append(os.Environ(), "MYGO_E2E_WEBVIEW_OFF_MAIN=1")
+	out, err := cmd.CombinedOutput()
+	if err != nil || !strings.Contains(string(out), "webview off main: the page loaded\n") {
+		t.Errorf("exit: %v, output %q", err, out)
+	}
+}
+
+// webViewOffMain is the helper process of TestWebViewAvailableOffMain.
+func webViewOffMain() {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		fmt.Fprint(w, "<!doctype html><title>opened</title>")
+	}))
+	defer server.Close()
+	mygo.App.WhenReady(func() {
+		go func() {
+			defer mygo.App.Quit()
+			if !mygo.WebViewAvailable() {
+				fmt.Println("webview off main: no webview")
+				return
+			}
+			private := mygo.NewEphemeralSession()
+			w := mygo.NewWindow(mygo.WindowOptions{Title: "WebView off main", Width: 200, Height: 100, URL: server.URL, Page: mygo.PageOptions{Session: private}})
+			defer w.Destroy()
+			// Until the page loads: the test's guard ends a hang.
+			for {
+				if loaded, err := mygo.EvalAs[bool](w.Page(), "document.title === 'opened'"); err == nil && loaded {
+					fmt.Println("webview off main: the page loaded")
+					return
+				}
+				time.Sleep(50 * time.Millisecond)
+			}
+		}()
+	})
+	if err := mygo.App.Run(); err != nil {
+		fmt.Println(err)
+		os.Exit(1)
 	}
 }

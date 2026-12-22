@@ -5,7 +5,7 @@ takes the options of the standard `fetch` and returns a standard
 `Response`, but the request leaves from the Go side of the app, so:
 
 - it is not subject to CORS: any server answers, and every response header
-  is readable but `Set-Cookie`, which a `Response` cannot hold;
+  is readable but `Set-Cookie` and `Set-Cookie2`, which the plugin filters;
 - it may set any header, including those the webview forbids, such as
   `Origin`, `Cookie`, `Referer` and `User-Agent`;
 - its body streams to the page as Go reads it, and aborting it cancels the
@@ -130,7 +130,12 @@ try {
 - `redirect: "manual"` returns the redirect response itself, with its
   status and `Location`, instead of an opaque response. `"error"` rejects
   on a redirect, and `"follow"`, the default, follows up to 20 redirects
-  and sets `res.redirected` and `res.url`.
+  and sets `res.redirected` and `res.url`. It refuses a redirect from
+  https to http, which would resend credentials and custom headers over
+  plaintext, and one to a URL that is not http(s), whatever the
+  client's `CheckRedirect` and `Allow` decide: the check runs before
+  and after them, so neither can rewrite a redirect into a downgrade.
+  `"manual"` still returns such a response itself, unfollowed.
 - URLs whose scheme is not http or https, such as the app's own pages in
   builds (`mygo://localhost`), `data:` and `blob:` URLs, go to the
   webview's `fetch`. Relative URLs resolve against the page's: during
@@ -163,8 +168,12 @@ mygo.Use(fetch.New(fetch.Options{
   same proxies.
 - `Allow` sees each request before Go makes it, with its URL, method and
   headers, and decides whether pages may make it: a request it refuses
-  rejects with an error. It sees the first request only, not the
-  redirects that follow, which the client's `CheckRedirect` can refuse.
+  rejects with an error. It sees each redirect followed too, after the
+  client's `CheckRedirect`, so an allowed server can't redirect a page to
+  one it may not reach. It is not asked about a redirect from https to
+  http, or to a non-http(s) URL: those are refused outright, before and
+  after it is asked. A `"manual"` redirect returns its response
+  without requesting where it points.
 
 Only the app's own pages may call the plugin, as with every bound method
 (see [who may call](../bindings.md#who-may-call)); `Allow` keeps a page

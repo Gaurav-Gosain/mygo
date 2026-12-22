@@ -228,13 +228,29 @@ func (v *view) settleScroll() {
 	v.pull = 0
 }
 
-// smoothInput takes a scroll event that scrolls the scrollback: it moves
-// on the frame clock from here. t.mu is held.
-func (v *view) smoothInput(c ui.Services, ev ui.InputEvent, dy float32, still bool) {
+// smoothInput takes a scroll event of dy DIPs that scrolls the
+// scrollback: it moves on the frame clock from here, at once for a wheel's
+// notch while the desktop asks for less motion. t.mu is held.
+func (v *view) smoothInput(ev ui.ScrollEvent, dy float32) {
+	now := v.now()
 	if ev.Precise {
-		v.smooth.precise(ev.Time, float64(dy))
+		v.smooth.precise(now, float64(dy))
 	} else {
-		v.smooth.notch(ev.Time, float64(dy), still)
+		v.smooth.notch(now, float64(dy), v.c != nil && v.c.Preferences().ReduceMotion)
 	}
-	c.Invalidate()
+	if v.frames != nil {
+		v.frames.Start()
+	}
+}
+
+// frame moves the scrollback in a frame of the window, and reports whether
+// it goes on moving, for the view's FrameLoop. It reads the rows the
+// viewport moved to, and has the rows paint again at the new pull.
+func (v *view) frame(f ui.Frame) bool {
+	t := v.t
+	t.mu.Lock()
+	moving := t.term != nil && v.stepScroll(t.term, f.Now)
+	t.mu.Unlock()
+	v.refresh()
+	return moving
 }

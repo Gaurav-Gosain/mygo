@@ -14,6 +14,7 @@ import (
 	"strconv"
 	"time"
 
+	"github.com/egoist/mygo/internal/automationdiscovery"
 	"github.com/egoist/mygo/internal/platform"
 )
 
@@ -76,9 +77,10 @@ func errorf(code, format string, args ...any) *Error {
 // the focused one, else the first. Methods are called from the goroutines
 // of connections, and hop to the main thread for what they touch.
 type driver interface {
+	instance() automationdiscovery.Identity
 	windows() ([]windowInfo, error)
 	tree(window int) (int, *platform.AccessTree, map[uint64]any, error)
-	act(window int, ev platform.SurfaceEvent) error
+	act(window int, ev platform.SurfaceEvent, key []byte) error
 	input(window int, evs []platform.SurfaceEvent) error
 	menu(window int, path []string) error
 	capture(window int) ([]byte, error)
@@ -147,6 +149,15 @@ func call(d driver, req request) (any, error) {
 	switch req.Method {
 	case "":
 		return nil, errorf(codeInvalid, "the request has no method")
+	case "instance":
+		if err := params(req, &struct{}{}); err != nil {
+			return nil, err
+		}
+		id := d.instance()
+		if id.PID == 0 {
+			return nil, errorf(codeUnsupported, "this app uses an explicit socket")
+		}
+		return id, nil
 	case "windows":
 		if err := params(req, &struct{}{}); err != nil {
 			return nil, err
@@ -353,36 +364,50 @@ func act(d driver, p actParams) (any, error) {
 	case p.ID != 0 && hasKey:
 		return nil, errorf(codeInvalid, "act takes an id or a key, not both")
 	}
-	id := uint64(p.ID)
+	var key []byte
 	if hasKey {
-		var want bytes.Buffer
-		if err := json.Compact(&want, p.Key); err != nil {
+		// Decoded and written anew, for keys to compare equal however the
+		// client escapes their characters, as & or \u0026.
+		var v any
+		dec := json.NewDecoder(bytes.NewReader(p.Key))
+		dec.UseNumber()
+		if err := dec.Decode(&v); err != nil {
 			return nil, errorf(codeInvalid, "key: %v", err)
 		}
-		_, t, keys, err := d.tree(p.Window)
+		var err error
+		key, err = json.Marshal(v)
 		if err != nil {
-			return nil, err
-		}
-		n := 0
-		for _, node := range t.Nodes {
-			k, ok := keys[node.ID]
-			if !ok {
-				continue
-			}
-			if b, err := json.Marshal(keyJSON(k)); err == nil && bytes.Equal(b, want.Bytes()) {
-				id = node.ID
-				n++
-			}
-		}
-		switch {
-		case n == 0:
-			return nil, errorf(codeNoElement, "no element has the key %s", want.Bytes())
-		case n > 1:
-			return nil, errorf(codeInvalid, "%d elements have the key %s: act on one by its id", n, want.Bytes())
+			return nil, errorf(codeInvalid, "key: %v", err)
 		}
 	}
-	ev := platform.SurfaceEvent{Kind: platform.AccessAction, ID: id, Action: kind, Text: p.Text, From: p.From, To: p.To}
-	return done{}, d.act(p.Window, ev)
+	ev := platform.SurfaceEvent{Kind: platform.AccessAction, ID: uint64(p.ID), Action: kind, Text: p.Text, From: p.From, To: p.To}
+	return done{}, d.act(p.Window, ev, key)
+}
+
+// Resolve keys against the same frame that receives the action. Another
+// main-thread turn can replace an item while keeping its key.
+func resolveAction(ev *platform.SurfaceEvent, key []byte, tree *platform.AccessTree, keys map[uint64]any) error {
+	if len(key) == 0 {
+		return nil
+	}
+	n := 0
+	for _, node := range tree.Nodes {
+		k, ok := keys[node.ID]
+		if !ok {
+			continue
+		}
+		if b, err := json.Marshal(keyJSON(k)); err == nil && bytes.Equal(b, key) {
+			ev.ID = node.ID
+			n++
+		}
+	}
+	switch {
+	case n == 0:
+		return errorf(codeNoElement, "no element has the key %s", key)
+	case n > 1:
+		return errorf(codeInvalid, "%d elements have the key %s: act on one by its id", n, key)
+	}
+	return nil
 }
 
 // treeJSON is the tree request's answer: the elements of window's last
@@ -392,12 +417,26 @@ func treeJSON(window int, t *platform.AccessTree, keys map[uint64]any) treeResul
 	for _, n := range t.Nodes {
 		j := nodeJSON{
 			ID: nodeID(n.ID), Role: roleName(n.Role), Label: n.Label, Value: n.Value,
-			Placeholder: n.Placeholder, Description: n.Description,
+			Placeholder: n.Placeholder, Description: n.Description, KeyShortcuts: n.KeyShortcuts,
 			Bounds:  rect{n.Bounds.X, n.Bounds.Y, n.Bounds.W, n.Bounds.H},
 			States:  names(uint64(n.States), stateNames[:]),
 			Actions: names(uint64(n.Actions), actionNames[:]),
 			Level:   n.Level, PosInSet: n.PosInSet, SetSize: n.SetSize,
-			WebView: n.WebView != nil,
+			RowCount: n.RowCount, ColCount: n.ColCount, RowIndex: n.RowIndex, ColIndex: n.ColIndex,
+			RowSpan: n.RowSpan, ColSpan: n.ColSpan,
+			Current: n.Current.String(), AutoComplete: n.AutoComplete.String(), WebView: n.WebView != nil,
+			RoleDescription: n.RoleDescription, HasPopup: n.HasPopup.String(),
+		}
+		for _, c := range n.Controls {
+			j.Controls = append(j.Controls, nodeID(c))
+		}
+		for _, d := range n.DescribedBy {
+			j.DescribedBy = append(j.DescribedBy, nodeID(d))
+		}
+		if n.States&platform.AccessInvalid != 0 {
+			for _, m := range n.ErrorMessage {
+				j.ErrorMessage = append(j.ErrorMessage, nodeID(m))
+			}
 		}
 		if n.Parent >= 0 && n.Parent < len(t.Nodes) {
 			j.Parent = nodeID(t.Nodes[n.Parent].ID)
@@ -445,11 +484,46 @@ type nodeJSON struct {
 	Max  *float64 `json:"max,omitempty"`
 	Now  *float64 `json:"now,omitempty"`
 	Step *float64 `json:"step,omitempty"`
+	// KeyShortcuts are the keys that press or focus the element, as
+	// ARIA's aria-keyshortcuts, as the platform's menus write them
+	// ("⌘K" on macOS, "Ctrl+K" elsewhere), separated by spaces.
+	KeyShortcuts string `json:"keyShortcuts,omitempty"`
 	// Selection is a text field's, in runes.
 	Selection *[2]int `json:"selection,omitempty"`
 	Level     int     `json:"level,omitempty"`
 	PosInSet  int     `json:"posInSet,omitempty"`
 	SetSize   int     `json:"setSize,omitempty"`
+	// RowCount and ColCount are how many rows and columns a table or a
+	// grid has, and RowIndex and ColIndex the place of a row or a cell
+	// among them, from 1, as the app gave them (aria-rowcount,
+	// aria-colcount, aria-rowindex, aria-colindex).
+	RowCount int `json:"rowCount,omitempty"`
+	ColCount int `json:"colCount,omitempty"`
+	RowIndex int `json:"rowIndex,omitempty"`
+	ColIndex int `json:"colIndex,omitempty"`
+	// RowSpan and ColSpan are how many rows and columns a cell covers,
+	// when more than one (aria-rowspan, aria-colspan).
+	RowSpan int `json:"rowSpan,omitempty"`
+	ColSpan int `json:"colSpan,omitempty"`
+	// Current is the item the element is the current one of, as ARIA's
+	// aria-current: true, page, step, location, date or time.
+	Current string `json:"current,omitempty"`
+	// AutoComplete is what the suggestions of a text field or a combo
+	// box complete as the user types, as ARIA's aria-autocomplete:
+	// inline, list or both.
+	AutoComplete string `json:"autoComplete,omitempty"`
+	// RoleDescription is what the app calls the element's role, as
+	// ARIA's aria-roledescription; HasPopup the kind of popup it opens,
+	// as aria-haspopup: menu, listbox, tree, grid or dialog; Controls the
+	// elements it controls, as aria-controls.
+	RoleDescription string   `json:"roleDescription,omitempty"`
+	HasPopup        string   `json:"hasPopup,omitempty"`
+	Controls        []nodeID `json:"controls,omitempty"`
+	// DescribedBy are the elements whose text describes the element, as
+	// ARIA's aria-describedby, and ErrorMessage those holding its error
+	// while it is invalid, as aria-errormessage.
+	DescribedBy  []nodeID `json:"describedBy,omitempty"`
+	ErrorMessage []nodeID `json:"errorMessage,omitempty"`
 	// WebView marks the node of a web view's page, whose elements the
 	// tree leaves out.
 	WebView bool `json:"webView,omitempty"`

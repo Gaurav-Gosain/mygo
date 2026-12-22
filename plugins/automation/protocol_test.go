@@ -18,20 +18,24 @@ import (
 	"testing"
 	"time"
 
+	"github.com/egoist/mygo/internal/automationdiscovery"
 	"github.com/egoist/mygo/internal/platform"
 )
 
 // fakeDriver records what requests ask of the app.
 type fakeDriver struct {
-	access *platform.AccessTree
-	keys   map[uint64]any
-	acted  []platform.SurfaceEvent
-	sent   []platform.SurfaceEvent
-	menus  [][]string
-	png    []byte
-	evalFn func(string) (any, error)
-	waited time.Duration
+	access    *platform.AccessTree
+	keys      map[uint64]any
+	beforeAct func()
+	acted     []platform.SurfaceEvent
+	sent      []platform.SurfaceEvent
+	menus     [][]string
+	png       []byte
+	evalFn    func(string) (any, error)
+	waited    time.Duration
 }
+
+func (d *fakeDriver) instance() automationdiscovery.Identity { return automationdiscovery.Identity{} }
 
 func (d *fakeDriver) windows() ([]windowInfo, error) {
 	return []windowInfo{{ID: 1, Title: "Counter", Kind: "content", Bounds: rect{10, 20, 300, 200}, Focused: true, Visible: true}}, nil
@@ -44,7 +48,16 @@ func (d *fakeDriver) tree(window int) (int, *platform.AccessTree, map[uint64]any
 	return 1, d.access, d.keys, nil
 }
 
-func (d *fakeDriver) act(window int, ev platform.SurfaceEvent) error {
+func (d *fakeDriver) act(window int, ev platform.SurfaceEvent, key []byte) error {
+	if d.beforeAct != nil {
+		d.beforeAct()
+	}
+	if err := resolveAction(&ev, key, d.access, d.keys); err != nil {
+		return err
+	}
+	if !slices.ContainsFunc(d.access.Nodes, func(n platform.AccessNode) bool { return n.ID == ev.ID }) {
+		return errorf(codeNoElement, "window %d shows no element %d", window, ev.ID)
+	}
 	d.acted = append(d.acted, ev)
 	return nil
 }
@@ -133,10 +146,10 @@ func TestWindowsRequest(t *testing.T) {
 func testTree() (*platform.AccessTree, map[uint64]any) {
 	t := &platform.AccessTree{Focus: 1 << 60, Nodes: []platform.AccessNode{
 		{ID: 7, Parent: -1, Role: platform.RoleGroup},
-		{ID: 1 << 60, Parent: 0, Role: platform.RoleButton, Label: "Add",
+		{ID: 1 << 60, Parent: 0, Role: platform.RoleButton, Label: "Add", KeyShortcuts: "Ctrl+N",
 			States: platform.AccessFocusable, Actions: platform.ActionPress | platform.ActionFocus,
 			Bounds: platform.RectF{X: 1, Y: 2, W: 30, H: 20}},
-		{ID: 9, Parent: 0, Role: platform.RoleTextField, Value: "hey", SelStart: 3, SelEnd: 3},
+		{ID: 9, Parent: 0, Role: platform.RoleTextField, Value: "hey", SelStart: 3, SelEnd: 3, AutoComplete: platform.AutoCompleteList},
 		{ID: 11, Parent: 0, Role: platform.RoleSlider, Min: 0, Max: 10, Now: 4},
 	}}
 	return t, map[uint64]any{1 << 60: "add", 9: 42}
@@ -155,7 +168,7 @@ func TestTreeRequest(t *testing.T) {
 		t.Errorf("group: %v", group)
 	}
 	// IDs go as strings, which JavaScript's numbers would round.
-	if button["id"] != "1152921504606846976" || button["parent"] != "7" || button["role"] != "button" || button["key"] != "add" || button["label"] != "Add" {
+	if button["id"] != "1152921504606846976" || button["parent"] != "7" || button["role"] != "button" || button["key"] != "add" || button["label"] != "Add" || button["keyShortcuts"] != "Ctrl+N" {
 		t.Errorf("button: %v", button)
 	}
 	if !slices.Equal(button["states"].([]any), []any{"focusable"}) || !slices.Equal(button["actions"].([]any), []any{"press", "focus"}) {
@@ -164,14 +177,46 @@ func TestTreeRequest(t *testing.T) {
 	if b := button["bounds"].(map[string]any); b["x"] != 1.0 || b["height"] != 20.0 {
 		t.Errorf("button's bounds: %v", b)
 	}
-	if field["key"] != 42.0 || field["value"] != "hey" || !slices.Equal(field["selection"].([]any), []any{3.0, 3.0}) {
+	if field["key"] != 42.0 || field["value"] != "hey" || !slices.Equal(field["selection"].([]any), []any{3.0, 3.0}) || field["autoComplete"] != "list" {
 		t.Errorf("text field: %v", field)
 	}
 	if slider["max"] != 10.0 || slider["now"] != 4.0 || slider["min"] != 0.0 {
 		t.Errorf("slider: %v", slider)
 	}
+	if _, ok := field["keyShortcuts"]; ok {
+		t.Errorf("a text field with key shortcuts: %v", field)
+	}
+	if _, ok := button["autoComplete"]; ok {
+		t.Errorf("a button with suggestions: %v", button)
+	}
 	if _, ok := button["min"]; ok {
 		t.Errorf("a button with a range: %v", button)
+	}
+}
+
+// A grid gives its size and its rows and cells their places, as the app
+// gave them, and the columns a cell covers, and says it chooses several
+// rows.
+func TestTreeGrid(t *testing.T) {
+	tree := &platform.AccessTree{Nodes: []platform.AccessNode{
+		{ID: 1, Parent: -1, Role: platform.RoleGrid, Label: "Sheet", RowCount: 10001, ColCount: 5, States: platform.AccessSelectable | platform.AccessMultiselectable},
+		{ID: 2, Parent: 0, Role: platform.RoleRow, RowIndex: 4122},
+		{ID: 3, Parent: 1, Role: platform.RoleCell, Label: "B4121", ColIndex: 2, ColSpan: 2},
+	}}
+	m := do(t, &fakeDriver{access: tree}, `{"id": 1, "method": "tree"}`)
+	nodes := m["result"].(map[string]any)["nodes"].([]any)
+	grid, row, cell := nodes[0].(map[string]any), nodes[1].(map[string]any), nodes[2].(map[string]any)
+	if grid["role"] != "grid" || grid["rowCount"] != 10001.0 || grid["colCount"] != 5.0 || !slices.Contains(grid["states"].([]any), "multiselectable") {
+		t.Errorf("grid: %v", grid)
+	}
+	if row["rowIndex"] != 4122.0 || cell["colIndex"] != 2.0 || cell["colSpan"] != 2.0 {
+		t.Errorf("row %v, cell %v", row, cell)
+	}
+	if _, ok := cell["rowIndex"]; ok {
+		t.Errorf("a cell with a row index of its own: %v", cell)
+	}
+	if _, ok := cell["rowSpan"]; ok {
+		t.Errorf("a cell covering one row with a row span: %v", cell)
 	}
 }
 
@@ -215,6 +260,43 @@ func TestActRequest(t *testing.T) {
 		if m := do(t, d, c.line); errCode(m) != c.code {
 			t.Errorf("%s: error %v, want %s", c.line, m["error"], c.code)
 		}
+	}
+}
+
+// TestActKeysAnyEscape: a key names its element however the client's JSON
+// escapes it.
+func TestActKeysAnyEscape(t *testing.T) {
+	for _, c := range []struct {
+		key  any
+		json string
+	}{
+		{"R&D", `"R&D"`}, {"R&D", `"R\u0026D"`}, {"café", `"café"`}, {"café", `"caf\u00e9"`},
+		{uint64(1<<63 + 1), `9223372036854775809`},
+	} {
+		d := &fakeDriver{
+			access: &platform.AccessTree{Nodes: []platform.AccessNode{{ID: 7, Role: platform.RoleButton, Parent: -1}}},
+			keys:   map[uint64]any{7: c.key},
+		}
+		m := do(t, d, `{"id": 1, "method": "act", "params": {"key": `+c.json+`, "action": "press"}}`)
+		if m["error"] != nil || len(d.acted) != 1 || d.acted[0].ID != 7 {
+			t.Errorf("act on the key %s: error %v, acted %+v", c.json, m["error"], d.acted)
+		}
+	}
+}
+
+func TestActByKeyAfterRebuild(t *testing.T) {
+	tree, keys := testTree()
+	d := &fakeDriver{access: tree, keys: keys}
+	d.beforeAct = func() {
+		d.access = &platform.AccessTree{Nodes: []platform.AccessNode{{ID: 12, Role: platform.RoleButton}}}
+		d.keys = map[uint64]any{12: "add"}
+	}
+	m := do(t, d, `{"id": 1, "method": "act", "params": {"window": 1, "key": "add", "action": "press"}}`)
+	if m["error"] != nil {
+		t.Fatalf("act by key after rebuild: %v", m["error"])
+	}
+	if len(d.acted) != 1 || d.acted[0].ID != 12 || d.acted[0].Action != platform.AccessPress {
+		t.Fatalf("actions = %+v, want one press on node 12", d.acted)
 	}
 }
 
@@ -268,6 +350,8 @@ func TestInputRequest(t *testing.T) {
 		`[{"type": "key", "key": "Hyper+A"}]`,
 		`[{"type": "key", "key": "VolumeUp"}]`,
 		`[{"type": "click", "button": "fourth"}]`,
+		`[{"type": "click", "clicks": 100000}]`,
+		`[{"type": "click", "clicks": 9}]`,
 		`[{"type": "click", "mods": ["fn"]}]`,
 		`[{"type": "text"}]`,
 	} {
@@ -278,6 +362,13 @@ func TestInputRequest(t *testing.T) {
 		if len(d.sent) != n {
 			t.Errorf("%s: sent events before failing", events)
 		}
+	}
+	n := len(d.sent)
+	if m := do(t, d, `{"id": 1, "method": "input", "params": {"events": [{"type": "click", "clicks": 8}]}}`); m["error"] != nil {
+		t.Errorf("clicks 8: %v", m["error"])
+	}
+	if len(d.sent) != n+17 {
+		t.Errorf("clicks 8 sent %d events, want 17 (move plus 8 pairs)", len(d.sent)-n)
 	}
 }
 
@@ -315,10 +406,10 @@ func TestMenuCaptureEvalIdle(t *testing.T) {
 }
 
 func TestNames(t *testing.T) {
-	if len(roleNames) != int(platform.RoleHeading)+1 {
-		t.Errorf("%d role names for %d roles", len(roleNames), platform.RoleHeading+1)
+	if len(roleNames) != int(platform.RoleForm)+1 {
+		t.Errorf("%d role names for %d roles", len(roleNames), platform.RoleForm+1)
 	}
-	if platform.AccessStates(1)<<(len(stateNames)-1) != platform.AccessVertical {
+	if platform.AccessStates(1)<<(len(stateNames)-1) != platform.AccessHorizontal {
 		t.Errorf("%d state names", len(stateNames))
 	}
 	if platform.AccessActions(1)<<(len(actionNames)-1) != platform.ActionExpand {
@@ -403,8 +494,14 @@ func TestStaleSocket(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	l.(*net.UnixListener).SetUnlinkOnClose(false)
-	l.Close()
+	// As an app that ended without closing it.
+	switch l := l.(type) {
+	case *net.UnixListener:
+		l.SetUnlinkOnClose(false)
+		l.Close()
+	case *unlinking:
+		l.UnixListener.Close()
+	}
 	if _, err := os.Lstat(path); err != nil {
 		t.Fatal("no socket left: ", err)
 	}

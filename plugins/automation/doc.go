@@ -14,13 +14,16 @@
 //
 //	import _ "github.com/egoist/mygo/plugins/automation"
 //
-// Then it listens only when the environment variable MYGO_AUTOMATION names
-// the path of a Unix domain socket, which only the user can open, and
-// answers JSON requests on it, one per line:
+// Once ready, a desktop app listens on its own private Unix domain
+// socket. Run mygo-automation list, then mygo-automation open --pid <pid>.
+// To listen on an explicit socket and stay out of discovery, set
+// MYGO_AUTOMATION before launch:
 //
 //	MYGO_AUTOMATION=/tmp/app.sock ./app
 //
 // Builds without the inspector of native UI (-tags mygo_noinspector, as
 // mygo build makes for release) leave the plugin out: it never listens
-// there. See docs/plugins/automation.md for the protocol.
+// there. See docs/plugins/automation.md for the protocol, and for
+// mygo-automation (cmd/mygo-automation), its command line client for
+// agents.
 package automation

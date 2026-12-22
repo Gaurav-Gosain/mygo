@@ -10,6 +10,7 @@ import (
 	"fmt"
 	"io"
 	"io/fs"
+	"maps"
 	"os"
 	"path"
 	"path/filepath"
@@ -98,9 +99,7 @@ type service struct {
 // absolute path to a directory or a file, after resolving its symlinks.
 func New(opts Options) mygo.Plugin {
 	roots := make(map[string]Root, len(opts.Roots))
-	for k, v := range opts.Roots {
-		roots[k] = v
-	}
+	maps.Copy(roots, opts.Roots)
 	opts.Roots = roots
 	if opts.MaxWatchesPerPage == 0 {
 		opts.MaxWatchesPerPage = 8
@@ -308,8 +307,8 @@ func (s *service) root(ctx context.Context, name string) (Root, error) {
 			return Root{}, err
 		}
 		// A directory replaced since setup is another one; a file is
-		// replaced whenever an editor saves it.
-		if known := s.identities[name]; known.IsDir() && !os.SameFile(info, known) {
+		// replaced whenever an editor saves it, but must remain a file.
+		if known := s.identities[name]; info.IsDir() != known.IsDir() || known.IsDir() && !os.SameFile(info, known) {
 			return Root{}, errIO
 		}
 		return root, nil

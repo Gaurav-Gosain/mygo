@@ -14,7 +14,8 @@ import (
 
 // The backends write a shader as a function for the renderers to call,
 // as the files beside testdata/mygo/fragment.go hold, which MYGO_UPDATE_SHADERS
-// writes anew.
+// writes anew, reading what it draws of an instance (InstanceUniform) from
+// the renderer's code, as ui/shader has them.
 func TestFragment(t *testing.T) {
 	src, err := os.ReadFile(filepath.Join("testdata", "mygo", "fragment.go"))
 	if err != nil {
@@ -25,9 +26,9 @@ func TestFragment(t *testing.T) {
 		t.Fatal(err)
 	}
 	for ext, got := range map[string]string{
-		"metal": msl.Fragment(p, "shaderFragment"),
-		"glsl":  glsl.Fragment(p, "shaderFragment", glsl.Options{FlipY: "flipY", FlipRows: "flipRowsOf"}),
-		"hlsl":  hlsl.Fragment(p, "shaderFragment", 2, 6),
+		"metal": msl.Fragment(p, "shaderFragment", shader.InstanceUniform),
+		"glsl":  glsl.Fragment(p, "shaderFragment", glsl.Options{FlipY: "flipY", FlipRows: "flipRowsOf", Instance: shader.InstanceUniform}),
+		"hlsl":  hlsl.Fragment(p, "shaderFragment", 2, 6, shader.InstanceUniform),
 	} {
 		name := filepath.Join("testdata", "mygo", "fragment.expected."+ext)
 		if os.Getenv("MYGO_UPDATE_SHADERS") != "" {
@@ -123,6 +124,36 @@ func Fragment(dst vec4, pos vec2) vec4 {
 		" = (1u) << (l2);",
 		" = (7u) & (~((1u) << (l2)));",
 		" = (1) << (l2);",
+	} {
+		if !strings.Contains(got, want) {
+			t.Errorf("no %q in\n%s", want, got)
+		}
+	}
+}
+
+// A held uint index built from an untyped shift and a multi-assigned uint
+// constant both declare uint temporaries, as GLSL ES requires.
+func TestHeldUintIndex(t *testing.T) {
+	src := `package main
+
+func Fragment(dst vec4, pos vec2) vec4 {
+	var a [8]int
+	u := uint(1)
+	i := uint(0)
+	i, a[(1<<u)+i] = 3, int(pos.x)
+	return vec4(float(i), float(a[2]), float(a[5]), 1)
+}
+`
+	p, err := shader.CompileFragment([]byte(src))
+	if err != nil {
+		t.Fatal(err)
+	}
+	got := glsl.Fragment(p, "shaderFragment", glsl.Options{FlipY: "flipY"})
+	for _, want := range []string{
+		"uint l5 = 0u;",
+		"uint l7 = 0u;",
+		"l5 = 3u;",
+		"l7 = ((1u) << (l3)) + (l4);",
 	} {
 		if !strings.Contains(got, want) {
 			t.Errorf("no %q in\n%s", want, got)

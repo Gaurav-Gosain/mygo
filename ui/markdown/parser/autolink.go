@@ -15,7 +15,7 @@ func isHostChar(s string) bool {
 	if n == 0 || r == utf8.RuneError && n == 1 {
 		return false
 	}
-	if isUnicodeSpace(r) {
+	if unicode.IsSpace(r) {
 		return false
 	}
 	if r < utf8.RuneSelf {
@@ -106,16 +106,17 @@ func (ip *inlineParser) wwwLink() bool {
 		return false
 	}
 	if pos > 0 && strings.IndexByte("*_~(", s[pos-1]) < 0 && !isUnicodeSpaceByte(s[pos-1]) {
-		return false
+		// Beyond ASCII, after a space or punctuation such as “ or （.
+		if r, _ := utf8.DecodeLastRuneInString(s[:pos]); r < utf8.RuneSelf || !isUnicodeSpace(r) && !endsAutolink(r) {
+			return false
+		}
 	}
 	data := s[pos:]
 	end := checkDomain(data, false)
 	if end == 0 {
 		return false
 	}
-	for end < len(data) && !isUnicodeSpaceByte(data[end]) && data[end] != '<' {
-		end++
-	}
+	end = autolinkEnd(data, end)
 	ip.d.steps += end
 	end = autolinkDelim(data, end)
 	if end == 0 {
@@ -124,6 +125,33 @@ func (ip *inlineParser) wwwLink() bool {
 	ip.addAutolink(pos, pos+end, "http://"+data[:end])
 	ip.pos = pos + end
 	return true
+}
+
+// autolinkEnd returns where a link's text starting at data[:end] runs
+// out: at a space, a <, or punctuation beyond ASCII, such as the CJK ，
+// and 。 or curly quotes, which text written without spaces puts right
+// after a link. Letters beyond ASCII, as in IDN hosts and paths, go on.
+func autolinkEnd(data string, end int) int {
+	for end < len(data) && !isUnicodeSpaceByte(data[end]) && data[end] != '<' {
+		if data[end] < utf8.RuneSelf {
+			end++
+			continue
+		}
+		r, n := utf8.DecodeRuneInString(data[end:])
+		if isUnicodeSpace(r) || endsAutolink(r) {
+			break
+		}
+		end += n
+	}
+	return end
+}
+
+// endsAutolink reports whether r, beyond ASCII, ends an extended
+// autolink: any space, line and paragraph separators included, and
+// punctuation but dashes and connectors, which paths such as Wikipedia's
+// use.
+func endsAutolink(r rune) bool {
+	return unicode.IsSpace(r) || unicode.IsPunct(r) && !unicode.In(r, unicode.Pd, unicode.Pc)
 }
 
 func isUnicodeSpaceByte(c byte) bool {
@@ -166,9 +194,7 @@ func (ip *inlineParser) urlLink() bool {
 		return false
 	}
 	end := 3 + n
-	for end < len(data) && !isUnicodeSpaceByte(data[end]) && data[end] != '<' {
-		end++
-	}
+	end = autolinkEnd(data, end)
 	ip.d.steps += end
 	end = autolinkDelim(data, end)
 	if end == 0 {
@@ -244,7 +270,10 @@ func (ip *inlineParser) splitEmails(c int32) {
 
 // findEmail finds the first email address in data, as cmark-gfm does:
 // its bytes, and whether its link needs mailto: (not when written with
-// mailto: or xmpp:).
+// mailto: or xmpp:). Unlike cmark-gfm, whose links GitHub then drops or
+// sends nowhere, the address starts at its mailto: or xmpp: (not with
+// the text before it), needs something before its @, and a second @
+// starts a new one that needs mailto: again.
 func findEmail(data string) (a, b int, mailto, ok bool) {
 	offset := 0
 	for offset < len(data) {
@@ -253,8 +282,8 @@ func findEmail(data string) (a, b int, mailto, ok bool) {
 			return
 		}
 		maxRewind := at
-		auto, xmpp := true, false
 	foundAt:
+		auto, xmpp := true, false
 		base := offset + maxRewind // the @
 		rewind := 0
 		for ; rewind < maxRewind; rewind++ {
@@ -262,14 +291,16 @@ func findEmail(data string) (a, b int, mailto, ok bool) {
 			if isASCIILetter(ch) || isASCIIDigit(ch) || strings.IndexByte(".+-_", ch) >= 0 {
 				continue
 			}
-			if ch == ':' {
-				if validProtocol("mailto:", data, base, rewind) {
+			if ch == ':' && rewind > 0 {
+				if validProtocol("mailto:", data, offset, base, rewind) {
 					auto = false
-					continue
+					rewind += len("mailto:")
+					break
 				}
-				if validProtocol("xmpp:", data, base, rewind) {
+				if validProtocol("xmpp:", data, offset, base, rewind) {
 					auto, xmpp = false, true
-					continue
+					rewind += len("xmpp:")
+					break
 				}
 			}
 			break
@@ -311,11 +342,12 @@ func findEmail(data string) (a, b int, mailto, ok bool) {
 }
 
 // validProtocol reports whether protocol ends rewind bytes before the @
-// at base, after something other than a letter or a digit.
-func validProtocol(protocol, data string, base, rewind int) bool {
+// at base, starts at minStart or after, and follows something other than
+// a letter or a digit.
+func validProtocol(protocol, data string, minStart, base, rewind int) bool {
 	end := base - rewind
 	start := end - len(protocol)
-	if start < 0 || data[start:end] != protocol {
+	if start < minStart || data[start:end] != protocol {
 		return false
 	}
 	if start == 0 {

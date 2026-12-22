@@ -5,14 +5,12 @@ import (
 	"strings"
 	"testing"
 	"time"
-
-	"github.com/egoist/mygo/ui"
 )
 
 // scrolled returns a terminal with 100 lines of history in a Tester, at
 // the bottom, and how to read where its viewport is: its top row, and how
 // far the content is pulled down past it, in DIPs.
-func scrolled(t *testing.T) (*Terminal, *ui.Tester, func() (uint64, float32), float32) {
+func scrolled(t *testing.T) (*Terminal, *tester, func() (uint64, float32), float32) {
 	t.Helper()
 	loadLib(t)
 	term, err := New(Options{Conn: newPipe()})
@@ -20,7 +18,7 @@ func scrolled(t *testing.T) (*Terminal, *ui.Tester, func() (uint64, float32), fl
 		t.Fatal(err)
 	}
 	t.Cleanup(func() { term.Close() })
-	tt := ui.NewTester(func(c *ui.Context) { View(c, term).Fill().AutoFocus() }, 400, 200)
+	tt := newTester(func() { show(term) }, 400, 200)
 	var b strings.Builder
 	for i := range 100 {
 		b.WriteString("line " + itoa(i) + "\r\n")
@@ -179,14 +177,14 @@ func pulledPaint(t *testing.T, rows float32) {
 	built := func() (int, int) {
 		term.mu.Lock()
 		defer term.mu.Unlock()
-		return term.v.rowsBuilt, term.v.paints
+		return term.v.built, term.v.painted
 	}
 	for i := range 3 {
 		rows, paints := built()
-		tt.Advance(blinkPeriod) // the cursor blinks: a paint, nothing else
+		tt.Advance(blinkPeriod) // the cursor blinks: its row paints, nothing else
 		r, p := built()
-		if p == paints {
-			t.Fatalf("no paint in a blink period")
+		if n := p - paints; n >= len(term.v.lines) {
+			t.Errorf("blink %d at rest while pulled painted %d rows: every row again", i, n)
 		}
 		term.mu.Lock()
 		pulled, above := term.v.pull, term.v.aboveOK

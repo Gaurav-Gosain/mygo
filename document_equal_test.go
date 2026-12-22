@@ -52,11 +52,48 @@ func TestDocumentEqualReadsDocument(t *testing.T) {
 	doc.Set("four")
 	doc.Set("three")
 	close(release)
-	if err := <-done; err != nil {
+	if err := wait.For(t, "the save to end", done); err != nil {
 		t.Fatal(err)
 	}
 	if doc.IsEdited() {
 		t.Error("saved what Equal finds the content to be, and still edited")
+	}
+}
+
+func TestDocumentSetDiscardsStaleEqual(t *testing.T) {
+	entered := make(chan struct{})
+	release := make(chan struct{})
+	ds := testDocs(t, DocumentsOptions[string]{
+		Autosave: AutosaveOff,
+		Equal: func(a, b string) bool {
+			if a == "one" && b == "one" {
+				close(entered)
+				<-release
+			}
+			return a == b
+		},
+	})
+	path := writeTemp(t, "stale-equal.txt", "one")
+	doc, err := ds.Open(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	done := make(chan struct{})
+	go func() {
+		doc.Set("one")
+		close(done)
+	}()
+	<-entered
+	doc.Set("two")
+	close(release)
+	<-done
+
+	if got := doc.Content(); got != "two" {
+		t.Fatalf("content = %q, want two", got)
+	}
+	if !doc.IsEdited() {
+		t.Fatal("the newer edit was marked saved by an older Equal result")
 	}
 }
 

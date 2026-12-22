@@ -5,38 +5,65 @@ package automation
 import (
 	"errors"
 	"fmt"
+	"net"
 	"os"
+	"runtime"
 	"time"
 
 	"github.com/egoist/mygo"
+	"github.com/egoist/mygo/internal/automationdiscovery"
 	"github.com/egoist/mygo/internal/platform"
 	"github.com/egoist/mygo/internal/surface"
 )
 
-// init listens on the socket MYGO_AUTOMATION names, if any, before any
-// window opens, so that the content of every window of native UI comes to
-// the plugin as it attaches.
+const desktop = runtime.GOOS == "darwin" || runtime.GOOS == "linux" || runtime.GOOS == "windows"
+
+// Attach before any ready callback can open a window. A process that
+// never runs the app leaves neither a socket nor a discovery record.
 func init() {
-	path := os.Getenv("MYGO_AUTOMATION")
-	if path == "" {
+	if !desktop && runtime.GOOS != "android" && os.Getenv("MYGO_AUTOMATION") == "" {
 		return
 	}
-	l, err := listen(path)
+	a := newApp()
+	surface.Automate = a.attached
+	mygo.App.WhenReady(func() {
+		// Listen on the next turn so the app's own WhenReady callbacks
+		// finish creating initial windows before clients can connect.
+		mygo.App.WhenReady(func() {
+			// Read the address after main's checks. Android's host also
+			// sets the environment only after the library loads.
+			if path := os.Getenv("MYGO_AUTOMATION"); path != "" || desktop {
+				a.listen(path)
+			}
+		})
+	})
+}
+
+func newApp() *app {
+	return &app{targets: map[*mygo.Window]target{}}
+}
+
+// listen serves an explicit socket, or advertises a desktop instance.
+func (a *app) listen(path string) bool {
+	var l net.Listener
+	var err error
+	if desktop && path == "" {
+		l, err = a.discover()
+	} else {
+		l, err = listen(path)
+	}
 	if err != nil {
 		fmt.Fprintln(os.Stderr, "mygo: automation:", err)
-		return
+		return false
 	}
-	a := &app{ready: make(chan struct{}), targets: map[*mygo.Window]target{}}
-	surface.Automate = a.attached
-	mygo.App.WhenReady(func() { close(a.ready) })
 	mygo.App.OnQuit(func() { l.Close() })
 	go serve(l, a)
+	return true
 }
 
 // app drives the running app's windows.
 type app struct {
-	// ready is closed once the app has launched: requests wait for it.
-	ready chan struct{}
+	identity automationdiscovery.Identity
 	// targets are the windows of native UI, by window. Main thread only.
 	targets map[*mygo.Window]target
 }
@@ -58,14 +85,15 @@ func (a *app) attached(conn *surface.Conn, content surface.Automated) {
 	}
 	if w, ok := conn.Window.(*mygo.Window); ok {
 		a.targets[w] = target{conn, content}
+		// A closed window's content goes, with what it showed (#1281).
+		w.OnClosed(func() { delete(a.targets, w) })
 	}
 }
 
 var errQuit = errors.New("the app quit")
 
-// onMain runs fn on the main thread, once the app has launched.
+// onMain runs fn on the main thread unless the app has quit.
 func (a *app) onMain(fn func()) error {
-	<-a.ready
 	ran := false
 	mygo.RunOnMain(func() {
 		fn()
@@ -80,7 +108,6 @@ func (a *app) onMain(fn func()) error {
 // window returns the window of the ID, or for 0 the focused window, else
 // the first.
 func (a *app) window(id int) (*mygo.Window, error) {
-	<-a.ready
 	if id != 0 {
 		if w := mygo.WindowByID(id); w != nil && !w.IsDestroyed() {
 			return w, nil
@@ -120,6 +147,9 @@ func (a *app) content(id int, fn func(w *mygo.Window, t target) error) error {
 	return ferr
 }
 
+// instance answers without the UI thread, even if that thread is busy.
+func (a *app) instance() automationdiscovery.Identity { return a.identity }
+
 func (a *app) windows() ([]windowInfo, error) {
 	var out []windowInfo
 	err := a.onMain(func() {
@@ -147,9 +177,12 @@ func rectOf(r mygo.Rectangle) rect {
 	return rect{float64(r.X), float64(r.Y), float64(r.Width), float64(r.Height)}
 }
 
+// tree reads the elements the window shows: in a window out of sight, of
+// the frame waiting to build (Automated.Settle), built first.
 func (a *app) tree(id int) (window int, tree *platform.AccessTree, keys map[uint64]any, err error) {
 	err = a.content(id, func(w *mygo.Window, t target) error {
 		window = w.ID()
+		t.content.Settle()
 		tree, keys = t.content.AutomationTree()
 		return nil
 	})
@@ -157,13 +190,19 @@ func (a *app) tree(id int) (window int, tree *platform.AccessTree, keys map[uint
 }
 
 // act gives the content an action of assistive technology, as the
-// backend gives it those of the system's.
-func (a *app) act(id int, ev platform.SurfaceEvent) error {
+// backend gives it those of the system's. In a window out of sight, the
+// frame that takes it builds at once (Automated.Settle).
+func (a *app) act(id int, ev platform.SurfaceEvent, key []byte) error {
 	return a.content(id, func(w *mygo.Window, t target) error {
-		tree, _ := t.content.AutomationTree()
+		t.content.Settle()
+		tree, keys := t.content.AutomationTree()
+		if err := resolveAction(&ev, key, tree, keys); err != nil {
+			return err
+		}
 		for _, n := range tree.Nodes {
 			if n.ID == ev.ID {
 				t.conn.Event(ev)
+				t.content.Settle()
 				return nil
 			}
 		}
@@ -171,12 +210,14 @@ func (a *app) act(id int, ev platform.SurfaceEvent) error {
 	})
 }
 
-// input gives the content events, as the backend gives it the system's.
+// input gives the content events, as the backend gives it the system's,
+// and in a window out of sight builds the frame that takes them.
 func (a *app) input(id int, evs []platform.SurfaceEvent) error {
 	return a.content(id, func(w *mygo.Window, t target) error {
 		for _, ev := range evs {
 			t.conn.Event(ev)
 		}
+		t.content.Settle()
 		return nil
 	})
 }
@@ -191,8 +232,7 @@ func (a *app) menu(id int, path []string) error {
 		return err
 	}
 	if merr != nil {
-		var e *Error
-		if !errors.As(merr, &e) {
+		if _, ok := errors.AsType[*Error](merr); !ok {
 			merr = errorf(codeFailed, "%v", merr)
 		}
 	}
@@ -246,6 +286,7 @@ func (a *app) idle(id int, timeout time.Duration) error {
 	for {
 		pending := false
 		err := a.content(id, func(_ *mygo.Window, t target) error {
+			t.content.Settle()
 			pending = t.content.FramePending()
 			return nil
 		})

@@ -383,7 +383,7 @@ func TestBaselineShift(t *testing.T) {
 	}
 	// Decorations follow the span.
 	under := func(l *Layout, i int) float32 {
-		st := s.Decorate(l, 0, i, i+1, 0, 0, 1, Underline, 0)
+		st := s.Decorate(l, 0, i, i+1, 0, 0, 1, Underline, LineStyle{})
 		if len(st) == 0 {
 			t.Fatalf("no underline of glyph %d", i)
 		}
@@ -399,5 +399,113 @@ func TestBaselineShift(t *testing.T) {
 	obj := s.Layout(Params{Text: "a\uFFFC", Style: Style{Size: 16}, Spans: EncodeSpans([]Span{{End: 1}, {End: 2, ObjectWidth: 5, ObjectHeight: 30, BaselineShift: 10}})})
 	if obj.Lines[0].Ascent < 40 {
 		t.Errorf("a raised object leaves an ascent of %v", obj.Lines[0].Ascent)
+	}
+}
+
+// TestBalance wraps a paragraph in as many lines as it takes, at the
+// narrowest width that keeps them as many, aligned within the width: no
+// word alone on the last line.
+func TestBalance(t *testing.T) {
+	s := breakSystem(0)
+	p := Params{Text: "aaa bbb ccc ddd e", Style: Style{Size: 10}, Width: 160}
+	if l := s.Layout(p); len(l.Lines) != 2 || lineText(l, 1) != "e" {
+		t.Fatalf("unbalanced, %d lines, the last %q", len(l.Lines), lineText(l, len(l.Lines)-1))
+	}
+	p.Balance = true
+	l := s.Layout(p)
+	if len(l.Lines) != 2 || lineText(l, 0) != "aaa bbb " || lineText(l, 1) != "ccc ddd e" {
+		t.Fatalf("balanced, %d lines: %q, %q", len(l.Lines), lineText(l, 0), lineText(l, len(l.Lines)-1))
+	}
+	if l.Lines[0].Width != 70 || l.Lines[1].Width != 90 || l.Width != 90 {
+		t.Errorf("balanced, the lines are %v and %v wide, the text %v", l.Lines[0].Width, l.Lines[1].Width, l.Width)
+	}
+	// Laid out once, and kept: a frame laying it out again finds it.
+	made := s.LayoutsMade()
+	if s.Layout(p) != l || s.LayoutsMade() != made {
+		t.Error("the balanced layout was made again")
+	}
+	// Aligned within the width, each paragraph balanced on its own.
+	p.Text, p.Align = "aaa bbb ccc ddd e\naa bb", Center
+	l = s.Layout(p)
+	if len(l.Lines) != 3 || l.Lines[0].X != 45 || l.Lines[1].X != 35 || lineText(l, 2) != "aa bb" || l.Lines[2].X != 55 {
+		t.Errorf("centered, %d lines at %v, %v, %v", len(l.Lines), l.Lines[0].X, l.Lines[1].X, l.Lines[len(l.Lines)-1].X)
+	}
+	// A line it fits on, it keeps.
+	if l := s.Layout(Params{Text: "aaa bbb", Style: Style{Size: 10}, Width: 160, Balance: true}); len(l.Lines) != 1 || l.Width != 70 {
+		t.Errorf("one line: %d lines, %v wide", len(l.Lines), l.Width)
+	}
+	// Three lines of about the same length, rather than two full ones
+	// and a short one.
+	p = Params{Text: "aaa bbb ccc ddd eee fff g", Style: Style{Size: 10}, Width: 120, Balance: true}
+	l = s.Layout(p)
+	if len(l.Lines) != 3 || lineText(l, 0) != "aaa bbb " || lineText(l, 1) != "ccc ddd " || lineText(l, 2) != "eee fff g" {
+		t.Errorf("three lines: %q", []string{lineText(l, 0), lineText(l, 1), lineText(l, len(l.Lines)-1)})
+	}
+	// MaxLines cutting the paragraph, it wraps as without Balance.
+	p = Params{Text: "aaa bbb ccc ddd e", Style: Style{Size: 10}, Width: 160, MaxLines: 1, Balance: true}
+	if l := s.Layout(p); len(l.Lines) != 1 || !l.Truncated || !strings.HasPrefix(lineText(l, 0), "aaa bbb ccc") {
+		t.Errorf("cut to a line: %d lines, %q", len(l.Lines), lineText(l, 0))
+	}
+	// Without a width, nothing wraps.
+	if l := s.Layout(Params{Text: "aaa bbb ccc ddd e", Style: Style{Size: 10}, Balance: true}); len(l.Lines) != 1 {
+		t.Errorf("without a width, %d lines", len(l.Lines))
+	}
+}
+
+// A text laid out before After, as a piece of a paragraph, ends its last
+// line as wrapped there: justified, with the hyphen of a soft hyphen it
+// breaks at, and, with the system's engine, as one layout of the whole
+// paragraph has it, as Pango's hyphen ending a word broken within it.
+func TestAfter(t *testing.T) {
+	s := breakSystem(5)
+	p := Params{Text: "aaa bbb ", After: "ccc ddd", Style: Style{Size: 10}, Width: 100, Justify: true}
+	l := s.Layout(p)
+	if len(l.Lines) != 1 || l.Lines[0].Width != 100 {
+		t.Errorf("before After, the last line is %d of %d lines, %v wide", l.Lines[0].End, len(l.Lines), l.Lines[0].Width)
+	}
+	if string(l.Runes) != "aaa bbb " || l.Lines[0].End != 8 {
+		t.Errorf("the layout holds %q, its line to %d", string(l.Runes), l.Lines[0].End)
+	}
+	p.After = ""
+	if l := s.Layout(p); l.Lines[0].Width != 70 {
+		t.Errorf("without After, the last line is %v wide", l.Lines[0].Width)
+	}
+	// A line taking runes of After lays the text out without it.
+	p.Text, p.After = "aaa bb", "b ccc"
+	if l := s.Layout(p); len(l.Lines) != 1 || l.Lines[0].Width != 60 {
+		t.Errorf("before a word it ends within, the line is %v wide", l.Lines[0].Width)
+	}
+	// A soft hyphen ending the text shows where its line breaks.
+	hyphen := func(p Params) float32 {
+		l := s.Layout(p)
+		var w float32
+		for _, g := range glyphsOf(l.Lines[len(l.Lines)-1], 9) {
+			w += g.Advance
+		}
+		return w
+	}
+	p = Params{Text: "aaa bbbbb\u00AD", After: "ccccc", Style: Style{Size: 10}, Width: 100}
+	if w := hyphen(p); w != 10 {
+		t.Errorf("the soft hyphen ending the text before After is %v wide", w)
+	}
+	if p.After = ""; hyphen(p) != 0 {
+		t.Errorf("the soft hyphen ending the text is %v wide", hyphen(p))
+	}
+
+	// The system's engine: the piece's lines are the whole's.
+	sys := Shared()
+	whole := []rune(strings.Repeat("unbreakable", 60) + " " + strings.Repeat("The quick brown fox jumps over the lazy dog. ", 8))
+	wl := sys.Layout(Params{Text: string(whole), Style: Style{Size: 13}, Width: 200})
+	for k := 1; k < len(wl.Lines); k++ {
+		b := wl.Lines[k].Start
+		pl := sys.Layout(Params{Text: string(whole[:b]), After: string(whole[b:min(b+64, len(whole))]), Style: Style{Size: 13}, Width: 200})
+		if len(pl.Lines) != k {
+			t.Fatalf("before rune %d, %d lines, %d in one layout", b, len(pl.Lines), k)
+		}
+		a, w := pl.Lines[k-1], wl.Lines[k-1]
+		if a.Start != w.Start || a.End != w.End || a.Width != w.Width || len(a.Glyphs) != len(w.Glyphs) {
+			t.Fatalf("before rune %d, the last line is %d-%d %v wide in %d glyphs, %d-%d %v wide in %d in one layout",
+				b, a.Start, a.End, a.Width, len(a.Glyphs), w.Start, w.End, w.Width, len(w.Glyphs))
+		}
 	}
 }

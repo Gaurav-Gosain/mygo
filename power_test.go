@@ -3,6 +3,7 @@
 package mygo
 
 import (
+	"errors"
 	"testing"
 	"time"
 
@@ -41,6 +42,19 @@ func TestPower(t *testing.T) {
 	release() // once
 	if n := onMainValue(func() int { return fb.Awake }); n != 0 {
 		t.Errorf("awake after release = %d", n)
+	}
+
+	release = Power.KeepRunning("serving")
+	if n := onMainValue(func() int { return fb.Running }); n != 1 {
+		t.Errorf("running = %d", n)
+	}
+	if n := onMainValue(func() int { return fb.Awake }); n != 0 {
+		t.Errorf("KeepRunning kept the computer awake (%d)", n)
+	}
+	release()
+	release() // once
+	if n := onMainValue(func() int { return fb.Running }); n != 0 {
+		t.Errorf("running after release = %d", n)
 	}
 	if Power.IsOnBattery() || Power.IdleTime() != 42*time.Second {
 		t.Error("IsOnBattery or IdleTime")
@@ -86,14 +100,14 @@ func TestDockMenuAndRelaunch(t *testing.T) {
 		canceled <- struct{}{}
 	})
 	defer off()
-	App.Relaunch()
+	App.Relaunch("--after-restart")
 	select {
 	case <-canceled:
 	case <-time.After(wait.Guard):
 		t.Fatal("Relaunch did not start quitting")
 	}
-	if onMainValue(func() bool { return App.relaunch }) {
-		t.Error("a canceled relaunch is still pending")
+	if onMainValue(func() bool { return App.relaunch || App.relaunchArgs != nil }) {
+		t.Error("a canceled relaunch is still pending, or its arguments")
 	}
 }
 
@@ -130,5 +144,24 @@ func TestClearBrowsingDataFake(t *testing.T) {
 	}
 	if onMainValue(func() int { return fb.Cleared }) != before+1 {
 		t.Error("the backend did not clear")
+	}
+}
+
+// After the event loop has stopped, ClearBrowsingData fails with
+// errLoopStopped instead of waiting forever for work the loop dropped,
+// as Session.ClearData and the dialogs do.
+func TestClearBrowsingDataAfterShutdown(t *testing.T) {
+	loop.mu.Lock()
+	loop.closed = true
+	loop.mu.Unlock()
+	defer func() {
+		loop.mu.Lock()
+		loop.closed = false
+		loop.mu.Unlock()
+	}()
+	done := make(chan error, 1)
+	go func() { done <- App.ClearBrowsingData() }()
+	if err := wait.For(t, "ClearBrowsingData to return", done); !errors.Is(err, errLoopStopped) {
+		t.Errorf("ClearBrowsingData after shutdown = %v, want %v", err, errLoopStopped)
 	}
 }

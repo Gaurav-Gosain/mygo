@@ -29,7 +29,7 @@ struct Inst {
 	float4 clipRadii : CLIPR;
 	float4 transform0 : TRANSFORM0;
 	float4 transform1 : TRANSFORM1;
-	float4 transform2 : TRANSFORM2; // the projective row's g and h
+	float4 transform2 : TRANSFORM2; // the projective row's g and h, and 1 where its constant is -1
 	float4 params : PARAMS; // kind, dashed or grayscale, sigma or paint, opacity
 };
 
@@ -55,7 +55,7 @@ struct VSOut {
 // frameH returns the frame point of local p, in homogeneous coordinates.
 float3 frameH(Inst i, float2 p) {
 	return float3(dot(i.transform0.xyz, float3(p, 1)), dot(i.transform1.xyz, float3(p, 1)),
-				  dot(float3(i.transform2.xy, 1), float3(p, 1)));
+				  dot(float3(i.transform2.xy, 1 - 2 * i.transform2.z), float3(p, 1)));
 }
 
 VSOut vs(uint vid : SV_VertexID, Inst i) {
@@ -97,6 +97,15 @@ VSOut vs(uint vid : SV_VertexID, Inst i) {
 	o.transform0 = i.transform0;
 	o.transform1 = i.transform1;
 	o.transform2 = i.transform2;
+	// A square clip holding the whole quad, and what a fragment's pixel
+	// reaches beyond it, covers its fragments by 1: none computes that (3),
+	// as the shaders of the classes decide (classvs), so that an instance
+	// draws the same pixels whichever shader its batch draws with. Computed,
+	// the coverage can come out a unit in the last place below 1.
+	if (kind < 5.5 && i.transform0.w < 0.5 && i.transform1.w < 0.5 && !any(i.clipRadii) && all(i.clip.xy <= r.xy - 1) &&
+		all(i.clip.xy + i.clip.zw >= r.xy + r.zw + 1)) {
+		o.transform1.w = 3;
+	}
 	return o;
 }
 
@@ -150,7 +159,7 @@ Frame frameOf(VSOut v) {
 	// local one, which the affine map moves linearly: Direct3D 10's shaders
 	// pass on 16 values at most.
 	f.s = f.persp ? v.pos.xy : float2(dot(v.transform0.xyz, float3(v.pt.xy, 1)), dot(v.transform1.xyz, float3(v.pt.xy, 1)));
-	float3 r0 = v.transform0.xyz, r1 = v.transform1.xyz, r2 = float3(v.transform2.xy, 1);
+	float3 r0 = v.transform0.xyz, r1 = v.transform1.xyz, r2 = float3(v.transform2.xy, 1 - 2 * v.transform2.z);
 	f.c0 = cross(r1, r2);
 	f.c1 = cross(r2, r0);
 	f.c2 = cross(r0, r1);
@@ -201,6 +210,8 @@ float localCoverage(float2 p, float4 rect, float4 radii, float affine, Frame fr)
 float clipCoverage(VSOut i) {
 	Frame fr = frameOf(i);
 	float2 world = fr.s;
+	if (i.transform1.w > 2.5)
+		return 1;
 	if (i.transform1.w < 0.5)
 		return rectCoverage(world, i.clip, i.clipRadii);
 	if (i.transform1.w > 1.5)
@@ -216,6 +227,28 @@ float4 sampleLocal(Texture2D t, float2 uv, float4 src, float affine) {
 		uv = clamp(uv, src.xy + halfPixel, src.zw - halfPixel);
 	}
 	return t.Sample(samp, uv);
+}
+
+// sampleGlyphArea averages the mask over the frame pixel for an
+// axis-aligned scale. Outside the glyph's atlas rectangle is transparent.
+float4 sampleGlyphArea(Texture2D t, float2 uv, float4 src, float2 dtex) {
+	uint w, h;
+	t.GetDimensions(w, h);
+	float2 size = float2(w, h);
+	float2 span = dtex * size;
+	float2 lo = uv * size - span * 0.5;
+	float2 hi = lo + span;
+	int2 start = int2(floor(lo));
+	int2 first = int2(round(src.xy * size));
+	int2 last = int2(round(src.zw * size)) - 1;
+	float4 sum = 0;
+	[unroll] for (int y = 0; y < 3; y++) [unroll] for (int x = 0; x < 3; x++) {
+		int2 q = start + int2(x, y);
+		float2 overlap = max(0, min(hi, float2(q) + 1) - max(lo, float2(q)));
+		if (all(q >= first) && all(q <= last))
+			sum += t.Load(int3(q, 0)) * overlap.x * overlap.y;
+	}
+	return sum / (span.x * span.y);
 }
 
 // sampleImage samples an image held inside src, which is reversed along
@@ -260,6 +293,38 @@ float textCoverage(float a, float3 c, float contrast, float boost, float4 g) {
 // What follows is the renderer's own; effects (effect.hlsl) take what is
 // above.
 #ifndef EFFECT
+
+// The chroma of an image that is a frame of video in NV12, whose luma
+// imageTex holds (gpu.ImageYUV).
+Texture2D chromaTex : register(t11);
+
+// chromaScale is what scales coordinates of the luma to those of the
+// chroma, which covers twice its size in luma: a column or row more than
+// an odd size has.
+float2 chromaScale() {
+	uint lw, lh, cw, ch;
+	imageTex.GetDimensions(lw, lh);
+	chromaTex.GetDimensions(cw, ch);
+	return float2(lw, lh) / (2 * float2(cw, ch));
+}
+
+// yuvToRGB converts the samples of a frame of video in YCbCr to RGB, as
+// scene.YUVMatrix.YUVToRGB does: m is the matrix, 0 to 2 for BT.601, 709
+// and 2020 in the limited range, plus 3 for the full range.
+float3 yuvToRGB(float y, float2 c, float m) {
+	float full = m > 2.5 ? 1 : 0;
+	float std = m - 3 * full;
+	float2 k = std < 0.5 ? float2(0.299, 0.114) : std < 1.5 ? float2(0.2126, 0.0722) : float2(0.2627, 0.0593);
+	c -= 128.0 / 255.0;
+	if (full < 0.5) {
+		y = (y - 16.0 / 255.0) * (255.0 / 219.0);
+		c *= 255.0 / 224.0;
+	}
+	float r = y + 2 * (1 - k.x) * c.y;
+	float b = y + 2 * (1 - k.y) * c.x;
+	float g = (y - k.x * r - k.y * b) / (1 - k.x - k.y);
+	return saturate(float3(r, g, b));
+}
 
 // subpixelCoverage does the same for each subpixel of a subpixel glyph.
 float3 subpixelCoverage(float3 a, float3 c, float contrast, float boost, float4 g) {
@@ -468,6 +533,9 @@ PSOut ps(VSOut i) {
 	float kind = i.params.x;
 	float4 res;
 	float glyphCov = i.transform0.w > 0.5 ? localCoverage(i.pt.xy, i.rect, float4(0, 0, 0, 0), 1, fr) : 1;
+	float2 scale = abs(float2(i.transform0.x, i.transform1.y));
+	bool glyphArea = i.transform0.w > 0.5 && !fr.persp && i.transform0.y == 0 && i.transform1.x == 0 &&
+					 any(scale != 1) && all(scale >= 1.0 / 1.1) && all(scale <= 1.0 / 0.995);
 	if (kind < 0.5) {
 		float outer = localCoverage(i.pt.xy, i.rect, i.radii, i.transform0.w, fr);
 		// params.y: 1 dashes the border, 2 paints it with the gradient (the
@@ -508,25 +576,39 @@ PSOut ps(VSOut i) {
 		res = premul(i.color) * s;
 	} else if (kind < 2.5) {
 		float4 c = paint(i.pt.xy, i.params.z, i.rect, i.color, i.color2, i.grad);
-		res = c *
-			  textCoverage(sampleLocal(maskTex, i.pt.zw, i.widths, i.transform0.w).r, unpremul(c), i.inner.x,
-						   i.inner.y, i.radii) *
-			  glyphCov;
+		float cov = glyphArea ? sampleGlyphArea(maskTex, i.pt.zw, i.widths, dtex).r
+							  : sampleLocal(maskTex, i.pt.zw, i.widths, i.transform0.w).r;
+		res = c * textCoverage(cov, unpremul(c), i.inner.x, i.inner.y, i.radii) * (glyphArea ? 1 : glyphCov);
 	} else if (kind < 3.5) {
 		res = sampleLocal(colorTex, i.pt.zw, i.widths, i.transform0.w) * i.color.a * glyphCov;
 	} else if (kind < 4.5) {
-		res = sampleImage(imageTex, i.pt.zw, i.widths, i.params.z, dtex);
-		if (i.params.y > 0.5) {
-			res.rgb = dot(res.rgb, float3(0.2126, 0.7152, 0.0722));
+		if (i.params.y > 1.5) {
+			// A frame of video: its luma and its chroma, converted.
+			float code = i.params.y - 2;
+			float gray = code > 7.5 ? 1 : 0;
+			float2 cs = chromaScale();
+			res = float4(yuvToRGB(sampleImage(imageTex, i.pt.zw, i.widths, i.params.z, dtex).r,
+								  sampleImage(chromaTex, i.pt.zw * cs, i.widths * cs.xyxy, i.params.z, dtex * cs).rg,
+								  code - 8 * gray),
+						 1);
+			if (gray > 0.5) {
+				res.rgb = dot(res.rgb, float3(0.2126, 0.7152, 0.0722));
+			}
+		} else {
+			res = sampleImage(imageTex, i.pt.zw, i.widths, i.params.z, dtex);
+			if (i.params.y > 0.5) {
+				res.rgb = dot(res.rgb, float3(0.2126, 0.7152, 0.0722));
+			}
 		}
 		res = tint(res, i.color) * localCoverage(i.pt.xy, i.rect, i.radii, i.transform0.w, fr);
 	} else {
 		float4 c = paint(i.pt.xy, i.params.z, i.rect, i.color, i.color2, i.grad);
 		float3 straight = unpremul(c);
 		if (i.transform0.w > 0.5) {
-			float3 rgb = sampleLocal(colorTex, i.pt.zw, i.widths, 1).rgb;
+			float3 rgb = glyphArea ? sampleGlyphArea(colorTex, i.pt.zw, i.widths, dtex).rgb
+								   : sampleLocal(colorTex, i.pt.zw, i.widths, 1).rgb;
 			res = c * textCoverage((rgb.r + rgb.g + rgb.b) / 3, straight, i.inner.x, i.inner.y, i.radii) *
-				  glyphCov;
+				  (glyphArea ? 1 : glyphCov);
 			PSOut gray;
 			gray.color = res * clipCoverage(i) * i.params.w;
 			gray.alpha = gray.color.aaaa;

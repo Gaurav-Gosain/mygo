@@ -14,6 +14,10 @@ engine and the `Key`s the app gave elements. [ui.Tester](../ui/testing.md)
 remains the way to test a view inside `go test`; this plugin is for the
 built app, from outside.
 
+Clients speak [the protocol](#the-protocol) themselves, or run
+[`mygo-automation`](#the-command-line-mygo-automation), its command line
+client for agents.
+
 ## Turning it on
 
 An app opts in by importing the package. Keep it out of the app's
@@ -32,8 +36,28 @@ go build -tags e2e -o app .
 MYGO_AUTOMATION=/tmp/app.sock ./app
 ```
 
-It listens only when `MYGO_AUTOMATION` names the path of the socket, and
-does nothing otherwise. Builds without the inspector of native UI leave
+On desktops, leave `MYGO_AUTOMATION` unset to find the app later, even
+if you opened it by double-clicking. An explicit address as above keeps
+the app out of discovery.
+
+```sh
+./app &
+mygo-automation list
+mygo-automation open --pid 1234 --session work # use the PID from list
+mygo-automation windows --session work
+```
+
+`list` shows the PID, app name, working directory, executable and start
+time of each running instance. `list --json` prints an array with fields
+`pid`, `name`, `cwd`, `executable` and `started` (UTC). Pick one with
+`open --pid`, or use `open --socket` for an explicit address. With neither
+flag, `open` reads `MYGO_AUTOMATION`. Each session keeps the socket of the
+launch it opened, even if another process later takes its PID.
+
+The plugin starts listening once the app is ready
+(`App.WhenReady`), so a process that never runs the app, or `main`'s own
+checks before `App.Run`, leave no socket behind; windows opened before
+that are still reached. Builds without the inspector of native UI leave
 it out, as they do the inspector: `go build -tags mygo_noinspector` and
 the release builds of `mygo build`, unless `-debug` or
 `MYGO_INSPECTOR=1` keeps the inspector. Such a build that
@@ -42,6 +66,35 @@ imports it ignores `MYGO_AUTOMATION`, and says so on its standard error.
 A socket left at the path by an app that ended without closing it is
 replaced; one that another app listens on is not, nor a file that is no
 socket. The app removes its socket when it quits.
+
+To run the built binary in CI without a display server, call
+`apptest.Install` before `App.Run` in the same build-tagged file (see
+[Testing](../native.md#testing)): `App.Run` then runs on the fake desktop,
+pumping events and drawing requested frames at 60 Hz until the app quits.
+
+
+## On phones
+
+The same protocol drives an app in a simulator or on a device, so that a test
+written once runs on all of them. Release builds leave the plugin out, so the
+import needs no tag.
+
+The iOS simulator shares the Mac's files, and takes the variable through `simctl`:
+
+```sh
+SIMCTL_CHILD_MYGO_AUTOMATION=/tmp/app.sock xcrun simctl launch booted com.example.app
+```
+
+An app's files on Android are out of adb's reach: name a socket in the abstract
+namespace, with `@`, and forward a port to it. The debug build takes the
+environment with its launch:
+
+```sh
+adb shell "am start -n com.example.app/dev.mygo.MyGoActivity --es mygo.env 'MYGO_AUTOMATION=@app'"
+adb forward tcp:9000 localabstract:app
+```
+
+A device on a cable takes a port, `MYGO_AUTOMATION=tcp::9000` through `devicectl device process launch --environment-variables`, at the address of its tunnel (`devicectl device info details`), which `mygo-automation open --socket 'tcp:[<address>]:9000'` reaches, as it does `tcp:localhost:9000` through `adb forward`. Anyone on the phone's networks can reach that port, so use it where you trust them. Input events take `"touch": true` to act as a finger's.
 
 ## The protocol
 
@@ -74,12 +127,14 @@ connections.
 | `timeout` | `idle` gave up after its `timeout`. |
 | `failed` | The app could not do it, as a script that threw. |
 
-Every method but `windows` takes a `window`, the ID `windows` lists; left
-out, it is the focused window, else the first. Coordinates and sizes are
+Every method except `instance` and `windows` takes a `window`, the ID
+`windows` lists. The default is the focused window or, if none has focus,
+the first. Coordinates and sizes are
 in DIPs, relative to the window's content, as the elements' bounds are.
 
 | Method | Params | Result |
 | --- | --- | --- |
+| `instance` | | `{pid, started}` (discoverable instances only) |
 | `windows` | | `{windows: [{id, title, kind, url?, bounds, contentBounds, focused, visible}]}` |
 | `tree` | `window` | `{window, focus?, nodes: [...], announcements?}` |
 | `act` | `window`, `id` or `key`, `action`, `text?`, `from?`, `to?` | `{}` |
@@ -119,21 +174,38 @@ A node has its `id`, the `parent`'s ID unless it is at the top, its
 `role`, and those of `key`, `label`, `value`, `placeholder`,
 `description`, `bounds`, `states`, `actions`, `min`, `max`, `now` and
 `step` (of sliders, progress bars, meters and steppers), `selection` (of
-text fields, in runes), `level`, `posInSet` and `setSize` that it has.
+text fields, in runes), `level`, `posInSet`, `setSize`, `rowCount`,
+`colCount`, `rowIndex` and `colIndex` (the size of a table or a grid,
+and the place of a row or a cell in it from 1, as the app gave them:
+ARIA's `aria-rowcount` and the like), `rowSpan` and `colSpan` (how many
+rows and columns a cell covers, when more than one: `aria-rowspan` and
+`aria-colspan`), `current`
+(what it is the current one of, as ARIA's `aria-current`: `true`,
+`page`, `step`, `location`, `date` or `time`), `autoComplete` (what
+a text field's or a combo box's suggestions complete, as ARIA's
+`aria-autocomplete`: `inline`, `list` or `both`), `roleDescription` (as
+`aria-roledescription`), `hasPopup` (the kind of popup it opens, as
+`aria-haspopup`: `menu`, `listbox`, `tree`, `grid` or `dialog`),
+`controls` (the IDs of the elements it controls, as `aria-controls`),
+`describedBy` (the IDs of the elements describing it, as
+`aria-describedby`) and `errorMessage` (those holding its error while it
+is `invalid`, as `aria-errormessage`) that it has.
 IDs are strings of digits: they are 64-bit, which JavaScript's numbers
-would round.
+would round. `keyShortcuts` is the keys that press or focus the element,
+as ARIA's `aria-keyshortcuts`, written as the platform's menus write
+them (`⌘K` on macOS, `Ctrl+K` elsewhere) and separated by spaces.
 
-`key` is the element's `Key`, given with `Element.Key` or, for widgets
-that take theirs before they are made, `Context.Key`: a string, a
-boolean or an integer as itself, another value as Go prints it. Unlike
+`key` is the element's key, given with `Element.Key`, or the key of the
+row of a `For`, a `List`, a `Table`, a `Tree` or a `GridView` whose first
+element it is: a string, a boolean or an integer as itself, another
+value as Go prints it. Unlike
 an ID, which a frame may change as the view changes, it is the app's
 own name for the element, made to last; give the elements tests look
 for keys of their own:
 
 ```go
-c.Key("name")
-ui.TextInput(c, &name).Label("Name")
-ui.Button(c, "Add").Key("add")
+ui.TextInput(name).Label("Name").Key("name")
+ui.Button("Add").Key("add")
 ```
 
 Only the elements assistive technology reads are in the tree: a row or
@@ -145,11 +217,14 @@ a column that lays others out has no node, keyed or not. Roles are
 `listItem`, `menuButton`, `toolbar`, `radioGroup`, `toggleButton`,
 `comboBox`, `disclosure`, `meter`, `stepper`, `colorWell`,
 `alertDialog`, `menu`, `menuBar`, `menuItem`, `menuItemCheckBox`,
-`menuItemRadio` and `heading`. States are `focusable`, `disabled`,
+`menuItemRadio`, `heading`, `region`, `log`, `timer`, `alert`,
+`separator`, `rowHeader`, `search`, `article`, `navigation`, `grid`,
+`treeGrid`, `deletion`, `insertion`, `tabPanel`, `main`, `banner`, `contentInfo`,
+`complementary` and `form`. States are `focusable`, `disabled`,
 `checked`, `mixed`, `selected`, `expanded`, `multiline`, `password`,
 `readOnly`, `selectable`, `offscreen`, `multiselectable`, `segment`,
-`search`, `invalid`, `sortAscending`, `sortDescending`, `expandable` and
-`vertical`.
+`search`, `invalid`, `sortAscending`, `sortDescending`, `expandable`,
+`vertical`, `busy`, `sortOther` and `horizontal`.
 
 A web view in native UI shows as a node marked `webView`, without the
 elements of its page. A window showing a web page has no tree: `tree`
@@ -200,7 +275,7 @@ in order:
 | `text` | `text`: text typed, or committed by an input method |
 
 `button` is `left` (the default), `right` or `middle`; `clicks` counts
-the presses of a double or triple click; `mods` lists `shift`, `ctrl`,
+the presses of a double or triple click, up to 8; `mods` lists `shift`, `ctrl`,
 `alt`, `super` and `cmdOrCtrl`. A key event types no text: send the text
 with a `text` event, as backends send both for a key that types.
 
@@ -248,15 +323,26 @@ does: an expression's value, with promises awaited, or what statements
 
 Answers once the window settled, so that clients wait for the UI rather
 than sleep: for native UI, once the content asks for no frame it has not
-drawn, as `Tester.FramePending` tells; for a page, once it has loaded and
-answered a script. It waits for nothing that `Context.After` or
-`Painter.After` asked for later, as a tester's frames don't. Content that
+drawn, as `Tester.FrameRequested` tells; for a page, once it has loaded and
+answered a script. It waits for nothing that `Context.After` asked for
+later, as a tester's frames don't. Content that
 never settles, as an indicator that keeps moving, never answers: give
 `timeout`, in milliseconds, to have it fail with `timeout` instead.
 
 ```json
 {"id": 8, "method": "idle", "params": {"window": 1, "timeout": 5000}}
 ```
+
+### Windows out of sight
+
+A window none of which shows, as a hidden or minimized one, one that
+other windows cover, or any while the screen is locked, holds its frames
+until it shows, and its surface may draw none before then: macOS draws
+none for a hidden window, nor for any window while the screen is locked.
+There, requests build the frame the window waits for themselves: `act`
+and `input` take effect at once, as a press does in the frame that
+builds, and `tree`, `capture` and `idle` tell what the window shows now,
+with `idle` waiting for nothing the window would draw once it shows.
 
 ## A client
 
@@ -294,13 +380,114 @@ and in a shell, with `socat`:
 echo '{"id": 1, "method": "windows"}' | socat - UNIX-CONNECT:/tmp/app.sock
 ```
 
+## The command line: mygo-automation
+
+An AI coding agent driving the app it develops wants to look at the UI
+and act on it with short commands, and to read short answers: not to
+write a socket client of its own, nor to read whole JSON trees and
+20-digit element IDs into its context. `mygo-automation` is that client,
+over the same socket:
+
+```sh
+mygo-automation open --socket /tmp/app.sock
+mygo-automation snapshot -i
+# @e2 [button] "Add" key=add
+# @e3 [textField] "Name" key=name
+mygo-automation press @e2 --settle
+# - @e1 [text] "Count: 0"
+# + @e1 [text] "Count: 1"
+# = @e2 [button] "Add" key=add
+mygo-automation fill @e3 "Ada" --settle
+mygo-automation screenshot /tmp/app.png
+mygo-automation close
+```
+
+`snapshot` prints a window's elements a line each: a short ref (`@e1`),
+the role, label, value, key and states, leaving out what is empty;
+`-i` keeps the controls, `--json` prints the protocol's answer. Actions
+take a ref, `key=<key>` or `id=<digits>`, and cover the protocol's
+methods: `press`, `fill` and the other actions, `click`, `pointer`,
+`wheel`, `type`, `key`, `menu`, `eval`, `wait`, `screenshot` (to a file)
+and `windows`. With `--settle`, an action waits for the window to settle,
+with `idle` and a timeout, and prints what changed since the last
+snapshot: `+` and `-` for elements that came and went, or changed, `=`
+for the elements around them, with their refs.
+
+A session (`--session`, or `MYGO_AUTOMATION_SESSION`) keeps its socket,
+window and refs in a file of its own under the user's cache directory,
+so agents side by side don't change each other's refs. A ref lasts while
+its window shows its element, and is never given to another element: one
+whose element went is refused as stale. `close` ends the session and
+leaves the app running.
+
+`mygo-automation skills` prints its guide, a `SKILL.md` built into the
+command: the commands, sessions, selectors, refs, settling and diffs,
+limits and errors of the version installed, and nothing else.
+
+### Installing
+
+The command is in MyGo's module. In the app's module directory, `go
+install` builds the version of MyGo the app's `go.mod` requires, so that
+the command, and its guide, match the app:
+
+```sh
+go install github.com/egoist/mygo/plugins/automation/cmd/mygo-automation
+```
+
+Elsewhere, name that version, which `go list -m github.com/egoist/mygo`
+prints in the app's module:
+
+```sh
+go install github.com/egoist/mygo/plugins/automation/cmd/mygo-automation@vX.Y.Z
+```
+
+`mygo-automation version` prints the version it was built from. Upgrading
+the app's MyGo does not upgrade the installed command: install it again
+along with the upgrade, and the guide comes with it. It needs only Go's
+standard library, and runs on macOS, Linux and Windows, as the plugin.
+
+### A skill for agents
+
+Since the guide comes from the command, an agent's configuration only
+needs to say that it exists. Keep this stub as a skill: in
+`.claude/skills/mygo-automation/SKILL.md` for Claude Code, in
+`.agents/skills/mygo-automation/SKILL.md` for Codex and the agents that
+read skills there:
+
+````markdown
+---
+name: mygo-automation
+description: Use when reading a MyGo app's native UI elements and acting on them, sending pointer, wheel, key and text input, choosing items of the application menu, evaluating scripts in pages, or taking screenshots of a running MyGo app.
+---
+
+This file is a discovery stub, not the usage guide. Before running a mygo-automation command, load the actual workflow from the CLI:
+
+```bash
+mygo-automation skills # start here
+```
+
+Do not probe first with --help or --version. Only if the command is missing, install it from the app's module directory with `go install github.com/egoist/mygo/plugins/automation/cmd/mygo-automation`.
+````
+
 ## Security
 
 Whoever opens the socket drives the app as its user would, and runs
-scripts in its pages: keep the plugin out of the builds you ship. It is
-opt-in twice: an app links it only by importing it, which a build tag
-keeps to test builds, and listens only when `MYGO_AUTOMATION` is set.
-Builds without the inspector leave it out whatever they import.
+scripts in its pages: keep the plugin out of the builds you ship.
+`mygo-automation` is a client of the socket like any other: it adds no
+listener, and reaches only apps that listen. Importing the plugin enables
+automation in desktop builds with the inspector. Keep the import behind
+a build tag. Builds without the inspector leave it out whatever they import.
+
+Discovery records live in `mygo-automation` under
+`$XDG_RUNTIME_DIR` on Linux (the user cache if unset), `~/Library/Caches`
+on macOS and `%LOCALAPPDATA%` on Windows. Sockets live beside the records
+unless the path is too long on macOS or Linux, in which case only the
+socket moves to `/tmp/mygo-automation-<uid>`. On Unix both directories
+must belong to the user with mode `0700`, and the records have mode `0600`.
+On Windows, discovery rejects a directory that grants access beyond the
+current user, LocalSystem and Administrators. Only the app creates the
+directory. It removes its record on quit. Both `list` and `open --pid` check
+the PID and start time with the listener and discard stale records.
 
 The socket is the user's alone: on macOS and Linux it is made with mode
 `0600`, and on Windows, where a socket's file has no mode, it takes the

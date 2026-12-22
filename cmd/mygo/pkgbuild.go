@@ -16,11 +16,13 @@ const pkgbuildName = "PKGBUILD"
 
 // archArch maps GOARCH to the architectures of Arch Linux, and of Arch
 // Linux 32 and Arch Linux ARM for those it has not.
-var archArch = map[string]string{"amd64": "x86_64", "arm64": "aarch64", "386": "i686", "arm": "armv7h", "riscv64": "riscv64"}
+var archArch = map[string]string{"amd64": "x86_64", "arm64": "aarch64", "386": "i686", "arm": "armv7h", "loong64": "loong64", "riscv64": "riscv64"}
 
 // archPackages maps the Debian packages that apps commonly depend on to
 // those of Arch Linux, by the Debian name without its "t64" suffix.
 var archPackages = map[string]string{
+	"libgtk-4-1":                 archGTK,
+	"libwebkitgtk-6.0-4":         "webkitgtk-6.0",
 	"libgtk-3-0":                 "gtk3",
 	"libwebkit2gtk-4.1-0":        "webkit2gtk-4.1",
 	"libayatana-appindicator3-1": "libayatana-appindicator",
@@ -49,11 +51,21 @@ var archPackages = map[string]string{
 	"git":                        "git",
 }
 
-// archDepends returns the Arch Linux packages the app depends on, those of
-// debDepends, and the Debian packages that have none archPackages knows.
+// archDepends returns the Arch Linux packages the app depends on: GTK 4.14
+// or later, WebKitGTK 6.0 when it shows web pages, and l.Depends.Arch, or when l.Depends.legacy is true (linux.depends
+// is a list of Debian packages), those of debDepends mapped through
+// archPackages and the Debian packages that have none it knows.
 // A Debian dependency is one package, with its version and architecture
 // left out, or alternatives, of which the first that has one counts.
 func (l *Linux) archDepends() (depends, unknown []string) {
+	if !l.Depends.legacy {
+		depends = []string{archGTK}
+		if l.webView() {
+			depends = append(depends, "webkitgtk-6.0")
+		}
+		return append(depends, l.Depends.Arch...), nil
+	}
+
 	for _, dep := range l.debDepends() {
 		found := ""
 		for alt := range strings.SplitSeq(dep, "|") {
@@ -72,6 +84,12 @@ func (l *Linux) archDepends() (depends, unknown []string) {
 		}
 	}
 	return depends, unknown
+}
+
+// archRecommends are the packages every app recommends: the system keyring
+// for its secrets, with the reason the optdepends of a PKGBUILD carry.
+var archRecommends = []string{
+	"libsecret: store secrets in the system keyring",
 }
 
 // pkgnameRe matches what an Arch Linux package name cannot hold.
@@ -134,12 +152,16 @@ func packageJSONString(root, key string) string {
 	return strings.TrimSpace(value)
 }
 
-// archLicense returns the license of the app for its PKGBUILD: the SPDX
-// expression of package.json, which Arch Linux takes too, else
-// LicenseRef-custom, which says that the license is the app's own, as
-// for UNLICENSED, npm's mark of a package that may not be used freely.
-func archLicense(c *Config) string {
-	license := strings.TrimSuffix(strings.TrimPrefix(packageJSONString(c.root, "license"), "("), ")")
+// linuxLicense returns the license of the app for its Linux packages: the
+// SPDX expression of mygo.json, else of package.json, else
+// LicenseRef-custom, which says that the license is the app's own, as for
+// UNLICENSED, npm's mark of a package that may not be used freely.
+func (c *Config) linuxLicense() string {
+	license := c.License
+	if license == "" {
+		license = packageJSONString(c.root, "license")
+	}
+	license = strings.TrimSuffix(strings.TrimPrefix(license, "("), ")")
 	if license == "" || license == "UNLICENSED" || strings.HasPrefix(license, "SEE LICENSE IN") {
 		return "LicenseRef-custom"
 	}
@@ -191,7 +213,10 @@ func shArray(words []string) string {
 // through the triggers of the packages that own those directories, and
 // the hooks of pacman do it for the same packages on Arch Linux, so the
 // PKGBUILD needs no install script either.
-func writePKGBUILD(c *Config, stage, name, goarch string, app []string, archive string) ([]string, error) {
+//
+// It depends on the Linux packages the app's packages name in their
+// manifests, and recommends the ones they recommend.
+func writePKGBUILD(c *Config, stage, name, goarch string, app []string, archive string, manifests []linuxManifest) ([]string, error) {
 	arch, ok := archArch[goarch]
 	if !ok {
 		return nil, fmt.Errorf("no Arch Linux architecture for %s", goarch)
@@ -221,6 +246,7 @@ func writePKGBUILD(c *Config, stage, name, goarch string, app []string, archive 
 	for _, dep := range unknown {
 		warnf("Leaving %s out of the PKGBUILD's dependencies: it is a Debian package with no Arch Linux package known for it", dep)
 	}
+	packages := mergeLinuxPackages(formatArch, depends, manifests, archRecommends)
 	description := c.Linux.Comment
 	if description == "" {
 		description = c.Name
@@ -235,8 +261,11 @@ func writePKGBUILD(c *Config, stage, name, goarch string, app []string, archive 
 	if u := archURL(c); u != "" {
 		fmt.Fprintf(&b, "url=%s\n", shQuote(u))
 	}
-	fmt.Fprintf(&b, "license=%s\n", shArray([]string{archLicense(c)}))
-	fmt.Fprintf(&b, "depends=%s\n", shArray(depends))
+	fmt.Fprintf(&b, "license=%s\n", shArray([]string{c.linuxLicense()}))
+	fmt.Fprintf(&b, "depends=%s\n", shArray(packages.depends))
+	if len(packages.recommends) > 0 {
+		fmt.Fprintf(&b, "optdepends=%s\n", shArray(packages.recommends))
+	}
 	// The executable as built, as the Debian package has it.
 	b.WriteString("options=('!strip' '!debug')\n")
 	fmt.Fprintf(&b, "source=%s\nsha256sums=%s\n", shArray(sources), shArray(sums))

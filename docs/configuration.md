@@ -184,6 +184,7 @@ See [Linux](distribution.md#linux).
 | `keystore` | the debug key | the keystore of the upload key that signs release builds, its passwords from `MYGO_ANDROID_KEYSTORE_PASSWORD` and `MYGO_ANDROID_KEY_PASSWORD` |
 | `keyAlias` | | the alias of the upload key in the keystore |
 | `appLinks` | | the domains the app opens links of, as `example.com` |
+| `cleartextHosts` | | the hosts that pages may use over http and ws, with their subdomains, as `preview.localhost` for a local server of the app's: Android refuses http to every host otherwise, `127.0.0.1` too |
 | `adaptiveIcon` | | the launcher's icon, in layers: `foreground`, a square PNG, and `background`, a color |
 | `notificationIcon` | the launcher icon | the small icon of notifications in the status bar, a PNG: its light, opaque parts make the one-color shape Android draws |
 | `splash` | the theme's | the color that shows as the app launches, as `#102030` |

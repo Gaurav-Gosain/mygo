@@ -361,6 +361,11 @@ type Android struct {
 	// serves /.well-known/assetlinks.json naming the app. "*.example.com"
 	// takes its subdomains.
 	AppLinks []string `json:"appLinks"`
+	// CleartextHosts are the hosts that pages of the app's web views may
+	// use over http and ws, with their subdomains: Android refuses http to
+	// every host otherwise, 127.0.0.1 too. A name under localhost serves an
+	// app that shows pages of its own local server.
+	CleartextHosts []string `json:"cleartextHosts"`
 	// AdaptiveIcon is the launcher icon of Android 8.0 and later, which the
 	// launcher masks and moves. Without it, launchers show icon as it is.
 	AdaptiveIcon *AndroidAdaptiveIcon `json:"adaptiveIcon"`

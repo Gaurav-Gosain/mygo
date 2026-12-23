@@ -160,10 +160,14 @@ func onMain(b *Backend, f func()) {
 type winHandler struct {
 	platform.WindowHandler
 	willNavigate func(platform.Navigation) bool
+	newWindow    func(platform.NewWindowRequest) platform.Window
 	scheme       func(*platform.SchemeRequest)
 }
 
 func (w *winHandler) WillNavigate(n platform.Navigation) bool { return w.willNavigate(n) }
+func (w *winHandler) NewWindow(r platform.NewWindowRequest) platform.Window {
+	return w.newWindow(r)
+}
 func (w *winHandler) SchemeRequest(r *platform.SchemeRequest) { w.scheme(r) }
 
 func encodeEvent(f func(w *wire.Writer)) []byte {
@@ -217,6 +221,37 @@ func TestCallWhileHostWaits(t *testing.T) {
 	}
 	if ua != "Agent/1" {
 		t.Errorf("UserAgent = %q, want the host's", ua)
+	}
+}
+
+// The host opens the URL of a window the app denied nowhere else.
+func TestDeniedWindowIsHandled(t *testing.T) {
+	b, h := startBackend(t)
+	deny := false
+	wh := &winHandler{newWindow: func(r platform.NewWindowRequest) platform.Window {
+		if deny {
+			r.Denied()
+		}
+		return nil
+	}}
+	onMain(b, func() {
+		if _, err := b.NewWindow(&platform.WindowOptions{}, wh); err != nil {
+			t.Error(err)
+		}
+	})
+	for _, deny = range []bool{false, true} {
+		var reply []byte
+		h.onUI(func() {
+			reply = deliver(encodeEvent(func(w *wire.Writer) {
+				w.Uvarint(wire.EventNewWindow)
+				w.Int(1)
+				w.String("https://other.example/")
+				w.Bool(true)
+			}), true)
+		})
+		if got := (&wire.Reader{Buf: reply}).Bool(); got != deny {
+			t.Errorf("denied %v: handled = %v", deny, got)
+		}
 	}
 }
 

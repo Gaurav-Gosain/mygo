@@ -192,7 +192,10 @@ class WebWindow(context: Context, c: CreateWindowCall) : HostWindow(context, c.i
             val url = r.url
             val scheme = url.scheme?.lowercase()
             if (scheme != "http" && scheme != "https" && scheme != "about" && scheme != "data" && scheme != "blob" && scheme != "javascript") {
-                // mailto:, tel:, other apps' links.
+                // mailto:, tel:, other apps' links, which leave the page
+                // for an app as the app of the page allows.
+                val reply = Go.ask(Event.willNavigate(id, url.toString(), true, r.hasGesture(), false, false))
+                if (reply == null || !WillNavigateReply(reply).allow) return true
                 try {
                     (HostImpl.activity ?: context).startActivity(Intent(Intent.ACTION_VIEW, url))
                 } catch (_: Exception) {

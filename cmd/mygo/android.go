@@ -280,11 +280,15 @@ func androidManifest(c *Config, plugins mobilePlugins) []byte {
 	if c.Android.Splash != "" {
 		theme = androidSplashTheme
 	}
+	network := ""
+	if len(c.Android.CleartextHosts) > 0 {
+		network = "\n        android:networkSecurityConfig=\"@xml/mygo_network\""
+	}
 	b.WriteString(`    <application
         android:label="${mygoAppName}"
         android:icon="${mygoIcon}"
         android:supportsRtl="true"
-        android:enableOnBackInvokedCallback="true"
+        android:enableOnBackInvokedCallback="true"` + network + `
         android:theme="@style/` + theme + `">
         <activity
             android:name="dev.mygo.MyGoActivity"
@@ -325,6 +329,28 @@ func androidManifest(c *Config, plugins mobilePlugins) []byte {
 	}
 	b.WriteString("    </application>\n</manifest>\n")
 	return []byte(b.String())
+}
+
+// writeAndroidNetwork writes the network security config that lets http
+// through to hosts and their subdomains, and to no other host.
+func writeAndroidNetwork(res string, hosts []string) error {
+	if len(hosts) == 0 {
+		return nil
+	}
+	var b strings.Builder
+	b.WriteString("<network-security-config>\n    <base-config cleartextTrafficPermitted=\"false\" />\n    <domain-config cleartextTrafficPermitted=\"true\">\n")
+	for _, h := range hosts {
+		if h == "" || strings.Trim(strings.ToLower(h), "abcdefghijklmnopqrstuvwxyz0123456789.-") != "" {
+			return fmt.Errorf("android.cleartextHosts: %q is not a host name", h)
+		}
+		fmt.Fprintf(&b, "        <domain includeSubdomains=\"true\">%s</domain>\n", h)
+	}
+	b.WriteString("    </domain-config>\n</network-security-config>\n")
+	dir := filepath.Join(res, "xml")
+	if err := os.MkdirAll(dir, 0o755); err != nil {
+		return err
+	}
+	return os.WriteFile(filepath.Join(dir, "mygo_network.xml"), []byte(b.String()), 0o644)
 }
 
 // androidIconSizes are the sizes of a launcher icon, in pixels at each
@@ -551,6 +577,9 @@ func (t *androidToolchain) gradle(ctx context.Context, c, dc *Config, dir, work,
 		if err := writeAndroidSplash(res, dc.Android.Splash); err != nil {
 			return err
 		}
+	}
+	if err := writeAndroidNetwork(res, dc.Android.CleartextHosts); err != nil {
+		return err
 	}
 	plugins, err := c.mobilePlugins("android")
 	if err != nil {

@@ -97,6 +97,30 @@ func TestAndroidManifestOfConfig(t *testing.T) {
 	}
 }
 
+// Android refuses http everywhere but at the hosts the app names.
+func TestAndroidCleartextHosts(t *testing.T) {
+	if m := string(androidManifest(&Config{}, nil)); strings.Contains(m, "networkSecurityConfig") {
+		t.Errorf("a config without hosts names a network config:\n%s", m)
+	}
+	m := string(androidManifest(&Config{Android: Android{CleartextHosts: []string{"preview.localhost"}}}, nil))
+	if !strings.Contains(m, `android:networkSecurityConfig="@xml/mygo_network"`) {
+		t.Errorf("no network config in:\n%s", m)
+	}
+	res := t.TempDir()
+	if err := writeAndroidNetwork(res, []string{"preview.localhost"}); err != nil {
+		t.Fatal(err)
+	}
+	x, err := os.ReadFile(filepath.Join(res, "xml", "mygo_network.xml"))
+	if err != nil || !strings.Contains(string(x), `<domain includeSubdomains="true">preview.localhost</domain>`) || !strings.Contains(string(x), `<base-config cleartextTrafficPermitted="false" />`) {
+		t.Errorf("network config: %v\n%s", err, x)
+	}
+	for _, h := range []string{"", "a<b", "http://a.b", "*.localhost"} {
+		if writeAndroidNetwork(t.TempDir(), []string{h}) == nil {
+			t.Errorf("%q is taken as a host", h)
+		}
+	}
+}
+
 func TestAndroidAdaptiveIcon(t *testing.T) {
 	dir := t.TempDir()
 	writeBytes(t, filepath.Join(dir, "fg.png"), solidPNG(t, 432, color.NRGBA{255, 0, 0, 255}))

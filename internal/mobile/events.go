@@ -138,7 +138,8 @@ func (b *Backend) handle(msg []byte) []byte {
 		e.Decode(&r)
 		reply := wire.NewWindowReply{}
 		if win := win(e.ID); win != nil {
-			nw := win.h.NewWindow(platform.NewWindowRequest{URL: win.appURL(e.URL), UserInitiated: e.UserInitiated, Disposition: "new-window"})
+			nw := win.h.NewWindow(platform.NewWindowRequest{URL: win.appURL(e.URL), UserInitiated: e.UserInitiated, Disposition: "new-window",
+				Denied: func() { reply.Handled = true }})
 			if nw, ok := nw.(*window); ok && nw != nil {
 				// The app's window takes the page: phones show it in front.
 				nw.LoadURL(win.appURL(e.URL))

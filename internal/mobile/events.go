@@ -127,7 +127,7 @@ func (b *Backend) handle(msg []byte) []byte {
 	case wire.EventWillNavigate:
 		var e wire.WillNavigateEvent
 		e.Decode(&r)
-		reply := wire.WillNavigateReply{Allow: true}
+		reply := wire.WillNavigateReply{} // a window that closed goes nowhere
 		if win := win(e.ID); win != nil {
 			reply.Allow = win.h.WillNavigate(platform.Navigation{URL: win.appURL(e.URL), IsMainFrame: e.MainFrame,
 				UserInitiated: e.UserInitiated, Unasked: e.Unasked, Reload: e.Reload})
@@ -136,8 +136,9 @@ func (b *Backend) handle(msg []byte) []byte {
 	case wire.EventNewWindow:
 		var e wire.NewWindowEvent
 		e.Decode(&r)
-		reply := wire.NewWindowReply{}
+		reply := wire.NewWindowReply{Handled: true} // nor does it open anything
 		if win := win(e.ID); win != nil {
+			reply.Handled = false
 			nw := win.h.NewWindow(platform.NewWindowRequest{URL: win.appURL(e.URL), UserInitiated: e.UserInitiated, Disposition: "new-window",
 				Denied: func() { reply.Handled = true }})
 			if nw, ok := nw.(*window); ok && nw != nil {
@@ -225,6 +226,17 @@ func (b *Backend) handle(msg []byte) []byte {
 			reply.Allow = w.h.PermissionRequested(e.Kinds, w.appURL(e.Origin))
 		}
 		reply.Encode(&w)
+	case wire.EventFilesAsked:
+		var e wire.FilesAskedEvent
+		e.Decode(&r)
+		answer := func(open bool) { b.call(&wire.AnswerFiles{ID: e.ID, Req: e.Req, Open: open}, nil) }
+		if w := win(e.ID); w != nil {
+			if h, ok := w.h.(platform.FileAsker); ok {
+				h.FilesAsked(e.Multiple, answer)
+				break
+			}
+		}
+		answer(false)
 	case wire.EventSchemeRequest:
 		var e wire.SchemeRequestEvent
 		e.Decode(&r)

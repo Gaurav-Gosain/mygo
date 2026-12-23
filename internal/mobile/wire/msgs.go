@@ -37,62 +37,63 @@ const (
 	CallGoForward              = 31
 	CallEval                   = 32
 	CallCallAsync              = 33
-	CallSetZoom                = 34
-	CallSetUserAgent           = 35
-	CallSetUserScripts         = 36
-	CallCapturePage            = 37
-	CallUserAgent              = 38
-	CallSchemeRespond          = 39
-	CallSchemeData             = 40
-	CallSchemeFinish           = 41
-	CallSchemeFail             = 42
-	CallMessageBox             = 43
-	CallOpenFiles              = 44
-	CallShareFile              = 45
-	CallClipboardText          = 46
-	CallSetClipboardText       = 47
-	CallOpenURL                = 48
-	CallSecretGet              = 49
-	CallSecretSet              = 50
-	CallSecretDelete           = 51
-	CallNotify                 = 52
-	CallRemoveNotification     = 53
-	CallRemoveAllNotifications = 54
-	CallKeepAwake              = 55
-	CallNetworkStatus          = 56
-	CallWatchNetwork           = 57
-	CallBattery                = 58
-	CallSetSystemBars          = 59
-	CallSetOrientations        = 60
-	CallShare                  = 61
-	CallSaveFile               = 62
-	CallClipboardImage         = 63
-	CallSetClipboardImage      = 64
-	CallPopupMenu              = 65
-	CallSetBarItems            = 66
-	CallPluginCall             = 67
-	CallAudioOpen              = 68
-	CallAudioWrite             = 69
-	CallAudioClose             = 70
-	CallHaptic                 = 71
-	CallRequestFrame           = 72
-	CallSetTextInput           = 73
-	CallSetCursor              = 74
-	CallAccessibilityChanged   = 75
-	CallAnnounce               = 76
-	CallShowMenu               = 77
-	CallHideMenu               = 78
-	CallSetBackAvailable       = 79
-	CallShowMagnifier          = 80
-	CallHideMagnifier          = 81
-	CallTextMetrics            = 82
-	CallMeasureText            = 83
-	CallTextAdvances           = 84
-	CallMeasureTextRun         = 85
-	CallDrawText               = 86
-	CallRegisterFont           = 87
-	CallSetFrameRate           = 88
-	CallSetTabTitle            = 89
+	CallAnswerFiles            = 34
+	CallSetZoom                = 35
+	CallSetUserAgent           = 36
+	CallSetUserScripts         = 37
+	CallCapturePage            = 38
+	CallUserAgent              = 39
+	CallSchemeRespond          = 40
+	CallSchemeData             = 41
+	CallSchemeFinish           = 42
+	CallSchemeFail             = 43
+	CallMessageBox             = 44
+	CallOpenFiles              = 45
+	CallShareFile              = 46
+	CallClipboardText          = 47
+	CallSetClipboardText       = 48
+	CallOpenURL                = 49
+	CallSecretGet              = 50
+	CallSecretSet              = 51
+	CallSecretDelete           = 52
+	CallNotify                 = 53
+	CallRemoveNotification     = 54
+	CallRemoveAllNotifications = 55
+	CallKeepAwake              = 56
+	CallNetworkStatus          = 57
+	CallWatchNetwork           = 58
+	CallBattery                = 59
+	CallSetSystemBars          = 60
+	CallSetOrientations        = 61
+	CallShare                  = 62
+	CallSaveFile               = 63
+	CallClipboardImage         = 64
+	CallSetClipboardImage      = 65
+	CallPopupMenu              = 66
+	CallSetBarItems            = 67
+	CallPluginCall             = 68
+	CallAudioOpen              = 69
+	CallAudioWrite             = 70
+	CallAudioClose             = 71
+	CallHaptic                 = 72
+	CallRequestFrame           = 73
+	CallSetTextInput           = 74
+	CallSetCursor              = 75
+	CallAccessibilityChanged   = 76
+	CallAnnounce               = 77
+	CallShowMenu               = 78
+	CallHideMenu               = 79
+	CallSetBackAvailable       = 80
+	CallShowMagnifier          = 81
+	CallHideMagnifier          = 82
+	CallTextMetrics            = 83
+	CallMeasureText            = 84
+	CallTextAdvances           = 85
+	CallMeasureTextRun         = 86
+	CallDrawText               = 87
+	CallRegisterFont           = 88
+	CallSetFrameRate           = 89
+	CallSetTabTitle            = 90
 )
 
 // Numbers of events.
@@ -132,34 +133,35 @@ const (
 	EventWindowFront         = 33
 	EventProcessGone         = 34
 	EventPermissionRequested = 35
-	EventSchemeRequest       = 36
-	EventSchemeCancel        = 37
-	EventAsyncResult         = 38
-	EventCaptured            = 39
-	EventMessageBoxResult    = 40
-	EventFilesResult         = 41
-	EventNotifyDone          = 42
-	EventNotificationClicked = 43
-	EventFrame               = 44
-	EventSurfaceChanged      = 45
-	EventSurfaceDestroyed    = 46
-	EventTouch               = 47
-	EventScroll              = 48
-	EventKey                 = 49
-	EventTextReplace         = 50
-	EventTextMark            = 51
-	EventTextUnmark          = 52
-	EventTextDelete          = 53
-	EventTextSelect          = 54
-	EventTextCommand         = 55
-	EventTextState           = 56
-	EventTextRange           = 57
-	EventTextBounds          = 58
-	EventTextIndexAt         = 59
-	EventTextInputEnded      = 60
-	EventAccessibilityTree   = 61
-	EventAccessibilityAction = 62
-	EventNotificationAction  = 63
+	EventFilesAsked          = 36
+	EventSchemeRequest       = 37
+	EventSchemeCancel        = 38
+	EventAsyncResult         = 39
+	EventCaptured            = 40
+	EventMessageBoxResult    = 41
+	EventFilesResult         = 42
+	EventNotifyDone          = 43
+	EventNotificationClicked = 44
+	EventFrame               = 45
+	EventSurfaceChanged      = 46
+	EventSurfaceDestroyed    = 47
+	EventTouch               = 48
+	EventScroll              = 49
+	EventKey                 = 50
+	EventTextReplace         = 51
+	EventTextMark            = 52
+	EventTextUnmark          = 53
+	EventTextDelete          = 54
+	EventTextSelect          = 55
+	EventTextCommand         = 56
+	EventTextState           = 57
+	EventTextRange           = 58
+	EventTextBounds          = 59
+	EventTextIndexAt         = 60
+	EventTextInputEnded      = 61
+	EventAccessibilityTree   = 62
+	EventAccessibilityAction = 63
+	EventNotificationAction  = 64
 )
 
 // AppInfo is the app's bundle and the system's settings, asked once at start.
@@ -334,6 +336,7 @@ type CreateWindow struct {
 	ViewArgs               string
 	Untrusted              bool
 	OnlyOrigins            []string
+	OriginProxy            string
 }
 
 func (m *CreateWindow) Encode(w *Writer) {
@@ -358,6 +361,7 @@ func (m *CreateWindow) Encode(w *Writer) {
 	w.String(m.ViewArgs)
 	w.Bool(m.Untrusted)
 	w.Strings(m.OnlyOrigins)
+	w.String(m.OriginProxy)
 }
 
 // Wait reports whether the caller waits for the host to run it.
@@ -744,6 +748,23 @@ func (m *CallAsync) Encode(w *Writer) {
 
 // Wait reports whether the caller waits for the host to run it.
 func (*CallAsync) Wait() bool { return false }
+
+// AnswerFiles is whether the system's picker opens for the file input of a FilesAsked.
+type AnswerFiles struct {
+	ID   int
+	Req  int
+	Open bool
+}
+
+func (m *AnswerFiles) Encode(w *Writer) {
+	w.Uvarint(CallAnswerFiles)
+	w.Int(m.ID)
+	w.Int(m.Req)
+	w.Bool(m.Open)
+}
+
+// Wait reports whether the caller waits for the host to run it.
+func (*AnswerFiles) Wait() bool { return false }
 
 type SetZoom struct {
 	ID     int
@@ -2267,6 +2288,19 @@ type PermissionRequestedReply struct {
 
 func (m *PermissionRequestedReply) Encode(w *Writer) {
 	w.Bool(m.Allow)
+}
+
+// FilesAskedEvent is a file input of an untrusted page, which waits for AnswerFiles.
+type FilesAskedEvent struct {
+	ID       int
+	Req      int
+	Multiple bool
+}
+
+func (m *FilesAskedEvent) Decode(r *Reader) {
+	m.ID = r.Int()
+	m.Req = r.Int()
+	m.Multiple = r.Bool()
 }
 
 // SchemeRequestEvent is a request of one of the app's schemes (Header: names and values in turn).

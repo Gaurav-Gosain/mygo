@@ -58,7 +58,13 @@ class WebWindow(context: Context, c: CreateWindowCall) : HostWindow(context, c.i
     /** The page's first load, until the web view's network is held to onlyOrigins. */
     private var waitingLoad: (() -> Unit)? = null
     private var held = onlyOrigins.isEmpty()
+    private val originProxy = c.originProxy
     private var closed = false
+    /** The web views that take the URL of a page's new window, until they have it. */
+    private val probes = HashSet<WebView>()
+    /** The file input of an untrusted page that waits for the app's answer. */
+    private var asked: AskedFiles? = null
+    private var asks = 0L
     private val ui = Handler(Looper.getMainLooper())
     /** Whether the web view showed a page, which it keeps in a new Activity. */
     var pageShown = false
@@ -94,7 +100,7 @@ class WebWindow(context: Context, c: CreateWindowCall) : HostWindow(context, c.i
             android.content.res.Configuration.UI_MODE_NIGHT_YES
         fill = if (dark) 0xFF121212.toInt() else android.graphics.Color.WHITE
         frame.addView(web, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
-        if (!held) OriginLock.hold(this, onlyOrigins) {
+        if (!held) OriginLock.hold(this, onlyOrigins, originProxy) {
             held = true
             val load = waitingLoad
             waitingLoad = null
@@ -181,10 +187,46 @@ class WebWindow(context: Context, c: CreateWindowCall) : HostWindow(context, c.i
 
     override fun close() {
         closed = true
+        dropAsked()
+        for (p in probes.toList()) endProbe(p)
         web.stopLoading()
         web.removeJavascriptInterface("mygoAndroid")
         web.destroy()
         if (onlyOrigins.isNotEmpty()) OriginLock.release(this)
+    }
+
+    private fun endProbe(p: WebView) {
+        if (probes.remove(p)) p.destroy()
+    }
+
+    private class AskedFiles(val req: Long, val callback: ValueCallback<Array<Uri>>, val params: WebChromeClient.FileChooserParams)
+
+    /** The app's answer to the file input req, which counts for no input after it. */
+    fun answerFiles(req: Long, open: Boolean) {
+        val a = asked?.takeIf { it.req == req } ?: return
+        asked = null
+        if (!open || !pickFiles(a.callback, a.params)) a.callback.onReceiveValue(null)
+    }
+
+    private fun dropAsked() {
+        val a = asked ?: return
+        asked = null
+        a.callback.onReceiveValue(null)
+    }
+
+    /** Starts the system's picker, which answers callback; false when it did not start. */
+    private fun pickFiles(callback: ValueCallback<Array<Uri>>, params: WebChromeClient.FileChooserParams): Boolean {
+        val a = HostImpl.activity ?: return false
+        fileCallback?.onReceiveValue(null)
+        fileCallback = callback
+        return try {
+            @Suppress("DEPRECATION")
+            a.startActivityForResult(params.createIntent().putExtra(Intent.EXTRA_ALLOW_MULTIPLE, params.mode == WebChromeClient.FileChooserParams.MODE_OPEN_MULTIPLE), CHOOSE_FILE)
+            true
+        } catch (e: Exception) {
+            fileCallback = null
+            false
+        }
     }
 
     private fun reportState() {
@@ -234,12 +276,13 @@ class WebWindow(context: Context, c: CreateWindowCall) : HostWindow(context, c.i
             }
             if (!r.isForMainFrame) return false
             val reply = Go.ask(Event.willNavigate(id, url.toString(), true, r.hasGesture(), r.isRedirect, false))
-            return reply != null && !WillNavigateReply(reply).allow
+            return reply == null || !WillNavigateReply(reply).allow
         }
 
         // Android's web view starts a page as it commits it: the page's
         // scripts run after, and the core trusts them by the committed URL.
         override fun onPageStarted(view: WebView, url: String, favicon: Bitmap?) {
+            dropAsked()
             Go.send(Event.navigationStarted(id, url))
             Go.send(Event.navigationCommitted(id, url))
             reportState()
@@ -288,19 +331,24 @@ class WebWindow(context: Context, c: CreateWindowCall) : HostWindow(context, c.i
 
         override fun onCreateWindow(view: WebView, dialog: Boolean, gesture: Boolean, msg: Message): Boolean {
             // The page's new window: its URL comes with the first load of a
-            // web view made for it, which the app's window then takes.
+            // web view made for it, which the app's window then takes. A
+            // window without a URL, as about:blank, gets no load: its web
+            // view goes after a while.
+            if (untrusted && !gesture) return false
             val probe = WebView(view.context)
+            probes.add(probe)
+            ui.postDelayed({ endProbe(probe) }, PROBE_MILLIS)
             probe.webViewClient = object : WebViewClient() {
                 override fun shouldOverrideUrlLoading(v: WebView, r: WebResourceRequest): Boolean {
                     val url = r.url.toString()
                     val reply = Go.ask(Event.newWindow(id, url, gesture))
-                    if (reply == null || !NewWindowReply(reply).handled) {
-                        if (gesture) try {
+                    if (gesture && reply != null && !NewWindowReply(reply).handled) {
+                        try {
                             (HostImpl.activity ?: context).startActivity(Intent(Intent.ACTION_VIEW, r.url))
                         } catch (_: Exception) {
                         }
                     }
-                    v.destroy()
+                    endProbe(probe)
                     return true
                 }
             }
@@ -352,21 +400,12 @@ class WebWindow(context: Context, c: CreateWindowCall) : HostWindow(context, c.i
         }
 
         override fun onShowFileChooser(view: WebView, callback: ValueCallback<Array<Uri>>, params: FileChooserParams): Boolean {
-            if (untrusted) {
-                callback.onReceiveValue(null)
-                return true
-            }
-            val a = HostImpl.activity ?: return false
-            fileCallback?.onReceiveValue(null)
-            fileCallback = callback
-            return try {
-                @Suppress("DEPRECATION")
-                a.startActivityForResult(params.createIntent().putExtra(Intent.EXTRA_ALLOW_MULTIPLE, params.mode == FileChooserParams.MODE_OPEN_MULTIPLE), CHOOSE_FILE)
-                true
-            } catch (e: Exception) {
-                fileCallback = null
-                false
-            }
+            if (!untrusted) return pickFiles(callback, params)
+            dropAsked()
+            val a = AskedFiles(++asks, callback, params)
+            asked = a
+            Go.send(Event.filesAsked(id, a.req, params.mode == FileChooserParams.MODE_OPEN_MULTIPLE))
+            return true
         }
     }
 
@@ -374,6 +413,7 @@ class WebWindow(context: Context, c: CreateWindowCall) : HostWindow(context, c.i
         private val random = SecureRandom()
         private const val CHOOSE_FILE = 0x6d7b
         private const val ASK_MEDIA = 0x6d7c
+        private const val PROBE_MILLIS = 2000L
         private var fileCallback: ValueCallback<Array<Uri>>? = null
         private var pendingPermission: PermissionRequest? = null
 
@@ -394,29 +434,41 @@ class WebWindow(context: Context, c: CreateWindowCall) : HostWindow(context, c.i
 
 /**
  * Holds the network of the app's web views to the origins of the windows
- * with onlyOrigins, while there are any: every other connection goes to a
- * proxy that isn't there. Android has one proxy setting for all web views.
- * WebRTC goes around it: Go's script takes it from the page (window.go,
- * noPeersScript).
+ * with onlyOrigins, while there are any: every other connection goes to their
+ * proxy, or to one that isn't there. Android has one proxy setting for all web
+ * views, so windows that do not name the same proxy get none. WebRTC goes
+ * around it (PageOptions.OnlyOrigins).
  */
 private object OriginLock {
-    private val held = LinkedHashMap<WebWindow, List<String>>()
+    private class Lock(val origins: List<String>, val proxy: String)
 
-    val supported get() = WebViewFeature.isFeatureSupported(WebViewFeature.PROXY_OVERRIDE) &&
-        WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)
+    private val held = LinkedHashMap<WebWindow, Lock>()
 
-    fun hold(w: WebWindow, origins: List<String>, ready: () -> Unit) {
-        held[w] = origins
-        // Port 1 takes a privileged program to listen on. The implicit rules, which let localhost past
-        // the proxy, go before the origins: the last rule that matches decides.
-        val config = ProxyConfig.Builder().addProxyRule("127.0.0.1:1").removeImplicitRules()
-        for (o in held.values.flatten().distinct()) config.addBypassRule(o.substringAfter("://"))
-        ProxyController.getInstance().setProxyOverride(config.build(), { it.run() }, ready)
+    // Port 1 takes a privileged program to listen on.
+    private const val NOBODY = "127.0.0.1:1"
+
+    val supported get() = WebViewFeature.isFeatureSupported(WebViewFeature.PROXY_OVERRIDE)
+
+    fun hold(w: WebWindow, origins: List<String>, proxy: String, ready: () -> Unit) {
+        held[w] = Lock(origins, proxy)
+        apply(ready)
     }
 
     fun release(w: WebWindow) {
-        held.remove(w)
-        if (held.isEmpty()) ProxyController.getInstance().clearProxyOverride({ it.run() }, {})
+        if (held.remove(w) != null) apply {}
+    }
+
+    private fun apply(ready: () -> Unit) {
+        if (held.isEmpty()) {
+            ProxyController.getInstance().clearProxyOverride({ it.run() }, ready)
+            return
+        }
+        val proxy = held.values.map { it.proxy }.distinct().singleOrNull().orEmpty().ifEmpty { NOBODY }
+        // The implicit rules, which let localhost past the proxy, go before the origins: the last rule that
+        // matches decides.
+        val config = ProxyConfig.Builder().addProxyRule(proxy).removeImplicitRules()
+        for (o in held.values.flatMap { it.origins }.distinct()) config.addBypassRule(o.substringAfter("://"))
+        ProxyController.getInstance().setProxyOverride(config.build(), { it.run() }, ready)
     }
 }
 

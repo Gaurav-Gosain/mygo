@@ -402,13 +402,19 @@ type PageOptions struct {
 	//
 	// Its requests to custom schemes reach their handlers, which tell it
 	// with CallerPage(r.Context()), but it cannot read the responses of
-	// other origins than its own. On Android it opens no file picker.
+	// other origins than its own. On Android it opens no file picker unless
+	// SetFileRequestHandler does.
 	Untrusted bool
 	// OnlyOrigins are the only origins the page and its frames connect to,
-	// as "http://preview.localhost:8080": the web view makes no connection
-	// to any other, whatever asks for it, a script, a frame, a redirect, a
-	// preconnect hint or WebRTC, which the page doesn't have. A Content
-	// Security Policy leaves the last three open.
+	// as "http://preview.localhost:8080": the web view makes no TCP
+	// connection to any other, whatever asks for it, a script, a frame, a
+	// redirect or a preconnect hint. A Content Security Policy leaves the
+	// last two open.
+	//
+	// WebRTC goes around it, over UDP, and so does the DNS of its servers:
+	// a server that shows pages it does not trust answers with the header
+	// Connection-Allowlist: (response-origin), which takes WebRTC from the
+	// page and all of its frames, from version 152 of the web view on.
 	//
 	// Android only: elsewhere NewWebView reports an error that is
 	// errors.ErrUnsupported, and NewWindow panics. The web views of an
@@ -416,6 +422,11 @@ type PageOptions struct {
 	// the app's other web views connect to the origins of such pages only.
 	// The app's custom schemes work as before.
 	OnlyOrigins []string
+	// OriginProxy is an HTTP proxy of the app's own, as "127.0.0.1:8080",
+	// which gets the connections to origins that OnlyOrigins does not name
+	// and decides on each. Without it they fail. Pages that are open at the
+	// same time with different proxies get none.
+	OriginProxy string
 	// BackgroundThrottling decides whether the page slows down while its
 	// window is hidden, minimized or covered, as web views do to save
 	// power. ThrottlingOff keeps it running, for a page that plays, syncs

@@ -458,6 +458,7 @@ type Window struct {
 	mu                 sync.Mutex
 	openHandler        func(WindowOpenRequest) *WindowOptions
 	permissionHandler  func(PermissionRequest) bool
+	fileHandler        func(*FileRequest)
 	authHandler        func(AuthRequest) AuthResponse
 	certificateHandler func(CertificateError) bool
 	clientCertHandler  func(ClientCertificateRequest) ClientCertificateResponse
@@ -697,11 +698,11 @@ func newWindow(opts WindowOptions, bg, tint *background, native uintptr, flyout 
 	w.hiddenTitleBar = !opts.Frameless && (opts.TitleBarStyle == TitleBarHidden || opts.TitleBarStyle == TitleBarHiddenInset)
 	w.resetPage()
 	popts := w.platformOptions(&opts)
-	only, err := onlyOrigins(backend(), opts.Page.OnlyOrigins)
+	only, err := onlyOrigins(backend(), &opts.Page)
 	if err != nil {
 		panic(fmt.Sprintf("mygo: cannot create window: %v", err))
 	}
-	popts.OnlyOrigins = only
+	popts.OnlyOrigins, popts.OriginProxy = only, opts.Page.OriginProxy
 	popts.BackgroundColor = w.backgroundColor()
 	popts.Surface = opts.Content != nil
 	popts.OwnScene = opts.OwnScene

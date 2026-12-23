@@ -3,14 +3,22 @@ package mygo
 import (
 	"errors"
 	"fmt"
+	"net/netip"
 	"net/url"
 
 	"github.com/Gaurav-Gosain/mygo/internal/platform"
 )
 
-// onlyOrigins checks PageOptions.OnlyOrigins and gives each its port. A page
-// that the platform cannot hold to its origins is not made.
-func onlyOrigins(b platform.Backend, origins []string) ([]string, error) {
+// onlyOrigins checks PageOptions.OnlyOrigins and its OriginProxy, and gives
+// each origin its port. A page that the platform cannot hold to its origins
+// is not made.
+func onlyOrigins(b platform.Backend, o *PageOptions) ([]string, error) {
+	origins := o.OnlyOrigins
+	if o.OriginProxy != "" {
+		if a, err := netip.ParseAddrPort(o.OriginProxy); err != nil || !a.Addr().IsLoopback() || a.Port() == 0 || len(origins) == 0 {
+			return nil, fmt.Errorf("PageOptions.OriginProxy: %q is not a loopback address with a port, or there are no OnlyOrigins", o.OriginProxy)
+		}
+	}
 	if len(origins) == 0 {
 		return nil, nil
 	}

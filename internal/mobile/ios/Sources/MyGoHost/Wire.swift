@@ -182,6 +182,7 @@ public struct CreateWindowCall {
     public var viewArgs: String = ""
     public var untrusted: Bool = false
     public var onlyOrigins: [String] = []
+    public var originProxy: String = ""
     public init() {}
     init(_ r: inout WireReader) {
         id = r.int()
@@ -204,6 +205,7 @@ public struct CreateWindowCall {
         viewArgs = r.string()
         untrusted = r.bool()
         onlyOrigins = r.strings()
+        originProxy = r.string()
     }
 }
 
@@ -474,6 +476,18 @@ public struct CallAsyncCall {
         id = r.int()
         req = r.int()
         body = r.string()
+    }
+}
+
+public struct AnswerFilesCall {
+    public var id: Int = 0
+    public var req: Int = 0
+    public var open: Bool = false
+    public init() {}
+    init(_ r: inout WireReader) {
+        id = r.int()
+        req = r.int()
+        open = r.bool()
     }
 }
 
@@ -1333,6 +1347,8 @@ public protocol HostCalls: AnyObject {
     func eval(_ c: EvalCall)
     /// runs Body as an async function's; AsyncResult answers
     func callAsync(_ c: CallAsyncCall)
+    /// whether the system's picker opens for the file input of a FilesAsked
+    func answerFiles(_ c: AnswerFilesCall)
     func setZoom(_ c: SetZoomCall)
     func setUserAgent(_ c: SetUserAgentCall)
     func setUserScripts(_ c: SetUserScriptsCall)
@@ -1531,171 +1547,174 @@ public func dispatchCall(_ h: HostCalls, _ buf: UnsafeRawBufferPointer) -> [UInt
         h.callAsync(CallAsyncCall(&r))
         return nil
     case 34:
-        h.setZoom(SetZoomCall(&r))
+        h.answerFiles(AnswerFilesCall(&r))
         return nil
     case 35:
-        h.setUserAgent(SetUserAgentCall(&r))
+        h.setZoom(SetZoomCall(&r))
         return nil
     case 36:
-        h.setUserScripts(SetUserScriptsCall(&r))
+        h.setUserAgent(SetUserAgentCall(&r))
         return nil
     case 37:
-        h.capturePage(CapturePageCall(&r))
+        h.setUserScripts(SetUserScriptsCall(&r))
         return nil
     case 38:
+        h.capturePage(CapturePageCall(&r))
+        return nil
+    case 39:
         h.userAgent(UserAgentCall(&r)).encode(&w)
         return w.buf
-    case 39:
+    case 40:
         h.schemeRespond(SchemeRespondCall(&r))
         return nil
-    case 40:
+    case 41:
         h.schemeData(SchemeDataCall(&r))
         return nil
-    case 41:
+    case 42:
         h.schemeFinish(SchemeFinishCall(&r))
         return nil
-    case 42:
+    case 43:
         h.schemeFail(SchemeFailCall(&r))
         return nil
-    case 43:
+    case 44:
         h.messageBox(MessageBoxCall(&r))
         return nil
-    case 44:
+    case 45:
         h.openFiles(OpenFilesCall(&r))
         return nil
-    case 45:
+    case 46:
         h.shareFile(ShareFileCall(&r))
         return nil
-    case 46:
+    case 47:
         h.clipboardText().encode(&w)
         return w.buf
-    case 47:
+    case 48:
         h.setClipboardText(SetClipboardTextCall(&r))
         return nil
-    case 48:
+    case 49:
         h.openURL(OpenURLCall(&r)).encode(&w)
         return w.buf
-    case 49:
+    case 50:
         h.secretGet(SecretGetCall(&r)).encode(&w)
         return w.buf
-    case 50:
+    case 51:
         h.secretSet(SecretSetCall(&r)).encode(&w)
         return w.buf
-    case 51:
+    case 52:
         h.secretDelete(SecretDeleteCall(&r)).encode(&w)
         return w.buf
-    case 52:
+    case 53:
         h.notify(NotifyCall(&r))
         return nil
-    case 53:
+    case 54:
         h.removeNotification(RemoveNotificationCall(&r))
         return nil
-    case 54:
+    case 55:
         h.removeAllNotifications()
         return nil
-    case 55:
+    case 56:
         h.keepAwake(KeepAwakeCall(&r))
         return nil
-    case 56:
+    case 57:
         h.networkStatus().encode(&w)
         return w.buf
-    case 57:
+    case 58:
         h.watchNetwork()
         return nil
-    case 58:
+    case 59:
         h.battery().encode(&w)
         return w.buf
-    case 59:
+    case 60:
         h.setSystemBars(SetSystemBarsCall(&r))
         return nil
-    case 60:
+    case 61:
         h.setOrientations(SetOrientationsCall(&r))
         return nil
-    case 61:
+    case 62:
         h.share(ShareCall(&r))
         return nil
-    case 62:
+    case 63:
         h.saveFile(SaveFileCall(&r))
         return nil
-    case 63:
+    case 64:
         h.clipboardImage().encode(&w)
         return w.buf
-    case 64:
+    case 65:
         h.setClipboardImage(SetClipboardImageCall(&r))
         return nil
-    case 65:
+    case 66:
         h.popupMenu(PopupMenuCall(&r))
         return nil
-    case 66:
+    case 67:
         h.setBarItems(SetBarItemsCall(&r))
         return nil
-    case 67:
+    case 68:
         h.pluginCall(PluginCallCall(&r))
         return nil
-    case 68:
+    case 69:
         h.audioOpen(AudioOpenCall(&r)).encode(&w)
         return w.buf
-    case 69:
+    case 70:
         h.audioWrite(AudioWriteCall(&r)).encode(&w)
         return w.buf
-    case 70:
+    case 71:
         h.audioClose().encode(&w)
         return w.buf
-    case 71:
+    case 72:
         h.haptic(HapticCall(&r))
         return nil
-    case 72:
+    case 73:
         h.requestFrame(RequestFrameCall(&r))
         return nil
-    case 73:
+    case 74:
         h.setTextInput(SetTextInputCall(&r))
         return nil
-    case 74:
+    case 75:
         h.setCursor(SetCursorCall(&r))
         return nil
-    case 75:
+    case 76:
         h.accessibilityChanged(AccessibilityChangedCall(&r))
         return nil
-    case 76:
+    case 77:
         h.announce(AnnounceCall(&r))
         return nil
-    case 77:
+    case 78:
         h.showMenu(ShowMenuCall(&r))
         return nil
-    case 78:
+    case 79:
         h.hideMenu(HideMenuCall(&r))
         return nil
-    case 79:
+    case 80:
         h.setBackAvailable(SetBackAvailableCall(&r))
         return nil
-    case 80:
+    case 81:
         h.showMagnifier(ShowMagnifierCall(&r))
         return nil
-    case 81:
+    case 82:
         h.hideMagnifier(HideMagnifierCall(&r))
         return nil
-    case 82:
+    case 83:
         h.textMetrics(TextMetricsCall(&r)).encode(&w)
         return w.buf
-    case 83:
+    case 84:
         h.measureText(MeasureTextCall(&r)).encode(&w)
         return w.buf
-    case 84:
+    case 85:
         h.textAdvances(TextAdvancesCall(&r)).encode(&w)
         return w.buf
-    case 85:
+    case 86:
         h.measureTextRun(MeasureTextRunCall(&r)).encode(&w)
         return w.buf
-    case 86:
+    case 87:
         h.drawText(DrawTextCall(&r)).encode(&w)
         return w.buf
-    case 87:
+    case 88:
         h.registerFont(RegisterFontCall(&r)).encode(&w)
         return w.buf
-    case 88:
+    case 89:
         h.setFrameRate(SetFrameRateCall(&r))
         return nil
-    case 89:
+    case 90:
         h.setTabTitle(SetTabTitleCall(&r))
         return nil
     default:
@@ -1970,10 +1989,19 @@ public enum Event {
         w.string(origin)
         return w.buf
     }
+    /// a file input of an untrusted page, which waits for AnswerFiles
+    public static func filesAsked(id: Int, req: Int, multiple: Bool) -> [UInt8] {
+        var w = WireWriter()
+        w.uvarint(36)
+        w.int(id)
+        w.int(req)
+        w.bool(multiple)
+        return w.buf
+    }
     /// a request of one of the app's schemes (Header: names and values in turn)
     public static func schemeRequest(id: Int, req: Int, method: String, url: String, header: [String], body: [UInt8], hasBody: Bool) -> [UInt8] {
         var w = WireWriter()
-        w.uvarint(36)
+        w.uvarint(37)
         w.int(id)
         w.int(req)
         w.string(method)
@@ -1985,13 +2013,13 @@ public enum Event {
     }
     public static func schemeCancel(req: Int) -> [UInt8] {
         var w = WireWriter()
-        w.uvarint(37)
+        w.uvarint(38)
         w.int(req)
         return w.buf
     }
     public static func asyncResult(req: Int, result: String, error: String) -> [UInt8] {
         var w = WireWriter()
-        w.uvarint(38)
+        w.uvarint(39)
         w.int(req)
         w.string(result)
         w.string(error)
@@ -1999,7 +2027,7 @@ public enum Event {
     }
     public static func captured(req: Int, png: [UInt8], error: String) -> [UInt8] {
         var w = WireWriter()
-        w.uvarint(39)
+        w.uvarint(40)
         w.int(req)
         w.bytes(png)
         w.string(error)
@@ -2007,14 +2035,14 @@ public enum Event {
     }
     public static func messageBoxResult(req: Int, response: Int) -> [UInt8] {
         var w = WireWriter()
-        w.uvarint(40)
+        w.uvarint(41)
         w.int(req)
         w.int(response)
         return w.buf
     }
     public static func filesResult(req: Int, paths: [String], error: String) -> [UInt8] {
         var w = WireWriter()
-        w.uvarint(41)
+        w.uvarint(42)
         w.int(req)
         w.strings(paths)
         w.string(error)
@@ -2022,28 +2050,28 @@ public enum Event {
     }
     public static func notifyDone(req: Int, error: String) -> [UInt8] {
         var w = WireWriter()
-        w.uvarint(42)
+        w.uvarint(43)
         w.int(req)
         w.string(error)
         return w.buf
     }
     public static func notificationClicked(notificationID: String) -> [UInt8] {
         var w = WireWriter()
-        w.uvarint(43)
+        w.uvarint(44)
         w.string(notificationID)
         return w.buf
     }
     /// the display refreshes: draw a frame if one was asked for
     public static func frame(id: Int) -> [UInt8] {
         var w = WireWriter()
-        w.uvarint(44)
+        w.uvarint(45)
         w.int(id)
         return w.buf
     }
     /// the native surface to draw on (a CAMetalLayer, an ANativeWindow), 0 when gone
     public static func surfaceChanged(id: Int, handle: Int, width: Double, height: Double, scale: Double, refresh: Double) -> [UInt8] {
         var w = WireWriter()
-        w.uvarint(45)
+        w.uvarint(46)
         w.int(id)
         w.int(handle)
         w.float(width)
@@ -2055,14 +2083,14 @@ public enum Event {
     /// the native surface goes: the host waits for Go to let go of it
     public static func surfaceDestroyed(id: Int) -> [UInt8] {
         var w = WireWriter()
-        w.uvarint(46)
+        w.uvarint(47)
         w.int(id)
         return w.buf
     }
     /// a finger, a pen or a mouse: Phase is "down", "move", "up" or "cancel", Kind "touch", "pen" or "mouse"
     public static func touch(id: Int, pointer: Int, phase: String, kind: String, x: Double, y: Double, pressure: Double, buttons: Int, time: Double) -> [UInt8] {
         var w = WireWriter()
-        w.uvarint(47)
+        w.uvarint(48)
         w.int(id)
         w.int(pointer)
         w.string(phase)
@@ -2077,7 +2105,7 @@ public enum Event {
     /// a mouse's or a trackpad's scrolling, in DIPs
     public static func scroll(id: Int, x: Double, y: Double, dx: Double, dy: Double, precise: Bool, phase: String) -> [UInt8] {
         var w = WireWriter()
-        w.uvarint(48)
+        w.uvarint(49)
         w.int(id)
         w.float(x)
         w.float(y)
@@ -2090,7 +2118,7 @@ public enum Event {
     /// a hardware keyboard's key: Down, its name (as ui names keys) and the text it types
     public static func key(id: Int, down: Bool, key: String, text: String, mods: Int, repeated: Bool) -> [UInt8] {
         var w = WireWriter()
-        w.uvarint(49)
+        w.uvarint(50)
         w.int(id)
         w.bool(down)
         w.string(key)
@@ -2102,7 +2130,7 @@ public enum Event {
     /// the keyboard put Text in Start to End of the document, or with no range in place of the marked text or the selection; answers TextStateReply
     public static func textReplace(id: Int, hasRange: Bool, start: Int, end: Int, text: String) -> [UInt8] {
         var w = WireWriter()
-        w.uvarint(50)
+        w.uvarint(51)
         w.int(id)
         w.bool(hasRange)
         w.int(start)
@@ -2113,7 +2141,7 @@ public enum Event {
     /// the input method composes Text over Start to End, or with no range over the marked text or the selection; SelStart and SelEnd are in Text; answers TextStateReply
     public static func textMark(id: Int, hasRange: Bool, start: Int, end: Int, text: String, selStart: Int, selEnd: Int) -> [UInt8] {
         var w = WireWriter()
-        w.uvarint(51)
+        w.uvarint(52)
         w.int(id)
         w.bool(hasRange)
         w.int(start)
@@ -2126,14 +2154,14 @@ public enum Event {
     /// the marked text stays as text; answers TextStateReply
     public static func textUnmark(id: Int) -> [UInt8] {
         var w = WireWriter()
-        w.uvarint(52)
+        w.uvarint(53)
         w.int(id)
         return w.buf
     }
     /// the keyboard deleted Before units before the selection and After after it; answers TextStateReply
     public static func textDelete(id: Int, before: Int, after: Int) -> [UInt8] {
         var w = WireWriter()
-        w.uvarint(53)
+        w.uvarint(54)
         w.int(id)
         w.int(before)
         w.int(after)
@@ -2142,7 +2170,7 @@ public enum Event {
     /// the keyboard moved the selection; answers TextStateReply
     public static func textSelect(id: Int, start: Int, end: Int) -> [UInt8] {
         var w = WireWriter()
-        w.uvarint(54)
+        w.uvarint(55)
         w.int(id)
         w.int(start)
         w.int(end)
@@ -2151,7 +2179,7 @@ public enum Event {
     /// an editing action of the keyboard or the edit menu: "newline", "tab", "deleteBackward", "deleteForward", "cut", "copy", "paste", "selectAll", "left", …; answers TextStateReply
     public static func textCommand(id: Int, command: String) -> [UInt8] {
         var w = WireWriter()
-        w.uvarint(55)
+        w.uvarint(56)
         w.int(id)
         w.string(command)
         return w.buf
@@ -2159,14 +2187,14 @@ public enum Event {
     /// the text around the selection, and the selection
     public static func textState(id: Int) -> [UInt8] {
         var w = WireWriter()
-        w.uvarint(56)
+        w.uvarint(57)
         w.int(id)
         return w.buf
     }
     /// a part of the document outside the text the host has
     public static func textRange(id: Int, start: Int, end: Int) -> [UInt8] {
         var w = WireWriter()
-        w.uvarint(57)
+        w.uvarint(58)
         w.int(id)
         w.int(start)
         w.int(end)
@@ -2175,7 +2203,7 @@ public enum Event {
     /// where the range is on screen: its first line's rectangle
     public static func textBounds(id: Int, start: Int, end: Int) -> [UInt8] {
         var w = WireWriter()
-        w.uvarint(58)
+        w.uvarint(59)
         w.int(id)
         w.int(start)
         w.int(end)
@@ -2184,7 +2212,7 @@ public enum Event {
     /// the offset nearest a point of the window
     public static func textIndexAt(id: Int, x: Double, y: Double) -> [UInt8] {
         var w = WireWriter()
-        w.uvarint(59)
+        w.uvarint(60)
         w.int(id)
         w.float(x)
         w.float(y)
@@ -2193,21 +2221,21 @@ public enum Event {
     /// the keyboard went away
     public static func textInputEnded(id: Int) -> [UInt8] {
         var w = WireWriter()
-        w.uvarint(60)
+        w.uvarint(61)
         w.int(id)
         return w.buf
     }
     /// the accessible elements, encoded as Nodes: for each, its ID, parent, role, label, value, hint, frame and actions
     public static func accessibilityTree(id: Int) -> [UInt8] {
         var w = WireWriter()
-        w.uvarint(61)
+        w.uvarint(62)
         w.int(id)
         return w.buf
     }
     /// an assistive technology's action on an element: "press", "increment", "decrement", "focus", "scrollForward", …
     public static func accessibilityAction(id: Int, node: Int, action: String) -> [UInt8] {
         var w = WireWriter()
-        w.uvarint(62)
+        w.uvarint(63)
         w.int(id)
         w.int(node)
         w.string(action)
@@ -2216,7 +2244,7 @@ public enum Event {
     /// the user picked an action of a notification; Text is the reply typed for an input action
     public static func notificationAction(notificationID: String, action: String, text: String) -> [UInt8] {
         var w = WireWriter()
-        w.uvarint(63)
+        w.uvarint(64)
         w.string(notificationID)
         w.string(action)
         w.string(text)

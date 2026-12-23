@@ -209,8 +209,42 @@ func TestOnlyOrigins(t *testing.T) {
 	if err := made("http://a.localhost:8080", "https://b.example"); err != nil {
 		t.Fatal(err)
 	}
+	for _, proxy := range []string{"localhost:80", "192.168.1.1:80", "127.0.0.1", "127.0.0.1:0", "http://127.0.0.1:80"} {
+		if _, err := w.NewWebView(WebViewOptions{Page: PageOptions{OnlyOrigins: []string{"http://a.localhost:8080"}, OriginProxy: proxy}}); err == nil {
+			t.Errorf("%q is taken as the proxy", proxy)
+		}
+	}
+	if _, err := w.NewWebView(WebViewOptions{Page: PageOptions{OriginProxy: "127.0.0.1:80"}}); err == nil {
+		t.Error("a page with no OnlyOrigins takes a proxy")
+	}
 	views := s.WebViews()
 	if got := views[len(views)-1].Opts; !got.Untrusted || !slices.Equal(got.OnlyOrigins, []string{"http://a.localhost:8080", "https://b.example:443"}) {
 		t.Errorf("the platform is asked for Untrusted %v and OnlyOrigins %q", got.Untrusted, got.OnlyOrigins)
+	}
+}
+
+// A file input of an untrusted page stays closed without a handler of the
+// app's, whose answer counts once.
+func TestFileRequests(t *testing.T) {
+	_, v, fv := untrustedWebView(t)
+	h := fv.H.(platform.FileAsker)
+	ask := func() []bool {
+		return onMainValue(func() (got []bool) {
+			h.FilesAsked(true, func(open bool) { got = append(got, open) })
+			return got
+		})
+	}
+	if got := ask(); !slices.Equal(got, []bool{false}) {
+		t.Errorf("without a handler the input is told %v", got)
+	}
+	v.Page().SetFileRequestHandler(func(r *FileRequest) {
+		if !r.Multiple {
+			t.Error("the request lost Multiple")
+		}
+		r.Open()
+		r.Cancel()
+	})
+	if got := ask(); !slices.Equal(got, []bool{true}) {
+		t.Errorf("the input is told %v", got)
 	}
 }

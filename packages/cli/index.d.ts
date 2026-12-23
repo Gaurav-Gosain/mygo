@@ -448,6 +448,11 @@ export interface AndroidConfig {
    * dev server's host too.
    */
   cleartextLocalhost?: boolean;
+  /**
+   * The hosts that pages may use over http and ws, each itself only, as
+   * "preview.localhost"; "*.preview.localhost" takes its subdomains too.
+   */
+  cleartextHosts?: string[];
   /** The launcher icon of Android 8.0 and later, which the launcher masks and moves. Without it, launchers show `icon` as it is. */
   adaptiveIcon?: AndroidAdaptiveIcon;
   /** The PNG of the small icon of the app's notifications, in the status bar. Android draws it in one color from its alpha: MyGo keeps the light, opaque parts of the image and drops its dark lines. Without it, notifications show the launcher icon. */

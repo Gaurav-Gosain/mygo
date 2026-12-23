@@ -408,6 +408,12 @@ type Android struct {
 	// Development builds always have it, and the dev server's host too.
 	CleartextLocalhost bool `json:"cleartextLocalhost"`
 
+	// CleartextHosts are the hosts that pages of the app's web views may
+	// use over http and ws: Android refuses http to every host otherwise,
+	// 127.0.0.1 too. Each names itself only, and "*.example.com" the
+	// domain with its subdomains. A name under localhost serves an app that
+	// shows pages of its own local server.
+	CleartextHosts []string `json:"cleartextHosts"`
 	// dev is set on development builds' configuration, which reach the dev
 	// server over plain http.
 	dev bool
@@ -781,6 +787,11 @@ func (c *Config) validateMobile() error {
 		h, path, ok := strings.Cut(l, "/")
 		if !hostRe.MatchString(h) || ok && !appLinkPathRe.MatchString(path) {
 			return fmt.Errorf("android.appLinks: %q is not a host, as example.com or *.example.com, or a host and a path, as example.com/s, without https://", l)
+		}
+	}
+	for _, h := range c.Android.CleartextHosts {
+		if err := checkCleartextHost(h); err != nil {
+			return err
 		}
 	}
 	if a := c.Android.AdaptiveIcon; a != nil {

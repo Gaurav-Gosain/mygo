@@ -1210,6 +1210,10 @@ type NewWindowRequest struct {
 	// Native must be copied into WindowOptions.Native of the window that is
 	// returned.
 	Native uintptr
+	// Denied, when set, is called for a page that opens no window: the app
+	// denied it, or the page is untrusted. The backend then opens the URL
+	// nowhere else either.
+	Denied func()
 }
 
 // SchemeRequest is a request for a custom protocol.

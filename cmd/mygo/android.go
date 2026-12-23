@@ -16,6 +16,7 @@ import (
 	"io"
 	"io/fs"
 	"net"
+	"net/netip"
 	"net/url"
 	"os"
 	"os/exec"
@@ -470,6 +471,25 @@ func androidManifest(c *Config, plugins mobilePlugins) []byte {
 	return []byte(b.String())
 }
 
+// checkCleartextHost checks a host of android.cleartextHosts: a name of two
+// labels or more, localhost or an IPv4 address, or "*." and a name.
+func checkCleartextHost(h string) error {
+	name, sub := strings.CutPrefix(h, "*.")
+	labels := strings.Split(name, ".")
+	ok := hostRe.MatchString(h) && len(name) <= 253 && (len(labels) > 1 || strings.EqualFold(name, "localhost"))
+	for _, l := range labels {
+		ok = ok && len(l) <= 63
+	}
+	if last := labels[len(labels)-1]; ok && strings.Trim(last, "0123456789") == "" {
+		a, err := netip.ParseAddr(name)
+		ok = err == nil && a.Is4() && !sub
+	}
+	if !ok {
+		return fmt.Errorf("android.cleartextHosts: %q is not a host, as preview.localhost or *.preview.localhost, without http://", h)
+	}
+	return nil
+}
+
 // androidIconSizes are the sizes of a launcher icon, in pixels at each
 // density: 48dp. Those of an adaptive icon's layers are 108dp.
 var androidIconSizes = map[string]int{"mdpi": 48, "hdpi": 72, "xhdpi": 96, "xxhdpi": 144, "xxxhdpi": 192}
@@ -701,29 +721,35 @@ const androidNetworkSecurity = "mygo_network_security"
 // loopback with cleartextLocalhost, and in development builds also the dev
 // server's host, which a device that isn't reaching it through adb reverse
 // loads from the network (Capacitor's and Expo's live reload do the same).
-// Release builds without cleartextLocalhost have none.
+// Those of the app's cleartextHosts come after them. Release builds with
+// neither option have none.
 func (a *Android) cleartextHosts(devURL string) []string {
-	if !a.dev && !a.CleartextLocalhost {
-		return nil
+	var hosts []string
+	if a.dev || a.CleartextLocalhost {
+		hosts = []string{"localhost", "127.0.0.1", "::1"}
 	}
-	hosts := []string{"localhost", "127.0.0.1", "::1"}
-	if !a.dev || devURL == "" {
-		return hosts
+	if a.dev && devURL != "" {
+		if u, err := url.Parse(devURL); err == nil && u.Scheme == "http" && u.Hostname() != "" && !slices.Contains(hosts, u.Hostname()) {
+			hosts = append(hosts, u.Hostname())
+		}
 	}
-	if u, err := url.Parse(devURL); err == nil && u.Scheme == "http" && u.Hostname() != "" && !slices.Contains(hosts, u.Hostname()) {
-		hosts = append(hosts, u.Hostname())
+	for _, h := range a.CleartextHosts {
+		if !slices.Contains(hosts, h) {
+			hosts = append(hosts, h)
+		}
 	}
 	return hosts
 }
 
 // writeAndroidNetworkSecurity writes the network security configuration that
-// lets the app reach hosts over plain http. Everything else keeps the
-// system's default, https only.
+// lets the app reach hosts over plain http, and the subdomains of those
+// written "*.host". Every other host stays https only.
 func writeAndroidNetworkSecurity(res string, hosts []string) error {
 	var b strings.Builder
-	b.WriteString("<network-security-config>\n    <domain-config cleartextTrafficPermitted=\"true\">\n")
+	b.WriteString("<network-security-config>\n    <base-config cleartextTrafficPermitted=\"false\" />\n    <domain-config cleartextTrafficPermitted=\"true\">\n")
 	for _, h := range hosts {
-		fmt.Fprintf(&b, "        <domain includeSubdomains=\"false\">%s</domain>\n", html.EscapeString(h))
+		name, sub := strings.CutPrefix(h, "*.")
+		fmt.Fprintf(&b, "        <domain includeSubdomains=\"%t\">%s</domain>\n", sub, html.EscapeString(name))
 	}
 	b.WriteString("    </domain-config>\n</network-security-config>\n")
 	return writeResFiles(res, map[string]string{filepath.Join("xml", androidNetworkSecurity+".xml"): b.String()})

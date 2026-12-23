@@ -196,6 +196,7 @@ See [Linux](distribution.md#linux).
 | `appLinks` | | the domains the app opens links of, as `example.com`, or a domain and the one path it opens, as `example.com/s` |
 | `receiveSharedText` | `false` | list the app in the Android Share sheet for plain text and links (`text/plain`), delivered to [`App.OnOpenShare`](app.md#shared-text-on-android) |
 | `cleartextLocalhost` | `false` | lets the app reach `localhost`, `127.0.0.1` and `::1` over plain http, which Android refuses before Android 16, for a server of its own on the loopback. Development builds always have it, and the dev server's host too |
+| `cleartextHosts` | | the hosts that pages may use over http and ws, as `preview.localhost` for a local server of the app's, each itself only: `*.preview.localhost` takes its subdomains too. Android refuses http to every host otherwise, `127.0.0.1` too |
 | `adaptiveIcon` | | the launcher's icon, in layers: `foreground`, a square PNG, and `background`, a color |
 | `notificationIcon` | the launcher icon | the small icon of notifications in the status bar, a PNG: its light, opaque parts make the one-color shape Android draws |
 | `splash` | the theme's | the color that shows as the app launches, as `#102030` |

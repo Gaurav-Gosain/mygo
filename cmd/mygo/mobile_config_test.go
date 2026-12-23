@@ -342,6 +342,44 @@ func TestAndroidManifestReceiveSharedText(t *testing.T) {
 	}
 }
 
+// Android refuses http everywhere but at the hosts the app names.
+func TestAndroidCleartextHostNames(t *testing.T) {
+	if m := string(androidManifest(&Config{}, nil)); strings.Contains(m, "networkSecurityConfig") {
+		t.Errorf("a config without hosts names a network config:\n%s", m)
+	}
+	m := string(androidManifest(&Config{Android: Android{CleartextHosts: []string{"preview.localhost"}}}, nil))
+	if !strings.Contains(m, `android:networkSecurityConfig="@xml/mygo_network_security"`) {
+		t.Errorf("no network config in:\n%s", m)
+	}
+	res := t.TempDir()
+	if err := writeAndroidNetworkSecurity(res, []string{"api.example.com", "*.preview.localhost", "localhost", "127.0.0.1"}); err != nil {
+		t.Fatal(err)
+	}
+	x, err := os.ReadFile(filepath.Join(res, "xml", "mygo_network_security.xml"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, want := range []string{
+		`<base-config cleartextTrafficPermitted="false" />`,
+		`<domain includeSubdomains="false">api.example.com</domain>`,
+		`<domain includeSubdomains="true">preview.localhost</domain>`,
+		`<domain includeSubdomains="false">localhost</domain>`,
+		`<domain includeSubdomains="false">127.0.0.1</domain>`,
+	} {
+		if !strings.Contains(string(x), want) {
+			t.Errorf("no %s in the network config:\n%s", want, x)
+		}
+	}
+	for _, h := range []string{
+		"", "a<b", "http://a.b", "a.b:80", "a.b/c", ".", "..", "-", "*", "*.", "*.*.a.b", "a.*.b", "-bad.localhost", "bad-.localhost",
+		".localhost", "localhost.", "a..b", "com", "*.com", "1.2.3", "1.2.3.400", "*.127.0.0.1", strings.Repeat("a", 64) + ".b",
+	} {
+		if err := (&Config{Android: Android{CleartextHosts: []string{h}}}).validateMobile(); err == nil {
+			t.Errorf("a config with the host %q is taken", h)
+		}
+	}
+}
+
 func TestAndroidAdaptiveIcon(t *testing.T) {
 	dir := t.TempDir()
 	writeBytes(t, filepath.Join(dir, "fg.png"), solidPNG(t, 432, color.NRGBA{255, 0, 0, 255}))

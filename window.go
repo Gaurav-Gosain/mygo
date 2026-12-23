@@ -2677,10 +2677,16 @@ func (h *windowHandler) NewWindow(req platform.NewWindowRequest) platform.Window
 	h.w.mu.Lock()
 	handler := h.w.openHandler
 	h.w.mu.Unlock()
+	denied := func() platform.Window {
+		if req.Denied != nil {
+			req.Denied()
+		}
+		return nil
+	}
 	r := WindowOpenRequest{URL: req.URL, FrameName: req.FrameName, Width: req.Width, Height: req.Height, UserInitiated: req.UserInitiated}
 	if handler == nil {
 		if h.w.untrusted {
-			return nil
+			return denied()
 		}
 		if u, err := url.Parse(req.URL); err == nil && (u.Scheme == "http" || u.Scheme == "https") {
 			// Pass only the URL to the goroutine. Capturing Shell here
@@ -2691,7 +2697,7 @@ func (h *windowHandler) NewWindow(req platform.NewWindowRequest) platform.Window
 	}
 	opts := handler(r)
 	if opts == nil {
-		return nil
+		return denied()
 	}
 	o := *opts
 	if o.Width == 0 && req.Width > 0 {

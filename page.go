@@ -402,8 +402,20 @@ type PageOptions struct {
 	//
 	// Its requests to custom schemes reach their handlers, which tell it
 	// with CallerPage(r.Context()), but it cannot read the responses of
-	// other origins than its own.
+	// other origins than its own. On Android it opens no file picker.
 	Untrusted bool
+	// OnlyOrigins are the only origins the page and its frames connect to,
+	// as "http://preview.localhost:8080": the web view makes no connection
+	// to any other, whatever asks for it, a script, a frame, a redirect, a
+	// preconnect hint or WebRTC, which the page doesn't have. A Content
+	// Security Policy leaves the last three open.
+	//
+	// Android only: elsewhere NewWebView reports an error that is
+	// errors.ErrUnsupported, and NewWindow panics. The web views of an
+	// Android app share one network: while a page with OnlyOrigins is open,
+	// the app's other web views connect to the origins of such pages only.
+	// The app's custom schemes work as before.
+	OnlyOrigins []string
 	// BackgroundThrottling decides whether the page slows down while its
 	// window is hidden, minimized or covered, as web views do to save
 	// power. ThrottlingOff keeps it running, for a page that plays, syncs

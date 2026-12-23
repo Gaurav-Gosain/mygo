@@ -90,6 +90,11 @@ func (w *Window) newWebView(opts WebViewOptions, bg *background) (*WebView, erro
 	pw.pg = &Page{pw}
 	pw.resetPage()
 	popts := pw.platformOptions(&WindowOptions{Page: opts.Page, Transparent: opts.Transparent})
+	only, err := onlyOrigins(backend(), opts.Page.OnlyOrigins)
+	if err != nil {
+		return nil, fmt.Errorf("mygo: cannot create a web view: %w", err)
+	}
+	popts.OnlyOrigins = only
 	popts.ScrollToContainer = opts.ScrollToContainer
 	popts.BackgroundColor = pw.backgroundColor()
 	if opts.Transparent {

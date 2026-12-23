@@ -450,6 +450,10 @@ type JumpListTask struct {
 	IconIndex   int
 }
 
+// OriginLocker is implemented by backends that may hold a page to
+// WindowOptions.OnlyOrigins.
+type OriginLocker interface{ LocksOrigins() bool }
+
 // WindowOptions configures a native window and its webview. The public
 // package fills in all defaults before calling NewWindow.
 type WindowOptions struct {
@@ -546,6 +550,13 @@ type WindowOptions struct {
 	// Autoplay lets the page play audible media without a user gesture
 	// (mygo.PageOptions.Autoplay).
 	Autoplay bool
+	// Untrusted says the page is someone else's (mygo.PageOptions.Untrusted):
+	// phones open no file picker for it.
+	Untrusted bool
+	// OnlyOrigins are the only origins the page may connect to, each a
+	// scheme, a host and a port (mygo.PageOptions.OnlyOrigins). The core
+	// asks only backends that are an OriginLocker for them.
+	OnlyOrigins []string
 	// PictureInPicture lets the page's videos go into picture in picture
 	// (macOS, WebKit's private _allowsPictureInPictureMediaPlayback);
 	// WebView2 lets them already, and WebKitGTK has none.

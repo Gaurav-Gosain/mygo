@@ -251,7 +251,7 @@ func (b *Backend) handle(msg []byte) []byte {
 		// Answers to a request: its number first, then the rest.
 		rest := r
 		req := r.Int()
-		b.answer(req, rest)
+		b.answer(op, req, rest)
 	case wire.EventNotificationClicked:
 		var e wire.NotificationClickedEvent
 		e.Decode(&r)

@@ -697,6 +697,11 @@ func newWindow(opts WindowOptions, bg, tint *background, native uintptr, flyout 
 	w.hiddenTitleBar = !opts.Frameless && (opts.TitleBarStyle == TitleBarHidden || opts.TitleBarStyle == TitleBarHiddenInset)
 	w.resetPage()
 	popts := w.platformOptions(&opts)
+	only, err := onlyOrigins(backend(), opts.Page.OnlyOrigins)
+	if err != nil {
+		panic(fmt.Sprintf("mygo: cannot create window: %v", err))
+	}
+	popts.OnlyOrigins = only
 	popts.BackgroundColor = w.backgroundColor()
 	popts.Surface = opts.Content != nil
 	popts.OwnScene = opts.OwnScene
@@ -827,6 +832,7 @@ func (w *Window) platformOptions(o *WindowOptions) *platform.WindowOptions {
 		TabFocusesLinks:        !po.SafariTabFocus,
 		NoBackgroundThrottling: po.BackgroundThrottling == ThrottlingOff,
 		Autoplay:               po.Autoplay == AutoplayAllow,
+		Untrusted:              po.Untrusted,
 		SwipeNavigation:        po.SwipeNavigation,
 		PinchZoom:              po.PinchZoom,
 		ZoomControl:            po.ZoomControl,

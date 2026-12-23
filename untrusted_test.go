@@ -3,6 +3,7 @@
 package mygo
 
 import (
+	"errors"
 	"fmt"
 	"net/http"
 	"os"
@@ -182,5 +183,34 @@ func TestUntrustedSchemeRequests(t *testing.T) {
 	<-rec.finished
 	if got := rec.header["Access-Control-Allow-Origin"]; got != nil {
 		t.Errorf("an untrusted page got CORS headers %v", got)
+	}
+}
+
+// A page with OnlyOrigins is made only where the platform holds it to them,
+// and only with origins, each given to the platform with its port.
+func TestOnlyOrigins(t *testing.T) {
+	show := true
+	w, _, s, _ := webViewWindowOpts(t, &show, WebViewOptions{})
+	made := func(origins ...string) error {
+		_, err := w.NewWebView(WebViewOptions{Page: PageOptions{Untrusted: true, OnlyOrigins: origins}})
+		return err
+	}
+	if err := made("http://a.localhost:80"); !errors.Is(err, errors.ErrUnsupported) {
+		t.Errorf("a page that nothing holds to its origins: %v", err)
+	}
+	fb := backend().(*fake.Backend)
+	onMain(func() { fb.OriginLocks = true })
+	t.Cleanup(func() { onMain(func() { fb.OriginLocks = false }) })
+	for _, o := range []string{"", "a.localhost", "ws://a.localhost", "http://", "http://*", "http://*.localhost:80", "http://a.localhost/", "http://a.localhost/x", "http://u@a.localhost", "http://<local>", "http://.localhost", "http://a;b"} {
+		if made(o) == nil {
+			t.Errorf("%q is taken as an origin", o)
+		}
+	}
+	if err := made("http://a.localhost:8080", "https://b.example"); err != nil {
+		t.Fatal(err)
+	}
+	views := s.WebViews()
+	if got := views[len(views)-1].Opts; !got.Untrusted || !slices.Equal(got.OnlyOrigins, []string{"http://a.localhost:8080", "https://b.example:443"}) {
+		t.Errorf("the platform is asked for Untrusted %v and OnlyOrigins %q", got.Untrusted, got.OnlyOrigins)
 	}
 }

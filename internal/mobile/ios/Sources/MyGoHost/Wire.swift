@@ -180,6 +180,8 @@ public struct CreateWindowCall {
     public var parent: Int = 0
     public var viewType: String = ""
     public var viewArgs: String = ""
+    public var untrusted: Bool = false
+    public var onlyOrigins: [String] = []
     public init() {}
     init(_ r: inout WireReader) {
         id = r.int()
@@ -200,6 +202,8 @@ public struct CreateWindowCall {
         parent = r.int()
         viewType = r.string()
         viewArgs = r.string()
+        untrusted = r.bool()
+        onlyOrigins = r.strings()
     }
 }
 

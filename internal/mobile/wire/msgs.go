@@ -332,6 +332,8 @@ type CreateWindow struct {
 	Parent                 int
 	ViewType               string
 	ViewArgs               string
+	Untrusted              bool
+	OnlyOrigins            []string
 }
 
 func (m *CreateWindow) Encode(w *Writer) {
@@ -354,6 +356,8 @@ func (m *CreateWindow) Encode(w *Writer) {
 	w.Int(m.Parent)
 	w.String(m.ViewType)
 	w.String(m.ViewArgs)
+	w.Bool(m.Untrusted)
+	w.Strings(m.OnlyOrigins)
 }
 
 // Wait reports whether the caller waits for the host to run it.

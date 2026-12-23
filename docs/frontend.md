@@ -201,6 +201,18 @@ app's decides.
   nor the browser without `SetWindowOpenHandler`, downloads nothing
   without `OnWillDownload` listeners, and goes to no other origin than
   its page's without `OnWillNavigate` listeners.
+- On Android it opens no file picker: its file inputs stay empty.
+
+Its scripts still reach any server. On Android, `PageOptions.OnlyOrigins`
+holds the page, its frames and its redirects to the origins it names, for a
+preview of a local server that must not reach the phone's other ports:
+
+```go
+Page: mygo.PageOptions{
+	Untrusted:   true,
+	OnlyOrigins: []string{"http://app.preview.localhost:8080"},
+},
+```
 
 It still reads its own scheme, as any page does, and its requests reach
 the handler, which tells which page asks with `mygo.CallerPage(r.Context())`.

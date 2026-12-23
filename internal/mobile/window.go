@@ -91,6 +91,41 @@ func scriptsOf(scripts []platform.UserScript) (src, flags []string) {
 	return src, flags
 }
 
+// noPeersScript takes WebRTC from every frame of a page with OnlyOrigins:
+// its connections go around the proxy that holds the page to its origins, and
+// a Content Security Policy does not govern them. The first document of a
+// frame may come before the web view runs scripts in it, so the frame's
+// parent takes WebRTC from it as well, before the page's code reaches it.
+const noPeersScript = `(function strip(w) {
+  try {
+    if (w.__mygoNoPeers) return;
+    Object.defineProperty(w, '__mygoNoPeers', {value: true});
+  } catch (e) { return; }
+  for (const n of ['RTCPeerConnection', 'webkitRTCPeerConnection', 'RTCDataChannel', 'RTCIceTransport'])
+    try { delete w[n]; } catch (e) {}
+  const P = w.HTMLIFrameElement && w.HTMLIFrameElement.prototype;
+  if (!P) return;
+  const win = Object.getOwnPropertyDescriptor(P, 'contentWindow').get;
+  const doc = Object.getOwnPropertyDescriptor(P, 'contentDocument').get;
+  const call = Function.prototype.call.bind(Function.prototype.call);
+  const clean = (f) => { const c = call(win, f); if (c) strip(c); return c; };
+  Object.defineProperty(P, 'contentWindow', {configurable: false, enumerable: true, get() { return clean(this); }});
+  Object.defineProperty(P, 'contentDocument', {configurable: false, enumerable: true, get() { clean(this); return call(doc, this); }});
+  const all = () => { for (let i = 0; i < w.length; i++) strip(w[i]); };
+  new w.MutationObserver(all).observe(w.document, {childList: true, subtree: true});
+  w.addEventListener('load', all, true);
+  const open = w.open;
+  w.open = function () { const o = open.apply(w, arguments); if (o) strip(o); return o; };
+})(window);`
+
+// scripts encodes the user scripts of w's page, after MyGo's own.
+func (w *window) scripts(scripts []platform.UserScript) (src, flags []string) {
+	if len(w.opts.OnlyOrigins) > 0 {
+		scripts = append([]platform.UserScript{{Source: noPeersScript, AllFrames: true}}, scripts...)
+	}
+	return scriptsOf(scripts)
+}
+
 func (b *Backend) newWindow(opts *platform.WindowOptions, h platform.WindowHandler) (*window, error) {
 	return b.makeWindow(opts, h, nil, "", "")
 }
@@ -103,12 +138,13 @@ func (b *Backend) makeWindow(opts *platform.WindowOptions, h platform.WindowHand
 	if opts.Zoom > 0 {
 		w.zoom = opts.Zoom
 	}
-	src, flags := scriptsOf(opts.UserScripts)
+	src, flags := w.scripts(opts.UserScripts)
 	c := wire.CreateWindow{
 		ID: w.id, Surface: opts.Surface, OwnScene: opts.OwnScene, Schemes: opts.Schemes, Scripts: src, ScriptFlags: flags,
 		UserAgent: opts.UserAgent, UserAgentSuffix: opts.UserAgentSuffix, Inspectable: opts.DevTools,
 		Autoplay: opts.Autoplay, SwipeNavigation: opts.SwipeNavigation, PinchZoom: opts.PinchZoom,
 		NoBackgroundThrottling: opts.NoBackgroundThrottling, ViewType: viewType, ViewArgs: viewArgs,
+		Untrusted: opts.Untrusted, OnlyOrigins: opts.OnlyOrigins,
 	}
 	if parent != nil {
 		c.Parent = parent.id
@@ -369,14 +405,14 @@ func (w *window) IsLoading() bool    { return w.loading }
 func (w *window) Eval(js string)     { w.b.call(&wire.Eval{ID: w.id, JS: js}, nil) }
 
 func (w *window) SetUserScripts(scripts []platform.UserScript) {
-	src, flags := scriptsOf(scripts)
+	src, flags := w.scripts(scripts)
 	w.b.call(&wire.SetUserScripts{ID: w.id, Scripts: src, ScriptFlags: flags}, nil)
 }
 
 func (w *window) SetContentRules([]any) {}
 
 func (w *window) CallAsyncFunction(body string, cb func(string, error)) {
-	req := w.b.request(func(r wire.Reader) {
+	req := w.b.request(wire.EventAsyncResult, func(r wire.Reader) {
 		var e wire.AsyncResultEvent
 		e.Decode(&r)
 		cb(e.Result, errorOf(e.Error))
@@ -422,7 +458,7 @@ func (w *window) DroppedFiles() []string                                      { 
 func (w *window) Print()                                                      {}
 
 func (w *window) CapturePage(cb func([]byte, error)) {
-	req := w.b.request(func(r wire.Reader) {
+	req := w.b.request(wire.EventCaptured, func(r wire.Reader) {
 		var e wire.CapturedEvent
 		e.Decode(&r)
 		cb(e.PNG, errorOf(e.Error))

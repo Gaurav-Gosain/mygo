@@ -201,6 +201,8 @@ class CreateWindowCall(
     @JvmField var parent: Long = 0L,
     @JvmField var viewType: String = "",
     @JvmField var viewArgs: String = "",
+    @JvmField var untrusted: Boolean = false,
+    @JvmField var onlyOrigins: List<String> = emptyList(),
 ) {
     constructor(r: WireReader) : this() {
         id = r.int()
@@ -221,6 +223,8 @@ class CreateWindowCall(
         parent = r.int()
         viewType = r.string()
         viewArgs = r.string()
+        untrusted = r.bool()
+        onlyOrigins = r.strings()
     }
 }
 

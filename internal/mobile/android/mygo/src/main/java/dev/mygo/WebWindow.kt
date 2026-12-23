@@ -26,11 +26,15 @@ import android.webkit.WebResourceResponse
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.widget.FrameLayout
+import androidx.webkit.ProxyConfig
+import androidx.webkit.ProxyController
 import androidx.webkit.ScriptHandler
 import androidx.webkit.WebViewCompat
 import androidx.webkit.WebViewFeature
 import java.io.ByteArrayOutputStream
 import java.io.InputStream
+import java.security.SecureRandom
+import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.LinkedBlockingQueue
 import java.util.concurrent.TimeUnit
@@ -46,12 +50,24 @@ class WebWindow(context: Context, c: CreateWindowCall) : HostWindow(context, c.i
     private var scripts = ArrayList<ScriptHandler>()
     private var defaultUA = ""
     private var suffix = c.userAgentSuffix
+    private val untrusted = c.untrusted
+    private val onlyOrigins = c.onlyOrigins
+    /** The scripts of callAsync without their result yet: each request, by a name no page can guess. */
+    private val calls = ConcurrentHashMap<String, Long>()
+    private val bodies = Bodies()
+    /** The page's first load, until the web view's network is held to onlyOrigins. */
+    private var waitingLoad: (() -> Unit)? = null
+    private var held = onlyOrigins.isEmpty()
+    private var closed = false
     private val ui = Handler(Looper.getMainLooper())
     /** Whether the web view showed a page, which it keeps in a new Activity. */
     var pageShown = false
         private set
 
     init {
+        if (!held && !OriginLock.supported) {
+            throw UnsupportedOperationException("the web view of this phone cannot hold a page to its origins; update Android System WebView")
+        }
         val s = web.settings
         s.javaScriptEnabled = true
         s.domStorageEnabled = true
@@ -78,7 +94,15 @@ class WebWindow(context: Context, c: CreateWindowCall) : HostWindow(context, c.i
             android.content.res.Configuration.UI_MODE_NIGHT_YES
         fill = if (dark) 0xFF121212.toInt() else android.graphics.Color.WHITE
         frame.addView(web, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+        if (!held) OriginLock.hold(this, onlyOrigins) {
+            held = true
+            val load = waitingLoad
+            waitingLoad = null
+            if (!closed) load?.invoke()
+        }
     }
+
+    private fun whenHeld(load: () -> Unit) = if (held) load() else waitingLoad = load
 
     /** Lays the page out inside the system's bars and above the keyboard. */
     override fun insetsChanged() {
@@ -115,11 +139,9 @@ class WebWindow(context: Context, c: CreateWindowCall) : HostWindow(context, c.i
         }
     }
 
-    fun load(url: String) {
-        web.loadUrl(url)
-    }
+    fun load(url: String) = whenHeld { web.loadUrl(url) }
 
-    fun loadHTML(html: String, base: String) {
+    fun loadHTML(html: String, base: String) = whenHeld {
         web.loadDataWithBaseURL(base.ifEmpty { null }, html, "text/html", "utf-8", null)
     }
 
@@ -129,13 +151,18 @@ class WebWindow(context: Context, c: CreateWindowCall) : HostWindow(context, c.i
     // and none of the names in here. A script that does not compile runs nothing and answers null. Once the body
     // has started the script answers 1 whatever the page made of then and mygoAndroid, so that a compile error,
     // after which Eval runs the code again as statements, is never reported for code that ran.
+    //
+    // The page can call the interface too, from any of its frames: the result comes with a random name in place
+    // of the request's number, which this web view alone knows, so that no page answers another request.
     fun callAsync(req: Long, body: String) {
+        val name = ByteArray(16).also { random.nextBytes(it) }.joinToString("") { "%02x".format(it) }
+        calls[name] = req
         val js = "(function(p,r){try{p.then(function(v){mygoAndroid.asyncResult(r,String(v),'')}," +
             "function(e){mygoAndroid.asyncResult(r,'',String(e&&e.message||e))})}" +
             "catch(e){try{mygoAndroid.asyncResult(r,'',String(e&&e.message||e))}catch(e){}}return 1})" +
-            "((async function(){\n$body\n})(),$req)"
+            "((async function(){\n$body\n})(),'$name')"
         web.evaluateJavascript(js) { v ->
-            if (v != "1") Go.send(Event.asyncResult(req, "", "SyntaxError: the script does not compile"))
+            if (v != "1" && calls.remove(name) != null) Go.send(Event.asyncResult(req, "", "SyntaxError: the script does not compile"))
         }
     }
 
@@ -153,9 +180,11 @@ class WebWindow(context: Context, c: CreateWindowCall) : HostWindow(context, c.i
     }
 
     override fun close() {
+        closed = true
         web.stopLoading()
         web.removeJavascriptInterface("mygoAndroid")
         web.destroy()
+        if (onlyOrigins.isNotEmpty()) OriginLock.release(this)
     }
 
     private fun reportState() {
@@ -178,13 +207,14 @@ class WebWindow(context: Context, c: CreateWindowCall) : HostWindow(context, c.i
         // Only the callback of evaluateJavascript, which the page cannot call, says that a script does not
         // compile: an error the page reports never starts with SyntaxError, which has Eval run the code again.
         @JavascriptInterface
-        fun asyncResult(req: Long, result: String, error: String) {
+        fun asyncResult(name: String, result: String, error: String) {
+            val req = w.calls.remove(name) ?: return
             Go.send(Event.asyncResult(req, result, if (error.startsWith("SyntaxError")) "Uncaught $error" else error))
         }
 
         /** The body of a request to the app's schemes, which Android does not give shouldInterceptRequest. */
         @JavascriptInterface
-        fun putBody(id: String, base64: String) = Schemes.putBody(id, base64)
+        fun putBody(id: String, base64: String) = w.bodies.put(id, base64)
     }
 
     private inner class Client : WebViewClient() {
@@ -238,7 +268,7 @@ class WebWindow(context: Context, c: CreateWindowCall) : HostWindow(context, c.i
 
         override fun shouldInterceptRequest(view: WebView, r: WebResourceRequest): WebResourceResponse? {
             if (!appHost(r.url)) return null
-            return Schemes.request(id, r)
+            return Schemes.request(id, r, bodies)
         }
     }
 
@@ -322,6 +352,10 @@ class WebWindow(context: Context, c: CreateWindowCall) : HostWindow(context, c.i
         }
 
         override fun onShowFileChooser(view: WebView, callback: ValueCallback<Array<Uri>>, params: FileChooserParams): Boolean {
+            if (untrusted) {
+                callback.onReceiveValue(null)
+                return true
+            }
             val a = HostImpl.activity ?: return false
             fileCallback?.onReceiveValue(null)
             fileCallback = callback
@@ -337,6 +371,7 @@ class WebWindow(context: Context, c: CreateWindowCall) : HostWindow(context, c.i
     }
 
     companion object {
+        private val random = SecureRandom()
         private const val CHOOSE_FILE = 0x6d7b
         private const val ASK_MEDIA = 0x6d7c
         private var fileCallback: ValueCallback<Array<Uri>>? = null
@@ -358,6 +393,46 @@ class WebWindow(context: Context, c: CreateWindowCall) : HostWindow(context, c.i
 }
 
 /**
+ * Holds the network of the app's web views to the origins of the windows
+ * with onlyOrigins, while there are any: every other connection goes to a
+ * proxy that isn't there. Android has one proxy setting for all web views.
+ * WebRTC goes around it: Go's script takes it from the page (window.go,
+ * noPeersScript).
+ */
+private object OriginLock {
+    private val held = LinkedHashMap<WebWindow, List<String>>()
+
+    val supported get() = WebViewFeature.isFeatureSupported(WebViewFeature.PROXY_OVERRIDE) &&
+        WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)
+
+    fun hold(w: WebWindow, origins: List<String>, ready: () -> Unit) {
+        held[w] = origins
+        // Port 1 takes a privileged program to listen on. The implicit rules, which let localhost past
+        // the proxy, go before the origins: the last rule that matches decides.
+        val config = ProxyConfig.Builder().addProxyRule("127.0.0.1:1").removeImplicitRules()
+        for (o in held.values.flatten().distinct()) config.addBypassRule(o.substringAfter("://"))
+        ProxyController.getInstance().setProxyOverride(config.build(), { it.run() }, ready)
+    }
+
+    fun release(w: WebWindow) {
+        held.remove(w)
+        if (held.isEmpty()) ProxyController.getInstance().clearProxyOverride({ it.run() }, {})
+    }
+}
+
+/** The bodies of one web view's requests to the app's schemes, put aside until the requests come. */
+class Bodies {
+    private val bodies = ConcurrentHashMap<String, ByteArray>()
+
+    fun put(id: String, base64: String) {
+        if (bodies.size > 64) bodies.clear() // bodies of requests that never came
+        bodies[id] = android.util.Base64.decode(base64, android.util.Base64.NO_WRAP)
+    }
+
+    fun take(id: String): ByteArray? = bodies.remove(id)
+}
+
+/**
  * The app's schemes: Android's web view loads none of its own, so they
  * are served at https://<scheme>.localhost, whose requests go to Go
  * (shouldInterceptRequest, on a thread of the web view's), which answers
@@ -367,13 +442,7 @@ class WebWindow(context: Context, c: CreateWindowCall) : HostWindow(context, c.i
 object Schemes {
     private val next = AtomicLong()
     private val pending = java.util.concurrent.ConcurrentHashMap<Long, Pending>()
-    private val bodies = java.util.concurrent.ConcurrentHashMap<String, ByteArray>()
     private const val BODY_HEADER = "X-MyGo-Body"
-
-    fun putBody(id: String, base64: String) {
-        if (bodies.size > 64) bodies.clear() // bodies of requests that never came
-        bodies[id] = android.util.Base64.decode(base64, android.util.Base64.NO_WRAP)
-    }
 
     /**
      * Puts the bodies of fetch's and XMLHttpRequest's requests to the app's
@@ -427,7 +496,7 @@ object Schemes {
         val body = BodyStream()
     }
 
-    fun request(window: Long, r: WebResourceRequest): WebResourceResponse {
+    fun request(window: Long, r: WebResourceRequest, bodies: Bodies): WebResourceResponse {
         val req = next.incrementAndGet()
         val p = Pending()
         pending[req] = p
@@ -435,7 +504,7 @@ object Schemes {
         var body: ByteArray? = null
         for ((k, v) in r.requestHeaders) {
             if (k.equals(BODY_HEADER, true)) {
-                body = bodies.remove(v)
+                body = bodies.take(v)
                 continue
             }
             header.add(k)

@@ -46,6 +46,7 @@ var calls = []msg{
 			f("UserAgent", "string"), f("UserAgentSuffix", "string"), f("Inspectable", "bool"),
 			f("Autoplay", "bool"), f("SwipeNavigation", "bool"), f("PinchZoom", "bool"), f("NoBackgroundThrottling", "bool"),
 			f("Parent", "int"), f("ViewType", "string"), f("ViewArgs", "string"),
+			f("Untrusted", "bool"), f("OnlyOrigins", "strings"),
 		},
 		reply: []field{f("Error", "string"), f("Layer", "int")}},
 	{name: "FirstFrame", doc: "the window's content presented its first frame", args: []field{f("ID", "int")}},

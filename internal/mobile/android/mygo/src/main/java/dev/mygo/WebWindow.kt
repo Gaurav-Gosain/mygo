@@ -419,7 +419,10 @@ class WebWindow(context: Context, c: CreateWindowCall) : HostWindow(context, c.i
 
         fun activityResult(requestCode: Int, resultCode: Int, data: Intent?) {
             if (requestCode != CHOOSE_FILE) return
-            fileCallback?.onReceiveValue(WebChromeClient.FileChooserParams.parseResult(resultCode, data))
+            // parseResult knows one file only: a picker gives more than one as clipData.
+            val clip = data?.clipData?.takeIf { resultCode == Activity.RESULT_OK && it.itemCount > 0 }
+            val picked = if (clip != null) Array(clip.itemCount) { clip.getItemAt(it).uri } else WebChromeClient.FileChooserParams.parseResult(resultCode, data)
+            fileCallback?.onReceiveValue(picked)
             fileCallback = null
         }
 

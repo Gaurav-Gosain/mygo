@@ -176,6 +176,9 @@ func TestTheAndroidHostGivesAPageNoWayOut(t *testing.T) {
 	if s := part("fun release(", "\n    }\n"); !strings.Contains(s, "apply") {
 		t.Errorf("the origins of a closed window stay:\n%s", s)
 	}
+	if s := part("fun activityResult(", "\n        }\n"); !strings.Contains(s, "clip.itemCount") {
+		t.Errorf("the page gets no more than one file:\n%s", s)
+	}
 	bridge := part("private class Bridge(", "\n    }\n")
 	for _, bad := range []string{"req: Long", "Schemes."} {
 		if strings.Contains(bridge, bad) {

@@ -362,9 +362,10 @@ type Android struct {
 	// takes its subdomains.
 	AppLinks []string `json:"appLinks"`
 	// CleartextHosts are the hosts that pages of the app's web views may
-	// use over http and ws, with their subdomains: Android refuses http to
-	// every host otherwise, 127.0.0.1 too. A name under localhost serves an
-	// app that shows pages of its own local server.
+	// use over http and ws: Android refuses http to every host otherwise,
+	// 127.0.0.1 too. Each names itself only, and "*.example.com" the
+	// domain with its subdomains. A name under localhost serves an app that
+	// shows pages of its own local server.
 	CleartextHosts []string `json:"cleartextHosts"`
 	// AdaptiveIcon is the launcher icon of Android 8.0 and later, which the
 	// launcher masks and moves. Without it, launchers show icon as it is.
@@ -638,6 +639,11 @@ func (c *Config) validateMobile() error {
 	for _, h := range c.Android.AppLinks {
 		if !hostRe.MatchString(h) {
 			return fmt.Errorf("android.appLinks: %q is not a host, as example.com or *.example.com, without https://", h)
+		}
+	}
+	for _, h := range c.Android.CleartextHosts {
+		if err := checkCleartextHost(h); err != nil {
+			return err
 		}
 	}
 	if a := c.Android.AdaptiveIcon; a != nil {

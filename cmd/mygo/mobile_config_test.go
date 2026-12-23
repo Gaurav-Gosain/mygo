@@ -107,16 +107,33 @@ func TestAndroidCleartextHosts(t *testing.T) {
 		t.Errorf("no network config in:\n%s", m)
 	}
 	res := t.TempDir()
-	if err := writeAndroidNetwork(res, []string{"preview.localhost"}); err != nil {
+	if err := writeAndroidNetwork(res, []string{"api.example.com", "*.preview.localhost", "localhost", "127.0.0.1"}); err != nil {
 		t.Fatal(err)
 	}
 	x, err := os.ReadFile(filepath.Join(res, "xml", "mygo_network.xml"))
-	if err != nil || !strings.Contains(string(x), `<domain includeSubdomains="true">preview.localhost</domain>`) || !strings.Contains(string(x), `<base-config cleartextTrafficPermitted="false" />`) {
-		t.Errorf("network config: %v\n%s", err, x)
+	if err != nil {
+		t.Fatal(err)
 	}
-	for _, h := range []string{"", "a<b", "http://a.b", "*.localhost"} {
+	for _, want := range []string{
+		`<base-config cleartextTrafficPermitted="false" />`,
+		`<domain includeSubdomains="false">api.example.com</domain>`,
+		`<domain includeSubdomains="true">preview.localhost</domain>`,
+		`<domain includeSubdomains="false">localhost</domain>`,
+		`<domain includeSubdomains="false">127.0.0.1</domain>`,
+	} {
+		if !strings.Contains(string(x), want) {
+			t.Errorf("no %s in the network config:\n%s", want, x)
+		}
+	}
+	for _, h := range []string{
+		"", "a<b", "http://a.b", "a.b:80", "a.b/c", ".", "..", "-", "*", "*.", "*.*.a.b", "a.*.b", "-bad.localhost", "bad-.localhost",
+		".localhost", "localhost.", "a..b", "com", "*.com", "1.2.3", "1.2.3.400", "*.127.0.0.1", strings.Repeat("a", 64) + ".b",
+	} {
 		if writeAndroidNetwork(t.TempDir(), []string{h}) == nil {
 			t.Errorf("%q is taken as a host", h)
+		}
+		if err := (&Config{Android: Android{CleartextHosts: []string{h}}}).validateMobile(); err == nil {
+			t.Errorf("a config with the host %q is taken", h)
 		}
 	}
 }

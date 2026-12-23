@@ -15,6 +15,7 @@ import (
 	"io"
 	"io/fs"
 	"net"
+	"net/netip"
 	"net/url"
 	"os"
 	"os/exec"
@@ -332,7 +333,8 @@ func androidManifest(c *Config, plugins mobilePlugins) []byte {
 }
 
 // writeAndroidNetwork writes the network security config that lets http
-// through to hosts and their subdomains, and to no other host.
+// through to hosts, to the subdomains of those written "*.host", and to no
+// other host.
 func writeAndroidNetwork(res string, hosts []string) error {
 	if len(hosts) == 0 {
 		return nil
@@ -340,10 +342,11 @@ func writeAndroidNetwork(res string, hosts []string) error {
 	var b strings.Builder
 	b.WriteString("<network-security-config>\n    <base-config cleartextTrafficPermitted=\"false\" />\n    <domain-config cleartextTrafficPermitted=\"true\">\n")
 	for _, h := range hosts {
-		if h == "" || strings.Trim(strings.ToLower(h), "abcdefghijklmnopqrstuvwxyz0123456789.-") != "" {
-			return fmt.Errorf("android.cleartextHosts: %q is not a host name", h)
+		if err := checkCleartextHost(h); err != nil {
+			return err
 		}
-		fmt.Fprintf(&b, "        <domain includeSubdomains=\"true\">%s</domain>\n", h)
+		name, sub := strings.CutPrefix(h, "*.")
+		fmt.Fprintf(&b, "        <domain includeSubdomains=\"%t\">%s</domain>\n", sub, name)
 	}
 	b.WriteString("    </domain-config>\n</network-security-config>\n")
 	dir := filepath.Join(res, "xml")
@@ -351,6 +354,25 @@ func writeAndroidNetwork(res string, hosts []string) error {
 		return err
 	}
 	return os.WriteFile(filepath.Join(dir, "mygo_network.xml"), []byte(b.String()), 0o644)
+}
+
+// checkCleartextHost checks a host of android.cleartextHosts: a name of two
+// labels or more, localhost or an IPv4 address, or "*." and a name.
+func checkCleartextHost(h string) error {
+	name, sub := strings.CutPrefix(h, "*.")
+	labels := strings.Split(name, ".")
+	ok := hostRe.MatchString(h) && len(name) <= 253 && (len(labels) > 1 || strings.EqualFold(name, "localhost"))
+	for _, l := range labels {
+		ok = ok && len(l) <= 63
+	}
+	if last := labels[len(labels)-1]; ok && strings.Trim(last, "0123456789") == "" {
+		a, err := netip.ParseAddr(name)
+		ok = err == nil && a.Is4() && !sub
+	}
+	if !ok {
+		return fmt.Errorf("android.cleartextHosts: %q is not a host, as preview.localhost or *.preview.localhost, without http://", h)
+	}
+	return nil
 }
 
 // androidIconSizes are the sizes of a launcher icon, in pixels at each

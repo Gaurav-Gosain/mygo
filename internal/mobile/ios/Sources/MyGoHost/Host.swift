@@ -486,8 +486,13 @@ final class Host: NSObject, HostCalls, UNUserNotificationCenterDelegate, UIDocum
                 }
             }
             let id = c.notificationID.isEmpty ? UUID().uuidString : c.notificationID
-            center.add(UNNotificationRequest(identifier: id, content: content, trigger: nil)) { error in
-                Go.send(Event.notifyDone(req: c.req, error: error?.localizedDescription ?? ""))
+            DispatchQueue.main.async {
+                NotificationActions.category(c) { category in
+                    content.categoryIdentifier = category
+                    center.add(UNNotificationRequest(identifier: id, content: content, trigger: nil)) { error in
+                        Go.send(Event.notifyDone(req: c.req, error: error?.localizedDescription ?? ""))
+                    }
+                }
             }
         }
     }
@@ -526,10 +531,17 @@ final class Host: NSObject, HostCalls, UNUserNotificationCenterDelegate, UIDocum
     func userNotificationCenter(_ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse,
                                 withCompletionHandler done: @escaping () -> Void) {
         let n = response.notification
-        if n.request.trigger is UNPushNotificationTrigger {
-            PluginHost.applicationEvent(.pushOpened(n.request.content.userInfo))
+        switch response.actionIdentifier {
+        case UNNotificationDismissActionIdentifier:
+            break
+        case UNNotificationDefaultActionIdentifier:
+            if n.request.trigger is UNPushNotificationTrigger {
+                PluginHost.applicationEvent(.pushOpened(n.request.content.userInfo))
+            }
+            Go.send(Event.notificationClicked(notificationID: n.request.identifier))
+        default:
+            NotificationActions.picked(response)
         }
-        Go.send(Event.notificationClicked(notificationID: n.request.identifier))
         done()
     }
 

@@ -9,8 +9,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/egoist/mygo/plugins/terminal/internal/vt"
-	"github.com/egoist/mygo/style"
+	"github.com/Gaurav-Gosain/mygo/v2/plugins/terminal/internal/vt"
+	"github.com/Gaurav-Gosain/mygo/v2/style"
 )
 
 // mirrored is a terminal and another showing its Mirror's frames.

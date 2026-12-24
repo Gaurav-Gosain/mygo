@@ -6,7 +6,7 @@ macOS, Windows.Graphics.Capture on Windows, and xdg-desktop-portal with
 PipeWire on Linux. It is all Go.
 
 ```go
-import "github.com/egoist/mygo/plugins/screencapture"
+import "github.com/Gaurav-Gosain/mygo/v2/plugins/screencapture"
 
 img, err := screencapture.Capture(ctx, screencapture.Source{}, screencapture.Options{})
 

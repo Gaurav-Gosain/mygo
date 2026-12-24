@@ -8,9 +8,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/egoist/mygo/internal/reactive"
-	"github.com/egoist/mygo/internal/surface"
-	"github.com/egoist/mygo/style"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/reactive"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/surface"
+	"github.com/Gaurav-Gosain/mygo/v2/style"
 )
 
 // inspected returns a tester of view whose window has an inspector, as a

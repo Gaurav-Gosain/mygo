@@ -11,7 +11,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/egoist/mygo/internal/wait"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/wait"
 )
 
 // A gateway failing for a moment is asked again, and an error that stays

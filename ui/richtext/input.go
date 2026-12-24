@@ -1,11 +1,11 @@
 package richtext
 
 import (
-	"github.com/egoist/mygo/internal/platform"
-	"github.com/egoist/mygo/internal/rope"
-	"github.com/egoist/mygo/internal/text"
-	"github.com/egoist/mygo/style"
-	"github.com/egoist/mygo/ui"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/platform"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/rope"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/text"
+	"github.com/Gaurav-Gosain/mygo/v2/style"
+	"github.com/Gaurav-Gosain/mygo/v2/ui"
 )
 
 // pointer handles the pointer pressing, dragging and releasing on the

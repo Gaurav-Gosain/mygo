@@ -5,7 +5,7 @@ import (
 	"math"
 	"testing"
 
-	"github.com/egoist/mygo/style"
+	"github.com/Gaurav-Gosain/mygo/v2/style"
 )
 
 // TestWindowActiveFadesAccent checks that the built-in widgets fade their

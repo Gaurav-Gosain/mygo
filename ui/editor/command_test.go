@@ -4,9 +4,9 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/egoist/mygo/internal/l10n"
-	_ "github.com/egoist/mygo/locales/zh-Hans"
-	"github.com/egoist/mygo/ui"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/l10n"
+	_ "github.com/Gaurav-Gosain/mygo/v2/locales/zh-Hans"
+	"github.com/Gaurav-Gosain/mygo/v2/ui"
 )
 
 // The Edit menu's commands reach the focused editor, as the menu bar

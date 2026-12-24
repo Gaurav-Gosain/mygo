@@ -1,8 +1,8 @@
 package ui
 
 import (
-	"github.com/egoist/mygo/internal/platform"
-	"github.com/egoist/mygo/style"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/platform"
+	"github.com/Gaurav-Gosain/mygo/v2/style"
 )
 
 // AccessInfo is what assistive technology reads of an element of the

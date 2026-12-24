@@ -14,7 +14,7 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/egoist/mygo/internal/automationdiscovery"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/automationdiscovery"
 )
 
 type record struct {

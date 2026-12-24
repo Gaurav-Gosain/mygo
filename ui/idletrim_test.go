@@ -4,10 +4,10 @@ import (
 	"bytes"
 	"testing"
 
-	"github.com/egoist/mygo/internal/platform"
-	"github.com/egoist/mygo/internal/scene"
-	"github.com/egoist/mygo/internal/surface"
-	"github.com/egoist/mygo/internal/text"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/platform"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/scene"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/surface"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/text"
 )
 
 // trimmingGPU is a GPU renderer that gives back what its frames took

@@ -7,7 +7,7 @@ import (
 	"syscall/js"
 	"unsafe"
 
-	"github.com/egoist/mygo/internal/scene"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/scene"
 )
 
 // Context is the WebGL 2 context of a canvas, which renderers draw with

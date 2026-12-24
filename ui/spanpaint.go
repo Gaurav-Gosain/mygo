@@ -5,10 +5,10 @@ import (
 	"slices"
 	"sync/atomic"
 
-	"github.com/egoist/mygo/internal/scene"
-	sa "github.com/egoist/mygo/internal/styleattr"
-	"github.com/egoist/mygo/internal/text"
-	"github.com/egoist/mygo/style"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/scene"
+	sa "github.com/Gaurav-Gosain/mygo/v2/internal/styleattr"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/text"
+	"github.com/Gaurav-Gosain/mygo/v2/style"
 )
 
 // textShadow is a shadow that text casts, as CSS's text-shadow, which

@@ -9,8 +9,8 @@ import (
 	"reflect"
 	"testing"
 
-	"github.com/egoist/mygo/internal/fake"
-	"github.com/egoist/mygo/internal/platform"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/fake"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/platform"
 )
 
 func TestShare(t *testing.T) {

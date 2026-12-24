@@ -5,11 +5,11 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/egoist/mygo/internal/imagesrc"
-	"github.com/egoist/mygo/internal/scene"
-	"github.com/egoist/mygo/internal/texture"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/imagesrc"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/scene"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/texture"
 
-	"github.com/egoist/mygo/style"
+	"github.com/Gaurav-Gosain/mygo/v2/style"
 )
 
 // fakeTexture is a native module's texture, whose frames are solid

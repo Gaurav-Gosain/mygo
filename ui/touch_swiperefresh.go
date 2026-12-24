@@ -4,7 +4,7 @@ import (
 	"math"
 	"time"
 
-	"github.com/egoist/mygo/style"
+	"github.com/Gaurav-Gosain/mygo/v2/style"
 )
 
 // Android's pull to refresh (overscrollStretch) shows the indicator of

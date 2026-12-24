@@ -4,7 +4,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/egoist/mygo/style"
+	"github.com/Gaurav-Gosain/mygo/v2/style"
 )
 
 // A horizontal scroll bar of a container taller than the clip that holds

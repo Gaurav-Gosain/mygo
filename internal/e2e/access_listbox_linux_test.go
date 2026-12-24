@@ -7,10 +7,10 @@ import (
 	"sync/atomic"
 	"testing"
 
-	"github.com/egoist/mygo"
-	"github.com/egoist/mygo/internal/linux"
-	s "github.com/egoist/mygo/style"
-	"github.com/egoist/mygo/ui"
+	"github.com/Gaurav-Gosain/mygo/v2"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/linux"
+	s "github.com/Gaurav-Gosain/mygo/v2/style"
+	"github.com/Gaurav-Gosain/mygo/v2/ui"
 )
 
 // TestAccessListBox reads, as Orca does over AT-SPI, a list box built by

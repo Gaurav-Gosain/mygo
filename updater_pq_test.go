@@ -14,8 +14,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/egoist/mygo/internal/update"
-	"github.com/egoist/mygo/internal/update/pq"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/update"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/update/pq"
 )
 
 // pqKeys makes key pairs of algorithms, which an app is built with as

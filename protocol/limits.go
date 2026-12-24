@@ -2,7 +2,7 @@
 
 package protocol
 
-import "github.com/egoist/mygo/internal/platform"
+import "github.com/Gaurav-Gosain/mygo/v2/internal/platform"
 
 // BodyLimits caps the request bodies of custom schemes that MyGo holds
 // in memory, across every scheme handled here and the mygo scheme. Zero

@@ -421,7 +421,7 @@ func init() {
 Go 的 `http.DefaultClient` 只读取 `HTTP_PROXY`、`HTTPS_PROXY` 和 `NO_PROXY`。包 `netproxy` 让 Go 的请求像页面一样遵循系统设置，MyGo 自己的请求也使用它：[更新器](updates.md)的请求，以及 [fetch](plugins/fetch.md) 和 [websocket](plugins/websocket.md) 插件的请求（除非它们的选项指定了客户端）。你自己的客户端可以用它的传输层接入：
 
 ```go
-import "github.com/egoist/mygo/netproxy"
+import "github.com/Gaurav-Gosain/mygo/v2/netproxy"
 
 client := &http.Client{Transport: netproxy.Transport(), Timeout: time.Minute}
 ```
@@ -627,8 +627,8 @@ func TestArchive(t *testing.T) {
 package main
 
 import (
-	"github.com/egoist/mygo/apptest"
-	_ "github.com/egoist/mygo/plugins/automation"
+	"github.com/Gaurav-Gosain/mygo/v2/apptest"
+	_ "github.com/Gaurav-Gosain/mygo/v2/plugins/automation"
 )
 
 func init() {

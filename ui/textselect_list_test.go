@@ -7,7 +7,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/egoist/mygo/style"
+	"github.com/Gaurav-Gosain/mygo/v2/style"
 )
 
 // A list's texts share the selection of Selectable on the list, as those

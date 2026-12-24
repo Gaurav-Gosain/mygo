@@ -16,11 +16,11 @@ import (
 	"testing"
 	"time"
 
-	"github.com/egoist/mygo"
-	"github.com/egoist/mygo/apptest"
-	"github.com/egoist/mygo/internal/automationcli"
-	"github.com/egoist/mygo/internal/automationdiscovery"
-	"github.com/egoist/mygo/internal/wait"
+	"github.com/Gaurav-Gosain/mygo/v2"
+	"github.com/Gaurav-Gosain/mygo/v2/apptest"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/automationcli"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/automationdiscovery"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/wait"
 )
 
 func TestMain(m *testing.M) {

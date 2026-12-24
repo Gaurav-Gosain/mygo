@@ -4,7 +4,7 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/egoist/mygo/ui"
+	"github.com/Gaurav-Gosain/mygo/v2/ui"
 )
 
 // The headers of the scopes the view is inside pin to the top of the

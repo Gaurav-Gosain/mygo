@@ -4,7 +4,7 @@ import (
 	"strconv"
 	"testing"
 
-	st "github.com/egoist/mygo/style"
+	st "github.com/Gaurav-Gosain/mygo/v2/style"
 )
 
 func mustFind(t *testing.T, tt *Tester, id string) Rect {

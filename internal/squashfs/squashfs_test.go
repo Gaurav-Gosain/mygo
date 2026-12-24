@@ -11,7 +11,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/egoist/mygo/internal/squashfs/squashfstest"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/squashfs/squashfstest"
 )
 
 // entry is what an image holds at a path, as the test reads it back.

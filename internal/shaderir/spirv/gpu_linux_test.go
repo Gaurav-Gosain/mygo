@@ -13,10 +13,10 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/egoist/mygo/internal/shader"
-	"github.com/egoist/mygo/internal/shaderir"
-	"github.com/egoist/mygo/internal/shaderir/interp"
-	"github.com/egoist/mygo/internal/shaderir/spirv/internal/vktest"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/shader"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/shaderir"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/shaderir/interp"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/shaderir/spirv/internal/vktest"
 )
 
 // The target the GPU tests draw, and the rectangle of the effect, which

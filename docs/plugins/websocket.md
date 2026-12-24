@@ -15,8 +15,8 @@ Use the plugin in Go:
 
 ```go
 import (
-	"github.com/egoist/mygo"
-	"github.com/egoist/mygo/plugins/websocket"
+	"github.com/Gaurav-Gosain/mygo/v2"
+	"github.com/Gaurav-Gosain/mygo/v2/plugins/websocket"
 )
 
 func main() {

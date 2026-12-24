@@ -5,7 +5,7 @@ import (
 	"slices"
 	"time"
 
-	"github.com/egoist/mygo/internal/reactive"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/reactive"
 )
 
 // Animated values: numbers that move to their targets frame by frame, on

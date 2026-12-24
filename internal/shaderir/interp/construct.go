@@ -1,6 +1,6 @@
 package interp
 
-import "github.com/egoist/mygo/internal/shaderir"
+import "github.com/Gaurav-Gosain/mygo/v2/internal/shaderir"
 
 func constructParts(o slot, args []operand, kind shaderir.BasicType) operand {
 	n := o.n

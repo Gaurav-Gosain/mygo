@@ -1,6 +1,6 @@
 package raster
 
-import "github.com/egoist/mygo/internal/scene"
+import "github.com/Gaurav-Gosain/mygo/v2/internal/scene"
 
 // axisRectSamples is used only after ruling out projective transforms.
 // Keep extreme coordinates and very thin boxes on the distance path: for

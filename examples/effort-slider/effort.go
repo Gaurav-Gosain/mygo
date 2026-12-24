@@ -4,9 +4,9 @@ import (
 	"math"
 	"time"
 
-	s "github.com/egoist/mygo/style"
+	s "github.com/Gaurav-Gosain/mygo/v2/style"
 
-	"github.com/egoist/mygo/ui"
+	"github.com/Gaurav-Gosain/mygo/v2/ui"
 )
 
 // The window shows the demo's frame: the card a little above the middle.

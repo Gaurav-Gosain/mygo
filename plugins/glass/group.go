@@ -6,9 +6,9 @@ import (
 	"slices"
 	"sync"
 
-	"github.com/egoist/mygo/style"
-	"github.com/egoist/mygo/ui"
-	"github.com/egoist/mygo/ui/shader"
+	"github.com/Gaurav-Gosain/mygo/v2/style"
+	"github.com/Gaurav-Gosain/mygo/v2/ui"
+	"github.com/Gaurav-Gosain/mygo/v2/ui/shader"
 )
 
 // Group is the glass of a row of elements on one pane, whose corners

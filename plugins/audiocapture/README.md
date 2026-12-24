@@ -8,7 +8,7 @@ MyGo applications (desktop, browser, and mobile).
 No `mygo.Use` is needed when calling from Go:
 
 ```go
-import "github.com/egoist/mygo/plugins/audiocapture"
+import "github.com/Gaurav-Gosain/mygo/v2/plugins/audiocapture"
 
 // 1-liner: record speech directly to WAV (16 kHz mono, Whisper-ready)
 res, err := audiocapture.RecordToWAV(ctx, "voice.wav", audiocapture.Options{

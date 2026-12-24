@@ -61,8 +61,8 @@ import (
 	"unicode"
 	"unsafe"
 
-	"github.com/egoist/mygo"
-	"github.com/egoist/mygo/internal/nativelib"
+	"github.com/Gaurav-Gosain/mygo/v2"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/nativelib"
 )
 
 // Library is a native library, loaded on first use. Its methods are safe

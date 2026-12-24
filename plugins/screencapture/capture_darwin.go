@@ -14,7 +14,7 @@ import (
 	"github.com/ebitengine/purego"
 	"github.com/ebitengine/purego/objc"
 
-	"github.com/egoist/mygo"
+	"github.com/Gaurav-Gosain/mygo/v2"
 )
 
 // macOS captures with ScreenCaptureKit: SCShareableContent finds the

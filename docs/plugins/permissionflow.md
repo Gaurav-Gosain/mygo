@@ -9,7 +9,7 @@ JavaScript package and nothing to `mygo.Use`. Pages reach it through
 the app's own bindings.
 
 ```go
-import "github.com/egoist/mygo/plugins/permissionflow"
+import "github.com/Gaurav-Gosain/mygo/v2/plugins/permissionflow"
 
 st, err := permissionflow.Check(permissionflow.Accessibility)
 if err == nil && st != permissionflow.Granted {

@@ -5,7 +5,7 @@ package darwin
 import (
 	"math"
 
-	"github.com/egoist/mygo/internal/platform"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/platform"
 )
 
 // The phases of a touchpad's scrolling gesture (NSEventPhase).

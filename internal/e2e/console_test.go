@@ -10,8 +10,8 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/egoist/mygo"
-	"github.com/egoist/mygo/internal/wait"
+	"github.com/Gaurav-Gosain/mygo/v2"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/wait"
 )
 
 // consoleHTML is app://localhost/console/, whose lines the test checks.

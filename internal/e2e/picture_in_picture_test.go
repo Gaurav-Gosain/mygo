@@ -7,8 +7,8 @@ import (
 	"runtime"
 	"testing"
 
-	"github.com/egoist/mygo"
-	"github.com/egoist/mygo/internal/wait"
+	"github.com/Gaurav-Gosain/mygo/v2"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/wait"
 )
 
 // pipPage plays a video with sound, which it records from a canvas and a

@@ -3,7 +3,7 @@ package ui
 import (
 	"testing"
 
-	"github.com/egoist/mygo/internal/reactive"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/reactive"
 )
 
 // A WatchFunc whose compute reads several signals, memos and Selects and

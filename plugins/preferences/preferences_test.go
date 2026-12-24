@@ -5,7 +5,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/egoist/mygo"
+	"github.com/Gaurav-Gosain/mygo/v2"
 )
 
 // launch begins a run of the app whose preferences are the file it returns,

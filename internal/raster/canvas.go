@@ -3,7 +3,7 @@ package raster
 import (
 	"image"
 
-	"github.com/egoist/mygo/internal/scene"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/scene"
 )
 
 // canvasScratch is shared by every canvas a renderer redraws. EachCanvas

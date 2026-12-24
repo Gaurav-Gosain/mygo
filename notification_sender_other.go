@@ -2,7 +2,7 @@
 
 package mygo
 
-import "github.com/egoist/mygo/internal/platform"
+import "github.com/Gaurav-Gosain/mygo/v2/internal/platform"
 
 func enableNotificationSenders() {}
 

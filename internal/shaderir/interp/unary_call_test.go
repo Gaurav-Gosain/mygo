@@ -4,8 +4,8 @@ import (
 	"math"
 	"testing"
 
-	"github.com/egoist/mygo/internal/shader"
-	"github.com/egoist/mygo/internal/shaderir/interp"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/shader"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/shaderir/interp"
 )
 
 // Evaluating the argument may itself call the same function. Its result

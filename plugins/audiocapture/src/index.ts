@@ -6,7 +6,7 @@
  * Register the Go half before `App.Run`:
  *
  * ```go
- * mygo.Use(audiocapture.Plugin) // github.com/egoist/mygo/plugins/audiocapture
+ * mygo.Use(audiocapture.Plugin) // github.com/Gaurav-Gosain/mygo/v2/plugins/audiocapture
  * ```
  *
  * ```ts

@@ -3,7 +3,7 @@ package ui
 import (
 	"testing"
 
-	sty "github.com/egoist/mygo/style"
+	sty "github.com/Gaurav-Gosain/mygo/v2/style"
 )
 
 // sizedPlacer is a Placer as large as its fields say, which places its

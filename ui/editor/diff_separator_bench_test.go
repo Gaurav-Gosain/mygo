@@ -4,8 +4,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/egoist/mygo/internal/wait"
-	"github.com/egoist/mygo/ui"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/wait"
+	"github.com/Gaurav-Gosain/mygo/v2/ui"
 )
 
 // BenchmarkPlaceDiffSeparators measures placing the same visible separators,

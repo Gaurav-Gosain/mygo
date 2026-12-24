@@ -5,10 +5,10 @@ import (
 	"image"
 	"time"
 
-	"github.com/egoist/mygo/internal/raster"
-	sa "github.com/egoist/mygo/internal/styleattr"
-	"github.com/egoist/mygo/style"
-	"github.com/egoist/mygo/transfer"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/raster"
+	sa "github.com/Gaurav-Gosain/mygo/v2/internal/styleattr"
+	"github.com/Gaurav-Gosain/mygo/v2/style"
+	"github.com/Gaurav-Gosain/mygo/v2/transfer"
 )
 
 // Elements drag what they stand for out of themselves once the pointer

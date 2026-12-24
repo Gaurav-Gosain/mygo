@@ -83,10 +83,10 @@ This is a code example.
 
   // The dev server and subsequent builds read the current source each time.
   await fs.writeFile(path.join(repo, "docs/README.md"), readme + "- [New page](new.md): a page.\n")
-  await fs.writeFile(path.join(repo, "docs/new.md"), "# New page\n\n`go run github.com/egoist/mygo/cmd/mygo@v1.0.0-beta.4 init my-app`\n")
+  await fs.writeFile(path.join(repo, "docs/new.md"), "# New page\n\n`go run github.com/Gaurav-Gosain/mygo/v2/cmd/mygo@v1.0.0-beta.4 init my-app`\n")
   const updated = await docsAssets(repo, "1.0.0-beta.5")
   expect(updated.get("/llms.txt")).toContain(`[New page](${site.url}/docs/new.md)`)
-  expect(updated.get("/docs/new.md")).toContain("github.com/egoist/mygo/cmd/mygo@v1.0.0-beta.5")
+  expect(updated.get("/docs/new.md")).toContain("github.com/Gaurav-Gosain/mygo/v2/cmd/mygo@v1.0.0-beta.5")
 })
 
 test("shared link rules keep HTML docs URLs and repository links intact", () => {

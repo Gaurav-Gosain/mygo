@@ -3,7 +3,7 @@ package ui
 import (
 	"testing"
 
-	sty "github.com/egoist/mygo/style"
+	sty "github.com/Gaurav-Gosain/mygo/v2/style"
 )
 
 // placeFunc is a Placer whose Place is a function, with no content size

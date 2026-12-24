@@ -1,10 +1,10 @@
 package markdown
 
 import (
-	"github.com/egoist/mygo/internal/l10n"
-	"github.com/egoist/mygo/style"
-	"github.com/egoist/mygo/ui"
-	"github.com/egoist/mygo/ui/markdown/parser"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/l10n"
+	"github.com/Gaurav-Gosain/mygo/v2/style"
+	"github.com/Gaurav-Gosain/mygo/v2/ui"
+	"github.com/Gaurav-Gosain/mygo/v2/ui/markdown/parser"
 )
 
 // EnableFrontmatter reads YAML or TOML front matter and shows it as a

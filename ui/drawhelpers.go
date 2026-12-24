@@ -3,9 +3,9 @@ package ui
 import (
 	"math"
 
-	"github.com/egoist/mygo/internal/scene"
-	"github.com/egoist/mygo/internal/svg"
-	"github.com/egoist/mygo/style"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/scene"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/svg"
+	"github.com/Gaurav-Gosain/mygo/v2/style"
 )
 
 // Translation returns the Matrix moving content by x and y DIPs.

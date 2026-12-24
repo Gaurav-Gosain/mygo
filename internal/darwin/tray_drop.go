@@ -5,8 +5,8 @@ package darwin
 import (
 	"sync"
 
+	"github.com/Gaurav-Gosain/mygo/v2/transfer"
 	"github.com/ebitengine/purego/objc"
-	"github.com/egoist/mygo/transfer"
 )
 
 // setTrayFileDrop and destroyTrayFileDrop are linked by LinkTrayFileDrop so

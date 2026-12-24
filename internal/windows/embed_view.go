@@ -5,7 +5,7 @@ package windows
 import (
 	"errors"
 
-	"github.com/egoist/mygo/internal/platform"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/platform"
 )
 
 // EmbedView shows content the app gives (a COM object IDCompositionVisual

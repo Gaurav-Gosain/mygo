@@ -5,7 +5,7 @@ package windows
 import (
 	"unsafe"
 
-	"github.com/egoist/mygo/internal/platform"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/platform"
 )
 
 // An input region (SetInputRegion) lets the mouse through a window but

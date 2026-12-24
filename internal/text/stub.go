@@ -3,7 +3,7 @@ package text
 import (
 	"errors"
 
-	"github.com/egoist/mygo/internal/scene"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/scene"
 )
 
 // stubEngine lays out text without fonts where the system has no text

@@ -9,7 +9,7 @@ import (
 	"sync/atomic"
 	"time"
 
-	"github.com/egoist/mygo/audio"
+	"github.com/Gaurav-Gosain/mygo/v2/audio"
 )
 
 const (

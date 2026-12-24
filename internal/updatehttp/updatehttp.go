@@ -17,7 +17,7 @@ import (
 	"sync/atomic"
 	"time"
 
-	"github.com/egoist/mygo/netproxy"
+	"github.com/Gaurav-Gosain/mygo/v2/netproxy"
 )
 
 // customUpdateClient is the client of SetClient, copied with the

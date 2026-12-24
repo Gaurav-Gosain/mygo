@@ -3,8 +3,8 @@ package style
 import (
 	"unsafe"
 
-	"github.com/egoist/mygo/internal/reactive"
-	sa "github.com/egoist/mygo/internal/styleattr"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/reactive"
+	sa "github.com/Gaurav-Gosain/mygo/v2/internal/styleattr"
 )
 
 // TextTrim is which edges of a text's box TextBoxTrim trims, as CSS's

@@ -6,10 +6,10 @@ package places
 import (
 	"io"
 
-	"github.com/egoist/mygo"
-	"github.com/egoist/mygo/examples/native-module/modules/language"
-	"github.com/egoist/mygo/native"
-	"github.com/egoist/mygo/ui"
+	"github.com/Gaurav-Gosain/mygo/v2"
+	"github.com/Gaurav-Gosain/mygo/v2/examples/native-module/modules/language"
+	"github.com/Gaurav-Gosain/mygo/v2/native"
+	"github.com/Gaurav-Gosain/mygo/v2/ui"
 )
 
 // Map shows a map, which ui.NativeView places in a window of native UI.

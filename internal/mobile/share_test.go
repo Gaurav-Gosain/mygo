@@ -8,10 +8,10 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/egoist/mygo"
-	"github.com/egoist/mygo/internal/appbackend"
-	"github.com/egoist/mygo/internal/mobile/wire"
-	"github.com/egoist/mygo/internal/wait"
+	"github.com/Gaurav-Gosain/mygo/v2"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/appbackend"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/mobile/wire"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/wait"
 )
 
 // A dialog in a ready callback used to consume the launch share before

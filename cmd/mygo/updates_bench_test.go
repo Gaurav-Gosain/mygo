@@ -15,7 +15,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/egoist/mygo/internal/update"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/update"
 )
 
 // BenchmarkWriteDeltas measures creating 3 delta updates (v1.1.0, v1.2.0,

@@ -8,7 +8,7 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/egoist/mygo/style"
+	"github.com/Gaurav-Gosain/mygo/v2/style"
 )
 
 // A square in black, and a check mark in currentColor, as icon sets draw

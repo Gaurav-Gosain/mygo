@@ -3,7 +3,7 @@ package raster
 import (
 	"math"
 
-	"github.com/egoist/mygo/internal/scene"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/scene"
 )
 
 // imageColumn describes the two RGBA texels in a row and the horizontal

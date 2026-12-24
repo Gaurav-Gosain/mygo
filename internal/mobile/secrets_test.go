@@ -4,8 +4,8 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/egoist/mygo/internal/mobile/wire"
-	"github.com/egoist/mygo/internal/platform"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/mobile/wire"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/platform"
 )
 
 // TestSecretOptions checks that a secret's options reach the host, and

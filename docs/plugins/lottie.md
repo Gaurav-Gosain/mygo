@@ -19,9 +19,9 @@ a small composition drawn large stays sharp.
 import (
     _ "embed"
 
-    "github.com/egoist/mygo/plugins/lottie"
-    s "github.com/egoist/mygo/style"
-    "github.com/egoist/mygo/ui"
+    "github.com/Gaurav-Gosain/mygo/v2/plugins/lottie"
+    s "github.com/Gaurav-Gosain/mygo/v2/style"
+    "github.com/Gaurav-Gosain/mygo/v2/ui"
 )
 
 //go:embed success.json

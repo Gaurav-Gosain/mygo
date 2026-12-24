@@ -5,9 +5,9 @@ import (
 	"os"
 	"strings"
 
-	"github.com/egoist/mygo"
-	"github.com/egoist/mygo/apptest"
-	"github.com/egoist/mygo/ui"
+	"github.com/Gaurav-Gosain/mygo/v2"
+	"github.com/Gaurav-Gosain/mygo/v2/apptest"
+	"github.com/Gaurav-Gosain/mygo/v2/ui"
 )
 
 // mail is a tiny mail app: its methods are the wiring the tests call, as

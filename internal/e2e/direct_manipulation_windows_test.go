@@ -6,10 +6,10 @@ import (
 	"sync/atomic"
 	"testing"
 
-	"github.com/egoist/mygo"
-	win "github.com/egoist/mygo/internal/windows"
-	s "github.com/egoist/mygo/style"
-	"github.com/egoist/mygo/ui"
+	"github.com/Gaurav-Gosain/mygo/v2"
+	win "github.com/Gaurav-Gosain/mygo/v2/internal/windows"
+	s "github.com/Gaurav-Gosain/mygo/v2/style"
+	"github.com/Gaurav-Gosain/mygo/v2/ui"
 )
 
 // TestContentWindowDirectManipulationScroll has the surface's
@@ -21,7 +21,7 @@ import (
 func TestContentWindowDirectManipulationScroll(t *testing.T) {
 	var frames, precise, notches atomic.Int32
 	var began, ends, unbalanced atomic.Int32 // the phases of the touchpad's gestures
-	var content ui.Element // main thread only
+	var content ui.Element                   // main thread only
 	w := newWindow(t, mygo.WindowOptions{
 		Title: "DirectManipulation", Width: 400, Height: 400,
 		Content: ui.View(func() {

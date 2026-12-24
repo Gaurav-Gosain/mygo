@@ -4,9 +4,9 @@ import (
 	"os"
 	"testing"
 
-	"github.com/egoist/mygo/internal/wait"
-	"github.com/egoist/mygo/plugins/audiocapture"
-	"github.com/egoist/mygo/ui"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/wait"
+	"github.com/Gaurav-Gosain/mygo/v2/plugins/audiocapture"
+	"github.com/Gaurav-Gosain/mygo/v2/ui"
 )
 
 func TestAudioCaptureUI(t *testing.T) {

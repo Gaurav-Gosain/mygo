@@ -15,8 +15,8 @@ import (
 
 	"github.com/ebitengine/purego/objc"
 
-	"github.com/egoist/mygo/internal/bridge"
-	"github.com/egoist/mygo/internal/platform"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/bridge"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/platform"
 )
 
 const (

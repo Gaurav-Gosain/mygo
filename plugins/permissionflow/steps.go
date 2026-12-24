@@ -5,8 +5,8 @@ import (
 	"io/fs"
 	"sync"
 
-	"github.com/egoist/mygo/i18n"
-	"github.com/egoist/mygo/internal/i18nlink"
+	"github.com/Gaurav-Gosain/mygo/v2/i18n"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/i18nlink"
 )
 
 func macOS273OrLater(major, minor int) bool {

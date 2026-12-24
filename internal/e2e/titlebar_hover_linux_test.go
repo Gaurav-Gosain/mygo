@@ -5,9 +5,9 @@ package e2e
 import (
 	"testing"
 
-	"github.com/egoist/mygo"
-	"github.com/egoist/mygo/internal/linux"
-	"github.com/egoist/mygo/internal/wait"
+	"github.com/Gaurav-Gosain/mygo/v2"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/linux"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/wait"
 )
 
 // The title buttons over a page with a hidden title bar are styled as the

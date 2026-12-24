@@ -5,8 +5,8 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/egoist/mygo/ui"
-	"github.com/egoist/mygo/ui/markdown/parser"
+	"github.com/Gaurav-Gosain/mygo/v2/ui"
+	"github.com/Gaurav-Gosain/mygo/v2/ui/markdown/parser"
 )
 
 // Heading describes a Markdown heading for a table of contents.

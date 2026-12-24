@@ -3,7 +3,7 @@ package updater
 import (
 	"net/http"
 
-	"github.com/egoist/mygo/internal/updatehttp"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/updatehttp"
 )
 
 // SetHTTPClient makes the updater (mygo.Updater, which the update window

@@ -5,8 +5,8 @@ import (
 	"time"
 	"unicode"
 
-	"github.com/egoist/mygo/internal/platform"
-	"github.com/egoist/mygo/style"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/platform"
+	"github.com/Gaurav-Gosain/mygo/v2/style"
 )
 
 // indicatorLooks are the looks of the widgets of this file, under the app's, made

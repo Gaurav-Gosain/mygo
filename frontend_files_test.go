@@ -12,8 +12,8 @@ import (
 	"testing"
 	"testing/fstest"
 
-	"github.com/egoist/mygo/internal/schemeserve"
-	"github.com/egoist/mygo/protocol"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/schemeserve"
+	"github.com/Gaurav-Gosain/mygo/v2/protocol"
 )
 
 type filesRecorder struct {

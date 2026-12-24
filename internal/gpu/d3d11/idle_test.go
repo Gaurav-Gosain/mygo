@@ -7,8 +7,8 @@ import (
 	"testing"
 	"weak"
 
-	"github.com/egoist/mygo/internal/gpu/gputest"
-	"github.com/egoist/mygo/internal/scene"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/gpu/gputest"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/scene"
 )
 
 // TestTrimIdle checks that an idle renderer gives back the textures of

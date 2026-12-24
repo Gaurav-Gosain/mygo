@@ -13,7 +13,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/egoist/mygo/internal/schemeserve"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/schemeserve"
 )
 
 // serveFiles serves the app's frontend from fsys, as protocol.FileServer

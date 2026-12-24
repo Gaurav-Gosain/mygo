@@ -5,8 +5,8 @@ package darwin
 import (
 	"testing"
 
+	"github.com/Gaurav-Gosain/mygo/v2/internal/platform"
 	"github.com/ebitengine/purego"
-	"github.com/egoist/mygo/internal/platform"
 )
 
 func TestTabletTilt(t *testing.T) {

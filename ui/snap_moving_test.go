@@ -4,8 +4,8 @@ import (
 	"bytes"
 	"testing"
 
-	"github.com/egoist/mygo/internal/raster"
-	"github.com/egoist/mygo/style"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/raster"
+	"github.com/Gaurav-Gosain/mygo/v2/style"
 )
 
 // The window's CPU renderer draws text an element's pose moves by a

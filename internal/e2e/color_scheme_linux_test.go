@@ -18,7 +18,7 @@ import (
 
 	"github.com/ebitengine/purego"
 
-	"github.com/egoist/mygo"
+	"github.com/Gaurav-Gosain/mygo/v2"
 )
 
 // On a desktop whose dark style is only in the settings portal, as

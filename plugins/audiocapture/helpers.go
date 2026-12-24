@@ -7,7 +7,7 @@ import (
 	"os"
 	"path/filepath"
 
-	"github.com/egoist/mygo/audio"
+	"github.com/Gaurav-Gosain/mygo/v2/audio"
 )
 
 // RecordToWAV records audio until ctx is canceled (or VADOptions.SilenceTimeout

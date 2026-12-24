@@ -3,9 +3,9 @@ package screencapture
 import (
 	"testing"
 
-	"github.com/egoist/mygo"
-	"github.com/egoist/mygo/internal/platform"
-	winbackend "github.com/egoist/mygo/internal/windows"
+	"github.com/Gaurav-Gosain/mygo/v2"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/platform"
+	winbackend "github.com/Gaurav-Gosain/mygo/v2/internal/windows"
 )
 
 // On Windows, a window's bounds are in the coordinates of mygo.Display,

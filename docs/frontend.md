@@ -77,7 +77,7 @@ func main() {
 
 ## Custom protocols
 
-`protocol.Handle` (package `github.com/egoist/mygo/protocol`) serves a URL
+`protocol.Handle` (package `github.com/Gaurav-Gosain/mygo/v2/protocol`) serves a URL
 scheme from an `http.Handler`, for content your app produces or reads at
 run time: pages, images, files of the user. Handlers run on their own goroutines and stream their responses:
 writes wait while the webview is behind, so a large file is never held in

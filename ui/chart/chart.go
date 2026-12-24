@@ -30,8 +30,8 @@ package chart
 import (
 	"slices"
 
-	"github.com/egoist/mygo/style"
-	"github.com/egoist/mygo/ui"
+	"github.com/Gaurav-Gosain/mygo/v2/style"
+	"github.com/Gaurav-Gosain/mygo/v2/ui"
 )
 
 // Side is a side of a plot, where an axis goes.

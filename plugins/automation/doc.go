@@ -12,7 +12,7 @@
 //
 //	package main
 //
-//	import _ "github.com/egoist/mygo/plugins/automation"
+//	import _ "github.com/Gaurav-Gosain/mygo/v2/plugins/automation"
 //
 // Once ready, a desktop app listens on its own private Unix domain
 // socket. Run mygo-automation list, then mygo-automation open --pid <pid>.

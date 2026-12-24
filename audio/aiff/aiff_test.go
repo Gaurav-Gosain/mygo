@@ -8,8 +8,8 @@ import (
 	"math"
 	"testing"
 
-	"github.com/egoist/mygo/audio"
-	"github.com/egoist/mygo/audio/internal/audiotest"
+	"github.com/Gaurav-Gosain/mygo/v2/audio"
+	"github.com/Gaurav-Gosain/mygo/v2/audio/internal/audiotest"
 )
 
 type aiffChunk struct {

@@ -11,7 +11,7 @@ import (
 	"time"
 	"unicode/utf8"
 
-	"github.com/egoist/mygo/internal/update"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/update"
 )
 
 type buildOptions struct {
@@ -287,7 +287,7 @@ func buildPlatform(c *Config, goos, goarch string, opts buildOptions) ([]string,
 	}
 	ldflags := "-s -w" + packageFlags(c) + updateFlags(c, target)
 	if !opts.debug {
-		ldflags += " -X github.com/egoist/mygo.production=1"
+		ldflags += " -X github.com/Gaurav-Gosain/mygo/v2.production=1"
 	}
 	if goos == "windows" {
 		// A GUI app, not a console one.
@@ -627,7 +627,7 @@ func packageFlags(c *Config) string {
 		{"packageFileExtensions", strings.Join(c.fileExtensions(), ",")},
 	} {
 		if v[1] != "" {
-			b.WriteString(" -X " + ldflagsQuote("github.com/egoist/mygo."+v[0]+"="+v[1]))
+			b.WriteString(" -X " + ldflagsQuote("github.com/Gaurav-Gosain/mygo/v2."+v[0]+"="+v[1]))
 		}
 	}
 	return b.String()

@@ -5,7 +5,7 @@ package linux
 import (
 	"unsafe"
 
-	"github.com/egoist/mygo/transfer"
+	"github.com/Gaurav-Gosain/mygo/v2/transfer"
 )
 
 var (

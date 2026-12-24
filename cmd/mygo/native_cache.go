@@ -18,7 +18,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/egoist/mygo/internal/nativelib"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/nativelib"
 )
 
 // The builds of native libraries, kept in the user's cache by what they

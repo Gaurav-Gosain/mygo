@@ -15,9 +15,9 @@ import (
 	"time"
 	"unsafe"
 
-	"github.com/egoist/mygo/internal/gpu/d3d11/device"
-	"github.com/egoist/mygo/internal/platform"
-	winbackend "github.com/egoist/mygo/internal/windows"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/gpu/d3d11/device"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/platform"
+	winbackend "github.com/Gaurav-Gosain/mygo/v2/internal/windows"
 )
 
 // Windows captures with Windows.Graphics.Capture, through its COM

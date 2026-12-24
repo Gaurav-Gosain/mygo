@@ -9,8 +9,8 @@ import (
 	"strings"
 	"time"
 
-	fetch "github.com/egoist/mygo/internal/download"
-	"github.com/egoist/mygo/internal/squashfs"
+	fetch "github.com/Gaurav-Gosain/mygo/v2/internal/download"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/squashfs"
 )
 
 // An AppImage is one executable file holding the app: AppImage's runtime,

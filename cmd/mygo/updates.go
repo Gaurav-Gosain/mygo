@@ -23,8 +23,8 @@ import (
 	"sync"
 	"time"
 
-	"github.com/egoist/mygo/internal/update"
-	"github.com/egoist/mygo/internal/update/pq"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/update"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/update/pq"
 	kflate "github.com/klauspost/compress/flate"
 	kgzip "github.com/klauspost/compress/gzip"
 )
@@ -172,14 +172,14 @@ func updateFlags(c *Config, target string) string {
 	if c.Updates == nil {
 		return ""
 	}
-	flags := " -X " + ldflagsQuote("github.com/egoist/mygo.packageUpdateFeed="+c.updateFeed(target)) +
-		" -X github.com/egoist/mygo.packageUpdateKey=" + c.Updates.PublicKey +
-		" -X github.com/egoist/mygo.packageUpdateTarget=" + target
+	flags := " -X " + ldflagsQuote("github.com/Gaurav-Gosain/mygo/v2.packageUpdateFeed="+c.updateFeed(target)) +
+		" -X github.com/Gaurav-Gosain/mygo/v2.packageUpdateKey=" + c.Updates.PublicKey +
+		" -X github.com/Gaurav-Gosain/mygo/v2.packageUpdateTarget=" + target
 	if len(c.Updates.PublicKeys) > 0 {
-		flags += " -X " + ldflagsQuote("github.com/egoist/mygo.packageUpdateKeys="+pq.FormatKeys(c.Updates.PublicKeys))
+		flags += " -X " + ldflagsQuote("github.com/Gaurav-Gosain/mygo/v2.packageUpdateKeys="+pq.FormatKeys(c.Updates.PublicKeys))
 	}
 	if goarch, ok := strings.CutPrefix(target, "linux-"); ok && appImageArch[goarch] != "" && c.Linux.builds("appimage") {
-		flags += " -X github.com/egoist/mygo.packageAppImage=1"
+		flags += " -X github.com/Gaurav-Gosain/mygo/v2.packageAppImage=1"
 	}
 	return flags
 }

@@ -5,7 +5,7 @@ package linux
 import (
 	"testing"
 
-	"github.com/egoist/mygo/internal/platform"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/platform"
 )
 
 // A session window's schemes are its store's, a default window's are

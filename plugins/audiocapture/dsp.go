@@ -5,7 +5,7 @@ import (
 	"math"
 	"sync"
 
-	"github.com/egoist/mygo/audio"
+	"github.com/Gaurav-Gosain/mygo/v2/audio"
 )
 
 const minDB = -100.0

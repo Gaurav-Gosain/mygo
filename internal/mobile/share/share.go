@@ -4,7 +4,7 @@ package share
 import (
 	"sync/atomic"
 
-	"github.com/egoist/mygo/internal/mobile/wire"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/mobile/wire"
 )
 
 var handler atomic.Pointer[func([]byte)]

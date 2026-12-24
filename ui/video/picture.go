@@ -1,9 +1,9 @@
 package video
 
 import (
-	"github.com/egoist/mygo/internal/scene"
-	"github.com/egoist/mygo/internal/videobridge"
-	"github.com/egoist/mygo/ui"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/scene"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/videobridge"
+	"github.com/Gaurav-Gosain/mygo/v2/ui"
 )
 
 // FullRange, added to a picture's matrix, marks samples that take all of

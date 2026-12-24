@@ -17,8 +17,8 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/egoist/mygo/internal/nativegen"
-	"github.com/egoist/mygo/internal/nativelib"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/nativegen"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/nativelib"
 )
 
 // The Swift libraries of the app: native modules' implementations, and

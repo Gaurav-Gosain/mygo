@@ -19,8 +19,8 @@ import (
 	"slices"
 	"strings"
 
+	"github.com/Gaurav-Gosain/mygo/v2/internal/update"
 	"github.com/cloudflare/circl/sign/slhdsa"
-	"github.com/egoist/mygo/internal/update"
 )
 
 // signatureContext is the context string of FIPS 204 and 205 that every

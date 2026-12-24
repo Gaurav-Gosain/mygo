@@ -9,7 +9,7 @@ versions the user drags the app from the panel into the list.
 The plugin is all Go.
 
 ```go
-import "github.com/egoist/mygo/plugins/permissionflow"
+import "github.com/Gaurav-Gosain/mygo/v2/plugins/permissionflow"
 
 st, err := permissionflow.Check(permissionflow.Accessibility)
 if err == nil && st != permissionflow.Granted {

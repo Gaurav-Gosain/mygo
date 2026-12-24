@@ -4,9 +4,9 @@ import (
 	"math"
 	"testing"
 
-	sa "github.com/egoist/mygo/internal/styleattr"
-	"github.com/egoist/mygo/internal/text"
-	"github.com/egoist/mygo/style"
+	sa "github.com/Gaurav-Gosain/mygo/v2/internal/styleattr"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/text"
+	"github.com/Gaurav-Gosain/mygo/v2/style"
 	"golang.org/x/image/font/gofont/goitalic"
 	"golang.org/x/image/font/gofont/goregular"
 )

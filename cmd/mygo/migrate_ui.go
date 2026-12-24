@@ -9,8 +9,8 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/egoist/mygo/internal/nativelib"
-	"github.com/egoist/mygo/internal/uimigrate"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/nativelib"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/uimigrate"
 )
 
 func runMigrateUI(args []string) error {

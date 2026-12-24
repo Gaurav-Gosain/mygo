@@ -13,8 +13,8 @@ import (
 	"time"
 	"unsafe"
 
-	"github.com/egoist/mygo/internal/gpu/d3d11/device"
-	"github.com/egoist/mygo/ui"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/gpu/d3d11/device"
+	"github.com/Gaurav-Gosain/mygo/v2/ui"
 )
 
 // On Windows, Media Foundation plays the video: an IMFMediaEngine in
@@ -256,11 +256,11 @@ type mfEngine struct {
 	pictured, reseek bool
 	resought         int
 
-	mu        sync.Mutex
-	wake      func()
-	state     ui.VideoState
-	err       error
-	loop      bool
+	mu         sync.Mutex
+	wake       func()
+	state      ui.VideoState
+	err        error
+	loop       bool
 	seekTo     time.Duration
 	seekSince  time.Time // a seek not landed yet, until eventSeeked
 	seekActive bool      // seekTo is still the target if IsSeeking stays true after an earlier seek's eventSeeked

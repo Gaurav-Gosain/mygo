@@ -3,7 +3,7 @@
 package metal
 
 import (
-	"github.com/egoist/mygo/internal/scene"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/scene"
 	"testing"
 )
 

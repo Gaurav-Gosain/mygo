@@ -7,8 +7,8 @@ import (
 	"testing"
 	"unsafe"
 
-	sa "github.com/egoist/mygo/internal/styleattr"
-	"github.com/egoist/mygo/style"
+	sa "github.com/Gaurav-Gosain/mygo/v2/internal/styleattr"
+	"github.com/Gaurav-Gosain/mygo/v2/style"
 )
 
 // compactLooks are styles made once, as an app's package-level styles

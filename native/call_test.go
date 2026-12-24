@@ -4,7 +4,7 @@ import (
 	"context"
 	"testing"
 
-	"github.com/egoist/mygo/internal/wait"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/wait"
 )
 
 // lateCall starts waiting for the result of a call nobody answered yet, as

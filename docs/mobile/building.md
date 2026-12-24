@@ -235,7 +235,7 @@ later, for an app whose first screen shows its own logo.
 
 ## Background audio and lock-screen controls
 
-Import `github.com/egoist/mygo/plugins/backgroundaudio` to opt an app into
+Import `github.com/Gaurav-Gosain/mygo/v2/plugins/backgroundaudio` to opt an app into
 background playback and system media controls. The plugin adds iOS's audio
 background mode and media frameworks. On Android it adds a media playback
 foreground service and its required permissions.

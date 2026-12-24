@@ -3,7 +3,7 @@
 屏幕捕获插件（`plugins/screencapture`）为显示器和窗口截图，也能把它们录制成一帧帧图像，用的都是各系统自带的接口：macOS 上是 ScreenCaptureKit，Windows 上是 Windows.Graphics.Capture，Linux 上是 xdg-desktop-portal 的门户和 PipeWire。插件完全用 Go 编写：没有 JavaScript 包，也无需调用 `mygo.Use`。如果页面只需要显示或发送屏幕画面（例如视频通话），可以改用 `navigator.mediaDevices.getDisplayMedia`。
 
 ```go
-import "github.com/egoist/mygo/plugins/screencapture"
+import "github.com/Gaurav-Gosain/mygo/v2/plugins/screencapture"
 
 img, err := screencapture.Capture(ctx, screencapture.Source{}, screencapture.Options{})
 ```

@@ -6,8 +6,8 @@ import (
 	"io"
 	"testing"
 
-	"github.com/egoist/mygo/audio/flac"
-	"github.com/egoist/mygo/audio/internal/audiotest"
+	"github.com/Gaurav-Gosain/mygo/v2/audio/flac"
+	"github.com/Gaurav-Gosain/mygo/v2/audio/internal/audiotest"
 	libflac "github.com/mewkiz/flac"
 	"github.com/mewkiz/flac/frame"
 	"github.com/mewkiz/flac/meta"

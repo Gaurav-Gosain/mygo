@@ -6,9 +6,9 @@
 
 ```go
 import (
-	s "github.com/egoist/mygo/style"
-	"github.com/egoist/mygo/ui"
-	"github.com/egoist/mygo/ui/chart"
+	s "github.com/Gaurav-Gosain/mygo/v2/style"
+	"github.com/Gaurav-Gosain/mygo/v2/ui"
+	"github.com/Gaurav-Gosain/mygo/v2/ui/chart"
 )
 
 x := chart.NewBand(months...).Padding(0.3, 0.15)

@@ -7,9 +7,9 @@ at run time with no cgo.
 
 ```go
 import (
-	"github.com/egoist/mygo/plugins/terminal"
-	s "github.com/egoist/mygo/style"
-	"github.com/egoist/mygo/ui"
+	"github.com/Gaurav-Gosain/mygo/v2/plugins/terminal"
+	s "github.com/Gaurav-Gosain/mygo/v2/style"
+	"github.com/Gaurav-Gosain/mygo/v2/ui"
 )
 
 term, err := terminal.New(terminal.Options{})

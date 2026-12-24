@@ -5,7 +5,7 @@ package darwin
 import (
 	"testing"
 
-	"github.com/egoist/mygo/internal/platform"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/platform"
 )
 
 // TestPreparedRect checks the part of a page as tall as its content that

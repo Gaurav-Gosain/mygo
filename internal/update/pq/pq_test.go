@@ -8,8 +8,8 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/Gaurav-Gosain/mygo/v2/internal/update"
 	"github.com/cloudflare/circl/sign/slhdsa"
-	"github.com/egoist/mygo/internal/update"
 )
 
 // Each algorithm signs a file's statement and verifies it as that file

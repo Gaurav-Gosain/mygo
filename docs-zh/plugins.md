@@ -29,9 +29,9 @@
 
 ```go
 import (
-	"github.com/egoist/mygo"
-	"github.com/egoist/mygo/plugins/fetch"
-	"github.com/egoist/mygo/plugins/websocket"
+	"github.com/Gaurav-Gosain/mygo/v2"
+	"github.com/Gaurav-Gosain/mygo/v2/plugins/fetch"
+	"github.com/Gaurav-Gosain/mygo/v2/plugins/websocket"
 )
 
 func main() {

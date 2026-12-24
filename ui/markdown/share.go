@@ -5,8 +5,8 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/egoist/mygo/transfer"
-	"github.com/egoist/mygo/ui"
+	"github.com/Gaurav-Gosain/mygo/v2/transfer"
+	"github.com/Gaurav-Gosain/mygo/v2/ui"
 )
 
 // sharing are the views with Options.ShareSelection made outside any

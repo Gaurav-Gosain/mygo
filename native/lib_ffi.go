@@ -18,9 +18,9 @@ import (
 
 	"github.com/ebitengine/purego"
 
-	"github.com/egoist/mygo"
-	"github.com/egoist/mygo/ffi"
-	"github.com/egoist/mygo/internal/nativelib"
+	"github.com/Gaurav-Gosain/mygo/v2"
+	"github.com/Gaurav-Gosain/mygo/v2/ffi"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/nativelib"
 )
 
 // lastModule numbers the modules as they load.

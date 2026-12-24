@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	sty "github.com/egoist/mygo/style"
+	sty "github.com/Gaurav-Gosain/mygo/v2/style"
 )
 
 // childPlacer is a Placer of a w×h content whose Place is a function.

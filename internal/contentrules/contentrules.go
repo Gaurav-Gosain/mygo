@@ -13,7 +13,7 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/egoist/mygo/internal/publicsuffix"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/publicsuffix"
 )
 
 // Type is a set of the kinds of resources of WebKit's resource-type.

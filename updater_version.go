@@ -1,6 +1,6 @@
 package mygo
 
-import "github.com/egoist/mygo/internal/update/version"
+import "github.com/Gaurav-Gosain/mygo/v2/internal/update/version"
 
 // CompareUpdateVersions orders release versions as Updater.Check does:
 // numbers numerically, a pre-release before its release, ignoring an optional

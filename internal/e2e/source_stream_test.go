@@ -10,7 +10,7 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/egoist/mygo"
+	"github.com/Gaurav-Gosain/mygo/v2"
 )
 
 type e2eSourceService struct{}

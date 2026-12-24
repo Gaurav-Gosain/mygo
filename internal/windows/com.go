@@ -9,8 +9,8 @@ import (
 	"syscall"
 	"unsafe"
 
+	"github.com/Gaurav-Gosain/mygo/v2/internal/platform"
 	"github.com/ebitengine/purego"
-	"github.com/egoist/mygo/internal/platform"
 )
 
 // comCall calls method i of the COM interface obj. Pointers converted to

@@ -1,10 +1,10 @@
 package richtext
 
 import (
-	"github.com/egoist/mygo/internal/l10n"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/l10n"
 	"time"
 
-	"github.com/egoist/mygo/internal/reactive"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/reactive"
 )
 
 // Document is what an Editor edits: a Text, its

@@ -54,7 +54,7 @@ func main() {
 
 ## 自定义协议
 
-`protocol.Handle`（包 `github.com/egoist/mygo/protocol`）用 `http.Handler` 处理 URL 协议，提供应用在运行时生成或读取的内容：页面、图片、用户文件。处理器各自在独立的 goroutine 中运行，以流式方式发送响应：webview 读取不及时，写入就会等待，因此无需将整个大文件放入内存。页面可以像普通 Web URL 一样，通过 `fetch`、`<img>`、ES 模块和相对 URL 加载这些内容：
+`protocol.Handle`（包 `github.com/Gaurav-Gosain/mygo/v2/protocol`）用 `http.Handler` 处理 URL 协议，提供应用在运行时生成或读取的内容：页面、图片、用户文件。处理器各自在独立的 goroutine 中运行，以流式方式发送响应：webview 读取不及时，写入就会等待，因此无需将整个大文件放入内存。页面可以像普通 Web URL 一样，通过 `fetch`、`<img>`、ES 模块和相对 URL 加载这些内容：
 
 ```go
 // Thumbnails generated into the cache directory.

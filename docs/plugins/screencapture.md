@@ -9,7 +9,7 @@ that only need to show or send the screen, as a video call does, can use
 `navigator.mediaDevices.getDisplayMedia` instead.
 
 ```go
-import "github.com/egoist/mygo/plugins/screencapture"
+import "github.com/Gaurav-Gosain/mygo/v2/plugins/screencapture"
 
 img, err := screencapture.Capture(ctx, screencapture.Source{}, screencapture.Options{})
 ```

@@ -5,7 +5,7 @@ package windows
 import (
 	"unsafe"
 
-	"github.com/egoist/mygo/internal/platform"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/platform"
 )
 
 // WindowStateBounds is the window's rectangle in the screen's pixels,

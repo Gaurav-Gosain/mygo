@@ -1,6 +1,6 @@
 package gpu
 
-import "github.com/egoist/mygo/internal/scene"
+import "github.com/Gaurav-Gosain/mygo/v2/internal/scene"
 
 // prepareLinearClip supplies the gradient of a rectangular clip as a
 // one-pixel-wide (or one-pixel-high) mask. The shader still clips to the

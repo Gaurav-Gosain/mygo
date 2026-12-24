@@ -17,7 +17,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/egoist/mygo/internal/update"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/update"
 )
 
 // appImageUpdate serves image as the AppImage of version 99.0.0 and

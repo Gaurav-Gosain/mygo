@@ -8,8 +8,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/egoist/mygo/internal/mobile/wire"
-	"github.com/egoist/mygo/internal/platform"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/mobile/wire"
+	"github.com/Gaurav-Gosain/mygo/v2/internal/platform"
 )
 
 // The website data of pages: the stores of sessions and their cookies, as

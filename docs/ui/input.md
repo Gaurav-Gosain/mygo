@@ -627,12 +627,13 @@ if len(fingers) > 0 && down == 0 { // the last finger lifted
 
 Windows (`WM_POINTER`), Linux (GDK's touch sequences) and browsers
 (Pointer Events of `pointerType` `touch`, each finger by its `pointerId`)
-report touches. macOS has no touchscreens, and a trackpad's fingers are
+report touches, and so do Android and iOS. macOS has no touchscreens, and a trackpad's fingers are
 not points on the screen: it reports none, and its pinches and swipes
 come as `ui.InputZoom`, `ui.InputScroll` and the history keys. A `Tester`
 puts fingers down with `TouchDown(id, x, y)`, and moves, lifts and
 cancels them with `TouchMove`, `TouchUp` and `TouchCancel`; it sends the
-touches alone, not the taps and scrolls a backend makes of them.
+touches alone, not the taps and scrolls a backend makes of them. Its
+`Finger(n)` sends all of them, as a phone does.
 
 Windows keeps three- and four-finger swipes and taps for its own gestures
 (switching apps and desktops) unless the user turns them off under

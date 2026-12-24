@@ -33,18 +33,8 @@ type surface struct {
 	// mouseButton is the button of a mouse that went down.
 	mouseButton int
 
-	// The fingers on the screen, by the host's numbers: the first is the
-	// pointer, two pinch.
-	primary   int
-	touching  bool
-	fingers   map[int][2]float64
-	pinchDist float64
-	// pinchAngle is the line between two fingers, once pinchTurning.
-	pinchAngle   float64
-	pinchTurning bool
-	// lastTap is where and when the last tap ended, for double taps.
-	lastTapX, lastTapY, lastTapTime float64
-	taps                            int
+	// fingers are those on the screen, by the host's numbers.
+	fingers platform.Fingers
 
 	text     platform.TextInputState
 	textSent wire.SetTextInput
@@ -65,7 +55,9 @@ type surface struct {
 var renewsOnResize = runtime.GOOS == "android"
 
 func newSurface(w *window) *surface {
-	return &surface{w: w, refresh: 60, fingers: map[int][2]float64{}}
+	s := &surface{w: w, refresh: 60}
+	s.fingers.Send = func(ev platform.SurfaceEvent) { s.send(ev) }
+	return s
 }
 
 func (s *surface) send(ev platform.SurfaceEvent) bool {
@@ -372,9 +364,8 @@ func (s *surface) PlaceWebViews(views []platform.WebViewPlacement) {
 // splash until then, rather than showing a surface with nothing on it.
 func (s *surface) FirstFrame() { s.w.b.call(&wire.FirstFrame{ID: s.w.id}, nil) }
 
-// touch turns a finger, a pen or a mouse into pointer events: the first
-// finger is the pointer, a second pinches, and a tap soon after another
-// near it counts as a double tap.
+// touch turns a finger, a pen or a mouse into pointer events: fingers as
+// platform.Fingers makes them, on Android and iOS.
 func (s *surface) touch(e *wire.TouchEvent) {
 	if e.Kind != "touch" {
 		s.mouse(e)
@@ -382,143 +373,29 @@ func (s *surface) touch(e *wire.TouchEvent) {
 	}
 	switch e.Phase {
 	case "down":
-		s.fingers[e.Pointer] = [2]float64{e.X, e.Y}
-		if len(s.fingers) == 4 && s.w.devTools {
+		s.fingers.Down(e.Pointer, e.X, e.Y, e.Pressure, e.Time)
+		if s.fingers.Count() == 4 && s.w.devTools {
 			// Four fingers open the inspector, as F12 does: a phone has no such
 			// key, and the system and games keep fewer fingers to themselves.
 			s.send(platform.SurfaceEvent{Kind: platform.KeyPressed, Key: platform.KeyF12})
 			s.send(platform.SurfaceEvent{Kind: platform.KeyReleased, Key: platform.KeyF12})
-			return
 		}
-		if len(s.fingers) == 2 {
-			s.pinchDist = s.spread()
-			if s.touching {
-				// Pinching, not pressing: the press ends without a click.
-				s.cancel()
-			}
-			return
-		}
-		if len(s.fingers) > 1 {
-			return
-		}
-		s.primary, s.touching = e.Pointer, true
-		if e.Time-s.lastTapTime < 0.3 && math.Hypot(e.X-s.lastTapX, e.Y-s.lastTapY) < 24 {
-			s.taps++
-		} else {
-			s.taps = 1
-		}
-		s.send(platform.SurfaceEvent{Kind: platform.PointerMove, X: e.X, Y: e.Y, Touch: true})
-		s.send(platform.SurfaceEvent{Kind: platform.PointerDown, X: e.X, Y: e.Y, Clicks: s.taps, Touch: true})
 	case "move":
-		if _, ok := s.fingers[e.Pointer]; !ok {
-			return
-		}
-		s.fingers[e.Pointer] = [2]float64{e.X, e.Y}
-		if len(s.fingers) == 2 {
-			d := s.spread()
-			if s.pinchDist > 0 && d > 0 {
-				cx, cy := s.center()
-				s.send(platform.SurfaceEvent{Kind: platform.PointerMove, X: cx, Y: cy, Touch: true})
-				s.send(platform.SurfaceEvent{Kind: platform.PointerZoom, X: cx, Y: cy, Scale: d / s.pinchDist, Touch: true})
-			}
-			s.pinchDist = d
-			return
-		}
-		if s.touching && e.Pointer == s.primary {
-			s.send(platform.SurfaceEvent{Kind: platform.PointerMove, X: e.X, Y: e.Y, Touch: true})
-		}
-	case "up", "cancel":
-		delete(s.fingers, e.Pointer)
-		if len(s.fingers) < 2 {
-			s.pinchDist = 0
-		} else if len(s.fingers) == 2 {
-			s.pinchDist = s.spread() // from where the two left are now
-		}
-		if !s.touching || e.Pointer != s.primary {
-			return
-		}
-		s.touching = false
-		if e.Phase == "cancel" {
-			s.cancel()
-			return
-		}
-		s.send(platform.SurfaceEvent{Kind: platform.PointerUp, X: e.X, Y: e.Y, Clicks: s.taps, Touch: true})
-		s.send(platform.SurfaceEvent{Kind: platform.PointerLeave, Touch: true})
-		s.lastTapX, s.lastTapY, s.lastTapTime = e.X, e.Y, e.Time
+		s.fingers.Move(e.Pointer, e.X, e.Y, e.Pressure)
+	case "up":
+		s.fingers.Up(e.Pointer, e.X, e.Y, e.Time)
+	case "cancel":
+		s.fingers.Cancel(e.Pointer)
 	}
-}
-
-// cancel ends the finger's press without a click: it lets go far outside
-// what it pressed.
-func (s *surface) cancel() {
-	s.touching = false
-	s.send(platform.SurfaceEvent{Kind: platform.PointerUp, X: -1e6, Y: -1e6, Touch: true, Canceled: true})
-	s.send(platform.SurfaceEvent{Kind: platform.PointerLeave, Touch: true})
-	s.taps = 0
-}
-
-// spread is how far apart two fingers are. Map order would swap them, so
-// they go by their numbers.
-func (s *surface) spread() float64 {
-	a, b, ok := s.twoFingers()
-	if !ok {
-		return 0
-	}
-	return math.Hypot(a[0]-b[0], a[1]-b[1])
-}
-
-func (s *surface) twoFingers() (a, b [2]float64, ok bool) {
-	lo, hi := -1, -1
-	for id := range s.fingers {
-		switch {
-		case lo < 0 || id < lo:
-			lo, hi = id, lo
-		case hi < 0 || id < hi:
-			hi = id
-		}
-	}
-	if lo < 0 || hi < 0 {
-		return a, b, false
-	}
-	return s.fingers[lo], s.fingers[hi], true
-}
-
-// turned is how far two fingers turned since it was last asked, in radians
-// clockwise, the way the shorter way round.
-func (s *surface) turned() float64 {
-	a, b, ok := s.twoFingers()
-	if !ok {
-		return 0
-	}
-	angle := math.Atan2(b[1]-a[1], b[0]-a[0])
-	d := angle - s.pinchAngle
-	first := !s.pinchTurning
-	s.pinchAngle, s.pinchTurning = angle, true
-	if first {
-		return 0
-	}
-	for d > math.Pi {
-		d -= 2 * math.Pi
-	}
-	for d < -math.Pi {
-		d += 2 * math.Pi
-	}
-	return d
-}
-
-func (s *surface) center() (float64, float64) {
-	var x, y float64
-	for _, f := range s.fingers {
-		x += f[0]
-		y += f[1]
-	}
-	n := float64(len(s.fingers))
-	return x / n, y / n
 }
 
 // mouse handles a mouse's or a trackpad's pointer, as on an iPad with one,
-// which hovers.
+// which hovers, and a pen's.
 func (s *surface) mouse(e *wire.TouchEvent) {
+	kind, pressure := platform.PointerMouse, 0.0
+	if e.Kind == "pen" {
+		kind, pressure = platform.PointerPen, e.Pressure
+	}
 	button := 0
 	if e.Buttons&2 != 0 {
 		button = 1
@@ -526,14 +403,14 @@ func (s *surface) mouse(e *wire.TouchEvent) {
 	switch e.Phase {
 	case "down":
 		s.mouseButton = button
-		s.send(platform.SurfaceEvent{Kind: platform.PointerDown, X: e.X, Y: e.Y, Button: button, Clicks: 1})
+		s.send(platform.SurfaceEvent{Kind: platform.PointerDown, X: e.X, Y: e.Y, Button: button, Clicks: 1, Pointer: kind, Pressure: pressure})
 	case "up":
 		// The one that went down: a release tells of none held any more.
-		s.send(platform.SurfaceEvent{Kind: platform.PointerUp, X: e.X, Y: e.Y, Button: s.mouseButton, Clicks: 1})
+		s.send(platform.SurfaceEvent{Kind: platform.PointerUp, X: e.X, Y: e.Y, Button: s.mouseButton, Clicks: 1, Pointer: kind})
 	case "cancel":
 		s.send(platform.SurfaceEvent{Kind: platform.PointerLeave})
 	default:
-		s.send(platform.SurfaceEvent{Kind: platform.PointerMove, X: e.X, Y: e.Y})
+		s.send(platform.SurfaceEvent{Kind: platform.PointerMove, X: e.X, Y: e.Y, Pointer: kind, Pressure: pressure})
 	}
 }
 

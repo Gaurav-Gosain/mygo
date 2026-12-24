@@ -292,6 +292,8 @@ type Tester struct {
 	pressure float32
 	// mods are the modifier keys held by HoldModifiers.
 	mods platform.Modifiers
+	// hand is the fingers on the screen (Finger).
+	hand platform.Fingers
 	// textLeft gives the window's text system back to the Testers after
 	// this one as it ends (keepText).
 	textLeft runtime.Cleanup
@@ -455,9 +457,8 @@ func (t *Tester) timerDue(at, armed time.Time) (time.Time, bool) {
 func (t *Tester) send(ev platform.SurfaceEvent) {
 	switch ev.Kind {
 	case platform.PointerMove, platform.PointerDown, platform.PointerUp:
-		ev.Pointer, ev.Pressure = platform.PointerKind(t.pointer), float64(t.pressure)
-		if ev.Touch {
-			ev.Pointer = platform.PointerTouch // TouchDown
+		if !ev.Touch {
+			ev.Pointer, ev.Pressure = platform.PointerKind(t.pointer), float64(t.pressure)
 		}
 		ev.Mods |= t.mods
 	case platform.PointerScroll, platform.PointerZoom, platform.PointerLeave, platform.WebViewPress:
@@ -975,30 +976,59 @@ func (t *Tester) webViewPress(x, y float32, button int, mods platform.Modifiers)
 // FingerDown puts a finger on a touch screen at (x, y); FingerMove moves it
 // and FingerUp lifts it: a press that moves pans what scrolls under it,
 // and lifted as it moves it flings it on, which advancing the clock
-// (Advance) shows.
-func (t *Tester) FingerDown(x, y float32) {
-	enableTouch()
-	t.send(platform.SurfaceEvent{Kind: platform.PointerMove, X: float64(x), Y: float64(y), Touch: true})
-	t.send(platform.SurfaceEvent{Kind: platform.PointerDown, X: float64(x), Y: float64(y), Clicks: 1, Touch: true})
-}
+// (Advance) shows. It is Finger 0, and sends the view what a phone does.
+func (t *Tester) FingerDown(x, y float32) { t.Finger(0).Down(x, y) }
 
 // FingerMove moves the finger on the screen to (x, y).
-func (t *Tester) FingerMove(x, y float32) {
-	t.send(platform.SurfaceEvent{Kind: platform.PointerMove, X: float64(x), Y: float64(y), Touch: true})
-}
+func (t *Tester) FingerMove(x, y float32) { t.Finger(0).Move(x, y) }
 
 // FingerUp lifts the finger at (x, y).
-func (t *Tester) FingerUp(x, y float32) {
-	t.send(platform.SurfaceEvent{Kind: platform.PointerUp, X: float64(x), Y: float64(y), Clicks: 1, Touch: true})
-	t.send(platform.SurfaceEvent{Kind: platform.PointerLeave, Touch: true})
-}
+func (t *Tester) FingerUp(x, y float32) { t.Finger(0).Up(x, y) }
 
 // FingerCancel ends the finger as the system does when it takes it away: as a
 // system gesture starts, or a call comes.
-func (t *Tester) FingerCancel() {
-	t.send(platform.SurfaceEvent{Kind: platform.PointerUp, X: -1e6, Y: -1e6, Touch: true, Canceled: true})
-	t.send(platform.SurfaceEvent{Kind: platform.PointerLeave, Touch: true})
+func (t *Tester) FingerCancel() { t.Finger(0).Cancel() }
+
+// Finger returns one of the fingers of a hand on a phone's or a tablet's
+// screen, by a number from 0, as Android gives them. Everything a phone makes
+// of its fingers comes with it, from the same code: the first is the
+// pointer, a second ends its press and pinches, a tap soon after another
+// counts as a double tap, and each comes as a touch (Element.Touches).
+//
+//	tt.Finger(0).Down(100, 100)
+//	tt.Finger(1).Down(200, 100)
+//	tt.Finger(1).Move(260, 100) // pinches out
+func (t *Tester) Finger(n int) TesterFinger { return TesterFinger{t, n} }
+
+// TesterFinger is a finger on a Tester's screen (Tester.Finger).
+type TesterFinger struct {
+	t *Tester
+	n int
 }
+
+func (f TesterFinger) hand() *platform.Fingers {
+	enableTouch()
+	if f.t.hand.Send == nil {
+		f.t.hand.Send = f.t.send
+	}
+	return &f.t.hand
+}
+
+func (f TesterFinger) seconds() float64 { return float64(f.t.now.UnixMilli()) / 1000 }
+
+// Down lands the finger at (x, y).
+func (f TesterFinger) Down(x, y float32) {
+	f.hand().Down(f.n, float64(x), float64(y), 0, f.seconds())
+}
+
+// Move moves the finger to (x, y).
+func (f TesterFinger) Move(x, y float32) { f.hand().Move(f.n, float64(x), float64(y), 0) }
+
+// Up lifts the finger at (x, y).
+func (f TesterFinger) Up(x, y float32) { f.hand().Up(f.n, float64(x), float64(y), f.seconds()) }
+
+// Cancel ends the finger as the system does when it takes it away.
+func (f TesterFinger) Cancel() { f.hand().Cancel(f.n) }
 
 // UsePointer has the pointer's presses and moves from now on come from
 // the device pointer pressing with pressure, from 0 to 1, as a pen's, which

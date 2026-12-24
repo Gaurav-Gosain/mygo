@@ -579,8 +579,8 @@ const (
 	// again after. They come besides the pointer events a backend makes of
 	// the fingers (taps, scrolls, pinches), which they leave as they are:
 	// the content tracks them only for elements that ask (ui.Element.Touches).
-	// Windows (WM_POINTER), Linux (GDK's touch sequences) and browsers
-	// (Pointer Events of pointerType touch) send them; macOS has no
+	// Android and iOS (Fingers), Windows (WM_POINTER), Linux (GDK's touch
+	// sequences) and browsers (Pointer Events of pointerType touch) send them; macOS has no
 	// touchscreen, and a trackpad's fingers are not points on the screen.
 	TouchDown
 	TouchMove

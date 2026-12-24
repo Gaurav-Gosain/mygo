@@ -786,42 +786,6 @@ class SurfaceWindow(context: Context, id: Long) : HostWindow(context, id) {
         }
     }
 
-    /** The inputType of EditorInfo for an input's traits. */
-    private fun inputType(c: SetTextInputCall): Int {
-        var t = when (c.keyboard) {
-            "number" -> InputType.TYPE_CLASS_NUMBER
-            "decimal" -> InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_FLAG_DECIMAL or InputType.TYPE_NUMBER_FLAG_SIGNED
-            "phone" -> InputType.TYPE_CLASS_PHONE
-            "email" -> InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS
-            "url" -> InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_URI
-            else -> InputType.TYPE_CLASS_TEXT
-        }
-        if (c.secure) {
-            t = if (t and InputType.TYPE_MASK_CLASS == InputType.TYPE_CLASS_NUMBER) {
-                InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_VARIATION_PASSWORD
-            } else {
-                InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD
-            }
-            return t
-        }
-        if (t and InputType.TYPE_MASK_CLASS != InputType.TYPE_CLASS_TEXT) return t
-        if (c.multiline) t = t or InputType.TYPE_TEXT_FLAG_MULTI_LINE
-        val plain = c.keyboard.isEmpty() || c.keyboard == "search"
-        t = t or when (c.capitalize) {
-            "characters" -> InputType.TYPE_TEXT_FLAG_CAP_CHARACTERS
-            "words" -> InputType.TYPE_TEXT_FLAG_CAP_WORDS
-            "sentences" -> InputType.TYPE_TEXT_FLAG_CAP_SENTENCES
-            "none" -> 0
-            else -> if (plain) InputType.TYPE_TEXT_FLAG_CAP_SENTENCES else 0
-        }
-        t = t or when (c.autocorrect) {
-            "off" -> InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS
-            "on" -> InputType.TYPE_TEXT_FLAG_AUTO_CORRECT
-            else -> if (plain) InputType.TYPE_TEXT_FLAG_AUTO_CORRECT else 0
-        }
-        return t
-    }
-
     /** The soft keyboard's edits, to Go. */
     private inner class Connection(v: View) : BaseInputConnection(v, false) {
         override fun commitText(t: CharSequence, newCursorPosition: Int): Boolean {
@@ -1294,4 +1258,43 @@ class Node(
             return out
         }
     }
+}
+
+/** The inputType of EditorInfo for an input's traits. */
+internal fun inputType(c: SetTextInputCall): Int {
+    var t = when (c.keyboard) {
+        "number" -> InputType.TYPE_CLASS_NUMBER
+        "decimal" -> InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_FLAG_DECIMAL or InputType.TYPE_NUMBER_FLAG_SIGNED
+        "phone" -> InputType.TYPE_CLASS_PHONE
+        "email" -> InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS
+        "url" -> InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_URI
+        else -> InputType.TYPE_CLASS_TEXT
+    }
+    if (c.secure) {
+        t = if (t and InputType.TYPE_MASK_CLASS == InputType.TYPE_CLASS_NUMBER) {
+            InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_VARIATION_PASSWORD
+        } else {
+            InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD
+        }
+        return t
+    }
+    if (t and InputType.TYPE_MASK_CLASS != InputType.TYPE_CLASS_TEXT) return t
+    if (c.multiline) t = t or InputType.TYPE_TEXT_FLAG_MULTI_LINE
+    val plain = c.keyboard.isEmpty() || c.keyboard == "search"
+    t = t or when (c.capitalize) {
+        "characters" -> InputType.TYPE_TEXT_FLAG_CAP_CHARACTERS
+        "words" -> InputType.TYPE_TEXT_FLAG_CAP_WORDS
+        "sentences" -> InputType.TYPE_TEXT_FLAG_CAP_SENTENCES
+        "none" -> 0
+        else -> if (plain) InputType.TYPE_TEXT_FLAG_CAP_SENTENCES else 0
+    }
+    t = t or when (c.autocorrect) {
+        "off" -> InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS
+        "on" -> InputType.TYPE_TEXT_FLAG_AUTO_CORRECT
+        else -> if (plain) InputType.TYPE_TEXT_FLAG_AUTO_CORRECT else 0
+    }
+    // Some keyboards, such as Samsung's, correct and capitalize in spite of the
+    // flags. They leave the text of a visible password as it is typed.
+    if (plain && c.capitalize == "none" && c.autocorrect == "off") t = t or InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD
+    return t
 }

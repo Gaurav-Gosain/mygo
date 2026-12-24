@@ -1079,6 +1079,7 @@ func (e *engine) pointerDown(p Point, button, clicks int, mods Modifiers) {
 	}
 	e.pressChain = nil
 	if button == 0 {
+		e.holdKeys(target)
 		e.setState(target, statePressed, true)
 	}
 	if clicks <= 1 || target != last && last != 0 {
@@ -1184,7 +1185,7 @@ func (e *engine) pointerUp(p Point, button int, canceled bool, mods Modifiers) {
 	}
 	e.pointerTo(id, kind, p, button, clicks)
 	if !canceled && button == 0 && !e.pressTaken && (e.absRect(id).Contains(e.unpose(id, p)) || e.holdsAt(id, p)) {
-		if x := e.ext[id]; x != nil && x.onClick != nil && !e.disabledIn(id, 0) && e.shown(id) {
+		if x := e.ext[id]; x != nil && x.onClick != nil && !e.disabledIn(id, 0) && e.shown(id) && e.sameKeys(id) {
 			e.click(x, e.pressMods)
 		}
 	}
@@ -1232,6 +1233,7 @@ func (e *engine) spaceDown(id nodeID, repeat bool) bool {
 	}
 	if !repeat && e.spaceHeld == 0 {
 		e.spaceHeld = id
+		e.holdKeys(id)
 		e.setState(id, statePressed, true)
 	}
 	return true
@@ -1248,7 +1250,7 @@ func (e *engine) spaceUp(click bool) {
 	if e.pressed != id {
 		e.setState(id, statePressed, false)
 	}
-	if click && id == e.focused {
+	if click && id == e.focused && e.sameKeys(id) {
 		e.activate(id)
 	}
 }

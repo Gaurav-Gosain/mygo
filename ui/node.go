@@ -205,6 +205,8 @@ type nodeExt struct {
 	onHover   func(bool)
 	onPointer func(PointerEvent)
 	onPress   func(bool)
+	// pressKey is what a click on the node or in it acts on (PressKey).
+	pressKey func() any
 	// fingerPans says onPointer only selects text, as a Selectable text's
 	// or container's does, chooses a list/table/grid row on press, or opens
 	// a menu button's menu as a mouse presses it: a finger pans over it

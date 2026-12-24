@@ -249,6 +249,8 @@ type engine struct {
 	// spaceHeld is the button with the focus that Space holds down, which
 	// it clicks as it goes up (spaceDown).
 	spaceHeld nodeID
+	// pressHolds are what the press in progress began on, with its PressKeys.
+	pressHolds []heldKey
 	// hoverChain is the hovered node and its ancestors as setHover last
 	// entered them, innermost first, which the next move of the hover
 	// leaves; hoverNext the buffer of the next. hoverLost says the

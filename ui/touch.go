@@ -309,9 +309,12 @@ type touchPan struct {
 	// waiting is a press held back until pressDelay passed, on what
 	// scrolls, with its clicks.
 	waiting bool
-	clicks  int
-	x0, y0  float32 // where it went down
-	lx, ly  float32 // where it was last
+	// keys are what the finger went down on, while its press waits: what is
+	// under it as it presses may be another by then.
+	keys   []heldKey
+	clicks int
+	x0, y0 float32 // where it went down
+	lx, ly float32 // where it was last
 	// target is what the finger pans, and axes the way it locked to.
 	target nodeID
 	axes   panAxes
@@ -490,6 +493,7 @@ func (f *fingers) pointer(ev *platform.SurfaceEvent) bool {
 		}
 		if f.overScroller(x, y) {
 			t.waiting, t.clicks = true, max(ev.Clicks, 1)
+			t.keys = e.keysOf(e.pressHit(Point{x, y}), nil)
 			f.pressTimer = e.schedule(pressDelay, func() {
 				f.pressTimer = nil
 				if t.down && t.waiting {
@@ -856,6 +860,7 @@ func (f *fingers) pressNow() {
 	e.ptr = PointerTouch
 	e.pointerMoved(p, e.mods)
 	e.pointerDown(p, 0, max(t.clicks, 1), e.mods)
+	e.pressHolds = t.keys
 }
 
 // sample adds where the finger is: at the host's time of the event when
@@ -1096,6 +1101,7 @@ func (f *fingers) pressOn(id nodeID) {
 	e.ptr, e.pointer, e.pointerIn = PointerTouch, p, true
 	e.pressed, e.pressButton = id, 0
 	e.pressAt, e.pressBy = p, PointerTouch
+	e.holdKeys(id)
 	e.setState(id, statePressed, true)
 	e.pointerTo(id, PointerPress, p, 0, 1)
 }

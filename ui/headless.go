@@ -1134,6 +1134,20 @@ func (t *Tester) Key(mods Modifiers, key Key) {
 	t.send(platform.SurfaceEvent{Kind: platform.KeyReleased, Key: platform.Key(key), Mods: platform.Modifiers(mods)})
 }
 
+// Back goes back as Android's button or gesture does: what is open closes,
+// or the page goes back. It reports whether the content took it: the app goes
+// to the background when it did not.
+func (t *Tester) Back() bool {
+	for _, k := range []platform.Key{platform.KeyEscape, platform.KeyBack} {
+		if t.rt.event(platform.SurfaceEvent{Kind: platform.KeyPressed, Key: k, Back: true}) {
+			t.settle()
+			return true
+		}
+	}
+	t.settle()
+	return false
+}
+
 // KeyDown presses a key and holds it, as a player holds a key that walks,
 // until KeyUp.
 func (t *Tester) KeyDown(key Key) {

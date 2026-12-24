@@ -153,6 +153,10 @@ func (rt *engine) event(ev platform.SurfaceEvent) (taken bool) {
 		rt.pointerMove(x, y)
 		rt.zoom(float32(ev.Scale), float32(ev.Rotation), Modifiers(ev.Mods))
 	case platform.KeyPressed:
+		if ev.Back {
+			taken = rt.systemBack(Key(ev.Key))
+			break
+		}
 		rt.modsChanged(Modifiers(ev.Mods))
 		rt.typingHidesTip(Key(ev.Key) == KeyEscape)
 		rt.pressSeq, rt.pressTexted = rt.nextKeySeq(), false
@@ -1357,6 +1361,22 @@ func (rt *engine) keyDownPhysical(mods Modifiers, key, physical Key, code KeyCod
 		return found
 	}
 	return false
+}
+
+// systemBack gives the system's back to the shortcuts of key, and reports
+// whether one takes it. The element with the focus does not see it, as a
+// terminal would send the Escape to its program.
+func (rt *engine) systemBack(key Key) bool {
+	if key == KeyEscape && rt.dragCancel() {
+		return true
+	}
+	k := keyEvent{0, key, false}
+	if _, found := routeKey(rt.regs, rt.focusChain(), k); !found {
+		return false
+	}
+	rt.keys = append(rt.keys, pressedKey{k, rt.pressSeq, rt.typedIn()})
+	rt.requestFrame()
+	return true
 }
 
 // spaceReleased clicks the button Space held down, as Space goes up,

@@ -43,7 +43,8 @@ class MyGoActivity : ComponentActivity() {
         }
         onBackPressedDispatcher.addCallback(this, back)
         HostImpl.backCallback = back
-        HostImpl.updateBack()
+        // Once the windows show in this Activity: before, none is in front.
+        HostImpl.root.post { HostImpl.updateBack() }
         HostImpl.startGo(this, intent)
         openIntent(intent)
     }

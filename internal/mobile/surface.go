@@ -92,9 +92,7 @@ func (s *surface) lowMemory() { s.send(platform.SurfaceEvent{Kind: platform.Surf
 // Router takes to go back. It reports whether the content took either.
 func (s *surface) back() bool {
 	for _, k := range []platform.Key{platform.KeyEscape, platform.KeyBack} {
-		taken := s.send(platform.SurfaceEvent{Kind: platform.KeyPressed, Key: k})
-		s.send(platform.SurfaceEvent{Kind: platform.KeyReleased, Key: k})
-		if taken {
+		if s.send(platform.SurfaceEvent{Kind: platform.KeyPressed, Key: k, Back: true}) {
 			return true
 		}
 	}

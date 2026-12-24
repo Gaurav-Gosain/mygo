@@ -646,6 +646,9 @@ type SurfaceEvent struct {
 	Code   KeyCode
 	Mods   Modifiers
 	Repeat bool
+	// Back marks the KeyEscape or KeyBack of the system's back. Shortcuts
+	// alone take it: it is no key that the element with the focus sees.
+	Back bool
 	// Handled, where a backend sets it on KeyPressed, is set to whether
 	// a handler of the content acted on the key (HandleInput, OnTextKey),
 	// rather than a text input keeping it to type, whose text the input

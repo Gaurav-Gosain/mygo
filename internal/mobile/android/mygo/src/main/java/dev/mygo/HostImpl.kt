@@ -167,8 +167,11 @@ object HostImpl : HostCalls {
 
     val density get() = app.resources.displayMetrics.density
 
-    /** The window in front: the visible window highest on screen. */
-    fun front(): HostWindow? = windows.values.filter { it.view.isShown }.maxByOrNull { w ->
+    /**
+     * The window in front: the visible window highest on screen. A web view
+     * that a surface holds is a part of the surface's page, not a window.
+     */
+    fun front(): HostWindow? = windows.values.filter { it.holder == null && it.view.isShown }.maxByOrNull { w ->
         var depth = 0
         var v: View? = w.view
         while (v != null && v !== root) {

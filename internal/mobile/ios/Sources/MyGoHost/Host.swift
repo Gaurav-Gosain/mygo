@@ -252,6 +252,8 @@ final class Host: NSObject, HostCalls, UNUserNotificationCenterDelegate, UIDocum
     func setUserAgent(_ c: SetUserAgentCall) { web(c.id)?.webView.customUserAgent = c.userAgent.isEmpty ? nil : c.userAgent }
     func setUserScripts(_ c: SetUserScriptsCall) { web(c.id)?.setScripts(c.scripts, c.scriptFlags) }
 
+    func answerFiles(_ c: AnswerFilesCall) {} // WebKit opens its own picker, on the user's tap
+
     func capturePage(_ c: CapturePageCall) {
         guard let w = web(c.id) else {
             Go.send(Event.captured(req: c.req, png: [], error: "mygo: the window is closed"))

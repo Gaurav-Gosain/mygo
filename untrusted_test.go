@@ -3,6 +3,7 @@
 package mygo
 
 import (
+	"errors"
 	"fmt"
 	"net/http"
 	"os"
@@ -184,5 +185,67 @@ func TestUntrustedSchemeRequests(t *testing.T) {
 	<-rec.finished
 	if got := rec.header["Access-Control-Allow-Origin"]; got != nil {
 		t.Errorf("an untrusted page got CORS headers %v", got)
+	}
+}
+
+// A page with OnlyOrigins is made only where the platform holds it to them,
+// and only with origins, each given to the platform with its port.
+func TestOnlyOrigins(t *testing.T) {
+	w, _, s, _ := webViewWindowOpts(t, ui.NewSignal(true), WebViewOptions{})
+	made := func(origins ...string) error {
+		_, err := w.NewWebView(WebViewOptions{Page: PageOptions{Untrusted: true, OnlyOrigins: origins}})
+		return err
+	}
+	if err := made("http://a.localhost:80"); !errors.Is(err, errors.ErrUnsupported) {
+		t.Errorf("a page that nothing holds to its origins: %v", err)
+	}
+	fb := backend().(*fake.Backend)
+	onMain(func() { fb.OriginLocks = true })
+	t.Cleanup(func() { onMain(func() { fb.OriginLocks = false }) })
+	for _, o := range []string{"", "a.localhost", "ws://a.localhost", "http://", "http://*", "http://*.localhost:80", "http://a.localhost/", "http://a.localhost/x", "http://u@a.localhost", "http://<local>", "http://.localhost", "http://a;b"} {
+		if made(o) == nil {
+			t.Errorf("%q is taken as an origin", o)
+		}
+	}
+	if err := made("http://a.localhost:8080", "https://b.example"); err != nil {
+		t.Fatal(err)
+	}
+	for _, proxy := range []string{"localhost:80", "192.168.1.1:80", "127.0.0.1", "127.0.0.1:0", "http://127.0.0.1:80"} {
+		if _, err := w.NewWebView(WebViewOptions{Page: PageOptions{OnlyOrigins: []string{"http://a.localhost:8080"}, OriginProxy: proxy}}); err == nil {
+			t.Errorf("%q is taken as the proxy", proxy)
+		}
+	}
+	if _, err := w.NewWebView(WebViewOptions{Page: PageOptions{OriginProxy: "127.0.0.1:80"}}); err == nil {
+		t.Error("a page with no OnlyOrigins takes a proxy")
+	}
+	views := s.WebViews()
+	if got := views[len(views)-1].Opts; !got.Untrusted || !slices.Equal(got.OnlyOrigins, []string{"http://a.localhost:8080", "https://b.example:443"}) {
+		t.Errorf("the platform is asked for Untrusted %v and OnlyOrigins %q", got.Untrusted, got.OnlyOrigins)
+	}
+}
+
+// A file input of an untrusted page stays closed without a handler of the
+// app's, whose answer counts once.
+func TestFileRequests(t *testing.T) {
+	_, v, fv := untrustedWebView(t)
+	h := fv.H.(platform.FileAsker)
+	ask := func() []bool {
+		return onMainValue(func() (got []bool) {
+			h.FilesAsked(true, func(open bool) { got = append(got, open) })
+			return got
+		})
+	}
+	if got := ask(); !slices.Equal(got, []bool{false}) {
+		t.Errorf("without a handler the input is told %v", got)
+	}
+	v.Page().SetFileRequestHandler(func(r *FileRequest) {
+		if !r.Multiple {
+			t.Error("the request lost Multiple")
+		}
+		r.Open()
+		r.Cancel()
+	})
+	if got := ask(); !slices.Equal(got, []bool{true}) {
+		t.Errorf("the input is told %v", got)
 	}
 }

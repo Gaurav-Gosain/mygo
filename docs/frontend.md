@@ -229,6 +229,24 @@ app's decides.
   nor the browser without `SetWindowOpenHandler`, downloads nothing
   without `OnWillDownload` listeners, and goes to no other origin than
   its page's without `OnWillNavigate` listeners.
+- On Android its file inputs stay empty, unless `SetFileRequestHandler`
+  opens the system's picker. Ask the user in the app's own UI first.
+
+Its scripts still reach any server. On Android, `PageOptions.OnlyOrigins`
+holds the page, its frames and its redirects to the origins it names, for a
+preview of a local server that must not reach the phone's other ports:
+
+```go
+Page: mygo.PageOptions{
+	Untrusted:   true,
+	OnlyOrigins: []string{"http://app.preview.localhost:8080"},
+},
+```
+
+`PageOptions.OriginProxy` names a proxy of the app's own that decides on the
+other connections. WebRTC goes around both. Have the server answer with
+`Connection-Allowlist: (response-origin); redirects=allow`, which takes WebRTC
+from the page and its frames from version 152 of the web view on.
 
 It still reads its own scheme, as any page does, and its requests reach
 the handler, which tells which page asks with `mygo.CallerPage(r.Context())`.

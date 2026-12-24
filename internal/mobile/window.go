@@ -138,6 +138,7 @@ func (b *Backend) makeWindow(opts *platform.WindowOptions, h platform.WindowHand
 		Autoplay: opts.Autoplay, SwipeNavigation: opts.SwipeNavigation, PinchZoom: opts.PinchZoom,
 		NoBackgroundThrottling: opts.NoBackgroundThrottling, ScrollToContainer: opts.ScrollToContainer,
 		ViewType: viewType, ViewArgs: viewArgs,
+		Untrusted: opts.Untrusted, OnlyOrigins: opts.OnlyOrigins, OriginProxy: opts.OriginProxy,
 	}
 	if !opts.Surface && viewType == "" {
 		store, err := storeOf(opts.DataStore)
@@ -431,7 +432,7 @@ func (w *window) SetUserScripts(scripts []platform.UserScript) {
 func (w *window) SetContentRules([]any) {}
 
 func (w *window) CallAsyncFunction(body string, cb func(string, error)) {
-	req := w.b.request(func(r wire.Reader) {
+	req := w.b.request(wire.EventAsyncResult, func(r wire.Reader) {
 		var e wire.AsyncResultEvent
 		e.Decode(&r)
 		cb(e.Result, errorOf(e.Error))
@@ -483,7 +484,7 @@ func (w *window) DroppedFiles() []string                                      { 
 func (w *window) Print()                                                      {}
 
 func (w *window) CapturePage(cb func([]byte, error)) {
-	req := w.b.request(func(r wire.Reader) {
+	req := w.b.request(wire.EventCaptured, func(r wire.Reader) {
 		var e wire.CapturedEvent
 		e.Decode(&r)
 		cb(e.PNG, errorOf(e.Error))

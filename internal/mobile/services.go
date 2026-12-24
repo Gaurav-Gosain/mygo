@@ -79,7 +79,7 @@ func (d dialogs) ShowMessageBox(_ platform.Window, o *platform.MessageBoxOptions
 	if len(buttons) == 0 {
 		buttons = []string{"OK"}
 	}
-	req := d.b.request(func(r wire.Reader) {
+	req := d.b.request(wire.EventMessageBoxResult, func(r wire.Reader) {
 		var e wire.MessageBoxResultEvent
 		e.Decode(&r)
 		cb(platform.MessageBoxResult{Response: e.Response, CheckboxChecked: o.CheckboxChecked}, nil)
@@ -100,7 +100,7 @@ func (d dialogs) ShowOpenDialog(_ platform.Window, o *platform.OpenDialogOptions
 			}
 		}
 	}
-	req := d.b.request(func(r wire.Reader) {
+	req := d.b.request(wire.EventFilesResult, func(r wire.Reader) {
 		var e wire.FilesResultEvent
 		e.Decode(&r)
 		cb(e.Paths, errorOf(e.Error))

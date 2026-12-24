@@ -11,7 +11,7 @@ class PostedTest {
         (Posted.of(text, mainFrame, app) as? Posted.Message)?.text
 
     private fun result(text: String, mainFrame: Boolean = true) =
-        (Posted.of(text, mainFrame, app = false) as? Posted.AsyncResult)?.let { Triple(it.req, it.result, it.error) }
+        (Posted.of(text, mainFrame, app = false) as? Posted.AsyncResult)?.let { Triple(it.name, it.result, it.error) }
 
     private fun body(text: String, mainFrame: Boolean = false, app: Boolean = true) =
         (Posted.of(text, mainFrame, app) as? Posted.Body)?.let { it.id to it.base64 }
@@ -22,15 +22,15 @@ class PostedTest {
     }
 
     @Test fun evalResultsOnlyFromTheMainFrame() {
-        assertEquals(Triple(7L, "\"real\"", ""), result("\u0000r7v\"real\""))
+        assertEquals(Triple("7", "\"real\"", ""), result("\u0000r7v\"real\""))
         assertNull(result("\u0000r7v\"forged\"", mainFrame = false))
     }
 
     @Test fun evalErrors() {
-        assertEquals(Triple(12L, "", "boom"), result("\u0000r12eboom"))
-        assertEquals(Triple(12L, "", "Uncaught SyntaxError: x"), result("\u0000r12eSyntaxError: x"))
-        assertEquals(Triple(3L, "", ""), result("\u0000r3e"))
-        assertEquals(Triple(3L, "e", ""), result("\u0000r3ve"))
+        assertEquals(Triple("12", "", "boom"), result("\u0000r12eboom"))
+        assertEquals(Triple("12", "", "Uncaught SyntaxError: x"), result("\u0000r12eSyntaxError: x"))
+        assertEquals(Triple("3", "", ""), result("\u0000r3e"))
+        assertEquals(Triple("3", "e", ""), result("\u0000r3ve"))
     }
 
     @Test fun malformedEvalResults() {
@@ -45,6 +45,12 @@ class PostedTest {
         assertNull(body("\u0000bk1:aGk=", mainFrame = true, app = false))
         assertNull(body("\u0000b:aGk="))
         assertNull(body("\u0000bk1"))
+    }
+
+    @Test fun bodiesStayInTheirWebView() {
+        val mine = Bodies()
+        Bodies().put("k", "aGk=")
+        assertNull(mine.of("k").getNow(null))
     }
 
     @Test fun unknownHostMessages() {
@@ -71,17 +77,19 @@ class PostedTest {
     }
 
     @Test fun bodyArrivingAfterItsRequest() {
-        val waiting = Schemes.bodyOf("late")
-        Schemes.putBody("late", "aGk=")
+        val bodies = Bodies()
+        val waiting = bodies.of("late")
+        bodies.put("late", "aGk=")
         assertEquals("aGk=", waiting.getNow(null))
-        Schemes.putBody("early", "eW8=")
-        assertEquals("eW8=", Schemes.bodyOf("early").getNow(null))
+        bodies.put("early", "eW8=")
+        assertEquals("eW8=", bodies.of("early").getNow(null))
     }
 
     @Test fun bodiesThatNeverCameDoNotDropOneAwaited() {
-        val waiting = Schemes.bodyOf("awaited")
-        for (i in 0 until 80) Schemes.putBody("unclaimed$i", "")
-        Schemes.putBody("awaited", "aGk=")
+        val bodies = Bodies()
+        val waiting = bodies.of("awaited")
+        for (i in 0 until 80) bodies.put("unclaimed$i", "")
+        bodies.put("awaited", "aGk=")
         assertEquals("aGk=", waiting.getNow(null))
     }
 }

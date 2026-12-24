@@ -120,6 +120,8 @@ type Backend struct {
 	ReplaceFileHook func(target, replacement string) error
 	// URLSchemes are the registered URL schemes, by scheme: "id name".
 	URLSchemes map[string]string
+	// OriginLocks is what LocksOrigins answers.
+	OriginLocks bool
 	// LoginItem is the command that starts the app at login: "id name arg".
 	LoginItem string
 	// DockMenu is the menu of the Dock icon.
@@ -230,6 +232,9 @@ func goroutineID() uint64 {
 	id, _ := strconv.ParseUint(string(b), 10, 64)
 	return id
 }
+
+// LocksOrigins is of platform.OriginLocker.
+func (b *Backend) LocksOrigins() bool { return b.OriginLocks }
 
 func (b *Backend) Name() string { return "fake" }
 

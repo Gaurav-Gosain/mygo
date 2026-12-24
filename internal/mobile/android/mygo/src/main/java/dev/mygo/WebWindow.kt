@@ -29,13 +29,18 @@ import android.webkit.WebResourceResponse
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.widget.FrameLayout
+import androidx.webkit.ProxyConfig
+import androidx.webkit.ProxyController
 import androidx.webkit.ScriptHandler
 import androidx.webkit.WebMessageCompat
 import androidx.webkit.WebViewCompat
 import androidx.webkit.WebViewFeature
 import java.io.ByteArrayOutputStream
 import java.io.InputStream
+import java.math.BigInteger
+import java.security.SecureRandom
 import java.util.concurrent.CompletableFuture
+import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.LinkedBlockingQueue
 import java.util.concurrent.TimeUnit
@@ -139,12 +144,30 @@ class WebWindow(context: Context, c: CreateWindowCall) : HostWindow(context, c.i
     private var scripts = ArrayList<ScriptHandler>()
     private var defaultUA = ""
     private var suffix = c.userAgentSuffix
+    private val untrusted = c.untrusted
+    private val onlyOrigins = c.onlyOrigins
+    /** The scripts of callAsync without their result yet: each request, by a name no page can guess. */
+    private val calls = ConcurrentHashMap<String, Long>()
+    private val bodies = Bodies()
+    /** The page's first load, until the web view's network is held to onlyOrigins. */
+    private var waitingLoad: (() -> Unit)? = null
+    private var held = onlyOrigins.isEmpty()
+    private val originProxy = c.originProxy
+    private var closed = false
+    /** The web views that take the URL of a page's new window, until they have it. */
+    private val probes = HashSet<WebView>()
+    /** The file input of an untrusted page that waits for the app's answer. */
+    private var asked: AskedFiles? = null
+    private var asks = 0L
     private val ui = Handler(Looper.getMainLooper())
     /** Whether the web view showed a page, which it keeps in a new Activity. */
     var pageShown = false
         private set
 
     init {
+        if (!held && !OriginLock.supported) {
+            throw UnsupportedOperationException("the web view of this phone cannot hold a page to its origins; update Android System WebView")
+        }
         val s = web.settings
         s.javaScriptEnabled = true
         s.domStorageEnabled = true
@@ -185,7 +208,15 @@ class WebWindow(context: Context, c: CreateWindowCall) : HostWindow(context, c.i
                 }
             }
         }
+        if (!held) OriginLock.hold(this, onlyOrigins, originProxy) {
+            held = true
+            val load = waitingLoad
+            waitingLoad = null
+            if (!closed) load?.invoke()
+        }
     }
+
+    private fun whenHeld(load: () -> Unit) = if (held) load() else waitingLoad = load
 
     /** Lays the page out inside the system's bars and above the keyboard. */
     override fun insetsChanged() {
@@ -222,11 +253,9 @@ class WebWindow(context: Context, c: CreateWindowCall) : HostWindow(context, c.i
         }
     }
 
-    fun load(url: String) {
-        web.loadUrl(url)
-    }
+    fun load(url: String) = whenHeld { web.loadUrl(url) }
 
-    fun loadHTML(html: String, base: String) {
+    fun loadHTML(html: String, base: String) = whenHeld {
         web.loadDataWithBaseURL(base.ifEmpty { null }, html, "text/html", "utf-8", null)
     }
 
@@ -236,13 +265,18 @@ class WebWindow(context: Context, c: CreateWindowCall) : HostWindow(context, c.i
     // and none of the names in here. A script that does not compile runs nothing and answers null. Once the body
     // has started the script answers 1 whatever the page made of then and mygoAndroid, so that a compile error,
     // after which Eval runs the code again as statements, is never reported for code that ran.
+    //
+    // The page can call the interface too, from any of its frames: the result comes with a random name in place
+    // of the request's number, which this web view alone knows, so that no page answers another request.
     fun callAsync(req: Long, body: String) {
+        val name = BigInteger(128, random).toString()
+        calls[name] = req
         val js = "(function(p,r){try{p.then(function(v){mygoAndroid.postMessage('\\u0000r'+r+'v'+String(v))}," +
             "function(e){mygoAndroid.postMessage('\\u0000r'+r+'e'+String(e&&e.message||e))})}" +
             "catch(e){try{mygoAndroid.postMessage('\\u0000r'+r+'e'+String(e&&e.message||e))}catch(e){}}return 1})" +
-            "((async function(){\n$body\n})(),$req)"
+            "((async function(){\n$body\n})(),'$name')"
         web.evaluateJavascript(js) { v ->
-            if (v != "1") Go.send(Event.asyncResult(req, "", "SyntaxError: the script does not compile"))
+            if (v != "1" && calls.remove(name) != null) Go.send(Event.asyncResult(req, "", "SyntaxError: the script does not compile"))
         }
     }
 
@@ -260,9 +294,47 @@ class WebWindow(context: Context, c: CreateWindowCall) : HostWindow(context, c.i
     }
 
     override fun close() {
+        closed = true
+        dropAsked()
+        for (p in probes.toList()) endProbe(p)
         web.stopLoading()
         web.removeJavascriptInterface("mygoAndroid")
         web.destroy()
+        if (onlyOrigins.isNotEmpty()) OriginLock.release(this)
+    }
+
+    private fun endProbe(p: WebView) {
+        if (probes.remove(p)) p.destroy()
+    }
+
+    private class AskedFiles(val req: Long, val callback: ValueCallback<Array<Uri>>, val params: WebChromeClient.FileChooserParams)
+
+    /** The app's answer to the file input req, which counts for no input after it. */
+    fun answerFiles(req: Long, open: Boolean) {
+        val a = asked?.takeIf { it.req == req } ?: return
+        asked = null
+        if (!open || !pickFiles(a.callback, a.params)) a.callback.onReceiveValue(null)
+    }
+
+    private fun dropAsked() {
+        val a = asked ?: return
+        asked = null
+        a.callback.onReceiveValue(null)
+    }
+
+    /** Starts the system's picker, which answers callback; false when it did not start. */
+    private fun pickFiles(callback: ValueCallback<Array<Uri>>, params: WebChromeClient.FileChooserParams): Boolean {
+        val a = HostImpl.activity ?: return false
+        fileCallback?.onReceiveValue(null)
+        fileCallback = callback
+        return try {
+            @Suppress("DEPRECATION")
+            a.startActivityForResult(params.createIntent().putExtra(Intent.EXTRA_ALLOW_MULTIPLE, params.mode == WebChromeClient.FileChooserParams.MODE_OPEN_MULTIPLE), CHOOSE_FILE)
+            true
+        } catch (e: Exception) {
+            fileCallback = null
+            false
+        }
     }
 
     private fun reportState() {
@@ -291,14 +363,14 @@ class WebWindow(context: Context, c: CreateWindowCall) : HostWindow(context, c.i
 
     private inner class Bridge {
         @JavascriptInterface
-        fun postMessage(text: String) = posted(text, mainFrame = true, app = true)
+        fun postMessage(text: String) = posted(text, mainFrame = true, app = !untrusted)
     }
 
     private fun posted(text: String, mainFrame: Boolean, app: Boolean) {
         when (val p = Posted.of(text, mainFrame, app)) {
             is Posted.Message -> Go.send(Event.message(id, p.text))
-            is Posted.AsyncResult -> Go.send(Event.asyncResult(p.req, p.result, p.error))
-            is Posted.Body -> Schemes.putBody(p.id, p.base64)
+            is Posted.AsyncResult -> calls.remove(p.name)?.let { Go.send(Event.asyncResult(it, p.result, p.error)) }
+            is Posted.Body -> bodies.put(p.id, p.base64)
             null -> {}
         }
     }
@@ -320,12 +392,13 @@ class WebWindow(context: Context, c: CreateWindowCall) : HostWindow(context, c.i
             }
             if (!r.isForMainFrame) return false
             val reply = Go.ask(Event.willNavigate(id, url.toString(), true, r.hasGesture(), r.isRedirect, false))
-            return reply != null && !WillNavigateReply(reply).allow
+            return reply == null || !WillNavigateReply(reply).allow
         }
 
         // Android's web view starts a page as it commits it: the page's
         // scripts run after, and the core trusts them by the committed URL.
         override fun onPageStarted(view: WebView, url: String, favicon: Bitmap?) {
+            dropAsked()
             Go.send(Event.navigationStarted(id, url))
             Go.send(Event.navigationCommitted(id, url))
             reportState()
@@ -354,7 +427,7 @@ class WebWindow(context: Context, c: CreateWindowCall) : HostWindow(context, c.i
 
         override fun shouldInterceptRequest(view: WebView, r: WebResourceRequest): WebResourceResponse? {
             if (!appHost(r.url)) return null
-            return Schemes.request(id, r)
+            return Schemes.request(id, r, bodies)
         }
     }
 
@@ -374,19 +447,24 @@ class WebWindow(context: Context, c: CreateWindowCall) : HostWindow(context, c.i
 
         override fun onCreateWindow(view: WebView, dialog: Boolean, gesture: Boolean, msg: Message): Boolean {
             // The page's new window: its URL comes with the first load of a
-            // web view made for it, which the app's window then takes.
+            // web view made for it, which the app's window then takes. A
+            // window without a URL, as about:blank, gets no load: its web
+            // view goes after a while.
+            if (untrusted && !gesture) return false
             val probe = WebView(view.context)
+            probes.add(probe)
+            ui.postDelayed({ endProbe(probe) }, PROBE_MILLIS)
             probe.webViewClient = object : WebViewClient() {
                 override fun shouldOverrideUrlLoading(v: WebView, r: WebResourceRequest): Boolean {
                     val url = r.url.toString()
                     val reply = Go.ask(Event.newWindow(id, url, gesture))
-                    if (reply == null || !NewWindowReply(reply).handled) {
-                        if (gesture) try {
+                    if (gesture && reply != null && !NewWindowReply(reply).handled) {
+                        try {
                             (HostImpl.activity ?: context).startActivity(Intent(Intent.ACTION_VIEW, r.url))
                         } catch (_: Exception) {
                         }
                     }
-                    v.destroy()
+                    endProbe(probe)
                     return true
                 }
             }
@@ -438,29 +516,29 @@ class WebWindow(context: Context, c: CreateWindowCall) : HostWindow(context, c.i
         }
 
         override fun onShowFileChooser(view: WebView, callback: ValueCallback<Array<Uri>>, params: FileChooserParams): Boolean {
-            val a = HostImpl.activity ?: return false
-            fileCallback?.onReceiveValue(null)
-            fileCallback = callback
-            return try {
-                @Suppress("DEPRECATION")
-                a.startActivityForResult(params.createIntent().putExtra(Intent.EXTRA_ALLOW_MULTIPLE, params.mode == FileChooserParams.MODE_OPEN_MULTIPLE), CHOOSE_FILE)
-                true
-            } catch (e: Exception) {
-                fileCallback = null
-                false
-            }
+            if (!untrusted) return pickFiles(callback, params)
+            dropAsked()
+            val a = AskedFiles(++asks, callback, params)
+            asked = a
+            Go.send(Event.filesAsked(id, a.req, params.mode == FileChooserParams.MODE_OPEN_MULTIPLE))
+            return true
         }
     }
 
     companion object {
+        private val random = SecureRandom()
         private const val CHOOSE_FILE = 0x6d7b
         private const val ASK_MEDIA = 0x6d7c
+        private const val PROBE_MILLIS = 2000L
         private var fileCallback: ValueCallback<Array<Uri>>? = null
         private var pendingPermission: PermissionRequest? = null
 
         fun activityResult(requestCode: Int, resultCode: Int, data: Intent?) {
             if (requestCode != CHOOSE_FILE) return
-            fileCallback?.onReceiveValue(WebChromeClient.FileChooserParams.parseResult(resultCode, data))
+            // parseResult knows one file only: a picker gives more than one as clipData.
+            val clip = data?.clipData?.takeIf { resultCode == Activity.RESULT_OK && it.itemCount > 0 }
+            val picked = if (clip != null) Array(clip.itemCount) { clip.getItemAt(it).uri } else WebChromeClient.FileChooserParams.parseResult(resultCode, data)
+            fileCallback?.onReceiveValue(picked)
             fileCallback = null
         }
 
@@ -475,12 +553,12 @@ class WebWindow(context: Context, c: CreateWindowCall) : HostWindow(context, c.i
 
 /**
  * What a page posts to mygoAndroid: the runtime's messages, and after a NUL the host's own, an Eval's result
- * ("\u0000r<req>v<value>" or "\u0000r<req>e<error>") and a request's body ("\u0000b<id>:<base64>"). [of] drops
+ * ("\u0000r<name>v<value>" or "\u0000r<name>e<error>") and a request's body ("\u0000b<id>:<base64>"). [of] drops
  * what the frame that posted may not say.
  */
 internal sealed class Posted {
     class Message(val text: String) : Posted()
-    class AsyncResult(val req: Long, val result: String, val error: String) : Posted()
+    class AsyncResult(val name: String, val result: String, val error: String) : Posted()
     class Body(val id: String, val base64: String) : Posted()
 
     companion object {
@@ -491,13 +569,13 @@ internal sealed class Posted {
                 // Evaluated in the main frame, which alone answers.
                 if (!mainFrame) return null
                 val k = text.indexOfAny(charArrayOf('v', 'e'), 2)
-                val req = if (k < 0) null else text.substring(2, k).toLongOrNull()
-                if (req == null) return null
+                val name = if (k < 0) "" else text.substring(2, k)
+                if (name.isEmpty() || !name.all { it in '0'..'9' }) return null
                 val v = text.substring(k + 1)
                 // Only the callback of evaluateJavascript, which the page cannot call, says that a script does not
                 // compile: an error the page reports never starts with SyntaxError, which has Eval run the code again.
-                return if (text[k] == 'v') AsyncResult(req, v, "")
-                else AsyncResult(req, "", if (v.startsWith("SyntaxError")) "Uncaught $v" else v)
+                return if (text[k] == 'v') AsyncResult(name, v, "")
+                else AsyncResult(name, "", if (v.startsWith("SyntaxError")) "Uncaught $v" else v)
             }
             if (text.startsWith("\u0000b") && app) {
                 val k = text.indexOf(':', 2)
@@ -505,6 +583,71 @@ internal sealed class Posted {
             }
             return null
         }
+    }
+}
+
+/**
+ * Holds the network of the app's web views to the origins of the windows
+ * with onlyOrigins, while there are any: every other connection goes to their
+ * proxy, or to one that isn't there. Android has one proxy setting for all web
+ * views, so windows that do not name the same proxy get none. WebRTC goes
+ * around it (PageOptions.OnlyOrigins).
+ */
+private object OriginLock {
+    private class Lock(val origins: List<String>, val proxy: String)
+
+    private val held = LinkedHashMap<WebWindow, Lock>()
+
+    // Port 1 takes a privileged program to listen on.
+    private const val NOBODY = "127.0.0.1:1"
+
+    val supported get() = WebViewFeature.isFeatureSupported(WebViewFeature.PROXY_OVERRIDE)
+
+    fun hold(w: WebWindow, origins: List<String>, proxy: String, ready: () -> Unit) {
+        held[w] = Lock(origins, proxy)
+        apply(ready)
+    }
+
+    fun release(w: WebWindow) {
+        if (held.remove(w) != null) apply {}
+    }
+
+    private fun apply(ready: () -> Unit) {
+        if (held.isEmpty()) {
+            ProxyController.getInstance().clearProxyOverride({ it.run() }, ready)
+            return
+        }
+        val proxy = held.values.map { it.proxy }.distinct().singleOrNull().orEmpty().ifEmpty { NOBODY }
+        // The implicit rules, which let localhost past the proxy, go before the origins: the last rule that
+        // matches decides.
+        val config = ProxyConfig.Builder().addProxyRule(proxy).removeImplicitRules()
+        for (o in held.values.flatMap { it.origins }.distinct()) config.addBypassRule(o.substringAfter("://"))
+        ProxyController.getInstance().setProxyOverride(config.build(), { it.run() }, ready)
+    }
+}
+
+/**
+ * The bodies of one web view's requests to the app's schemes, put aside until the requests come. Another web
+ * view's page cannot take them, nor put its own in their place.
+ */
+internal class Bodies {
+    private val bodies = ConcurrentHashMap<String, CompletableFuture<String>>()
+
+    /** The body a page puts aside under id, which a web message listener can bring after the request it is for. */
+    fun of(id: String): CompletableFuture<String> = bodies.computeIfAbsent(id) { CompletableFuture() }
+
+    fun put(id: String, base64: String) {
+        if (bodies.size > 64) bodies.values.removeIf { it.isDone } // bodies of requests that never came
+        of(id).complete(base64)
+    }
+
+    /** Waits for the body, for a minute, and forgets it: null for one that never came. */
+    fun take(id: String): ByteArray? = try {
+        android.util.Base64.decode(of(id).get(60, TimeUnit.SECONDS), android.util.Base64.NO_WRAP)
+    } catch (_: Exception) {
+        null
+    } finally {
+        bodies.remove(id)
     }
 }
 
@@ -518,7 +661,6 @@ internal sealed class Posted {
 object Schemes {
     private val next = AtomicLong()
     private val pending = java.util.concurrent.ConcurrentHashMap<Long, Pending>()
-    private val bodies = java.util.concurrent.ConcurrentHashMap<String, CompletableFuture<String>>()
     private const val BODY_HEADER = "X-MyGo-Body"
 
     /** Whether scheme://host is a page of the app's schemes, served at https://<scheme>.localhost and its hosts. */
@@ -532,14 +674,6 @@ object Schemes {
     fun origins(schemes: Set<String>): Set<String> =
         schemes.filter { Regex("[a-z0-9]([a-z0-9-]*[a-z0-9])?(\\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)*").matches(it) }
             .flatMapTo(HashSet()) { listOf("https://$it.localhost", "https://*.$it.localhost") }
-
-    /** The body a page puts aside under id, which a web message listener can bring after the request it is for. */
-    fun bodyOf(id: String): CompletableFuture<String> = bodies.computeIfAbsent(id) { CompletableFuture() }
-
-    fun putBody(id: String, base64: String) {
-        if (bodies.size > 64) bodies.values.removeIf { it.isDone } // bodies of requests that never came
-        bodyOf(id).complete(base64)
-    }
 
     /**
      * Puts the bodies of fetch's and XMLHttpRequest's requests to the app's
@@ -593,7 +727,7 @@ object Schemes {
         val body = BodyStream()
     }
 
-    fun request(window: Long, r: WebResourceRequest): WebResourceResponse {
+    fun request(window: Long, r: WebResourceRequest, bodies: Bodies): WebResourceResponse {
         val req = next.incrementAndGet()
         val p = Pending()
         pending[req] = p
@@ -601,13 +735,7 @@ object Schemes {
         var body: ByteArray? = null
         for ((k, v) in r.requestHeaders) {
             if (k.equals(BODY_HEADER, true)) {
-                body = try {
-                    android.util.Base64.decode(bodyOf(v).get(60, TimeUnit.SECONDS), android.util.Base64.NO_WRAP)
-                } catch (_: Exception) {
-                    null
-                } finally {
-                    bodies.remove(v)
-                }
+                body = bodies.take(v)
                 continue
             }
             header.add(k)

@@ -82,7 +82,7 @@ func (b *Backend) siteData(store platform.DataStore, call func(req, store int) m
 		done(wire.SiteDataDoneEvent{}, err)
 		return
 	}
-	req := b.request(func(r wire.Reader) {
+	req := b.request(wire.EventSiteDataDone, func(r wire.Reader) {
 		var e wire.SiteDataDoneEvent
 		e.Decode(&r)
 		err := errorOf(e.Error)

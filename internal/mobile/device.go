@@ -18,7 +18,7 @@ func (b *Backend) SetSystemBars(style string, hidden bool) {
 func (b *Backend) SetOrientations(mask uint32) { b.call(&wire.SetOrientations{Mask: int(mask)}, nil) }
 
 func (b *Backend) Share(s platform.ShareRequest, done func(error)) {
-	req := b.request(func(r wire.Reader) {
+	req := b.request(wire.EventShareResult, func(r wire.Reader) {
 		var e wire.ShareResultEvent
 		e.Decode(&r)
 		done(errorOf(e.Error))
@@ -27,7 +27,7 @@ func (b *Backend) Share(s platform.ShareRequest, done func(error)) {
 }
 
 func (b *Backend) SaveFile(path, name string, done func(string, error)) {
-	req := b.request(func(r wire.Reader) {
+	req := b.request(wire.EventFilesResult, func(r wire.Reader) {
 		var e wire.FilesResultEvent
 		e.Decode(&r)
 		saved := ""
@@ -61,7 +61,7 @@ func (b *Backend) SetBarItems(pw platform.Window, items []platform.BarItem) {
 }
 
 func (b *Backend) PluginCall(plugin, method string, args []byte, done func([]byte, error)) {
-	req := b.request(func(r wire.Reader) {
+	req := b.request(wire.EventPluginResult, func(r wire.Reader) {
 		var e wire.PluginResultEvent
 		e.Decode(&r)
 		if e.Error != "" || e.Code != "" {

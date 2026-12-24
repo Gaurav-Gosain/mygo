@@ -568,6 +568,7 @@ object HostImpl : HostCalls {
         }
         w.callAsync(c.req, c.body)
     }
+    override fun answerFiles(c: AnswerFilesCall) { web(c.id)?.answerFiles(c.req, c.open) }
     override fun setZoom(c: SetZoomCall) { web(c.id)?.web?.settings?.textZoom = (c.factor * 100).toInt() }
     override fun setUserAgent(c: SetUserAgentCall) { web(c.id)?.setUserAgent(c.userAgent) }
     override fun setUserScripts(c: SetUserScriptsCall) { web(c.id)?.setScripts(c.scripts, c.scriptFlags) }

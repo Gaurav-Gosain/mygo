@@ -103,7 +103,7 @@ func newSiteHost(t *testing.T) (*Backend, *siteHost) {
 			fields = []any{r.Int(), r.Int(), r.Int()}
 		case wire.CallCreateWindow:
 			fields = []any{r.Int(), r.Bool(), r.Bool(), r.Int(), r.Bool(), r.Strings(), r.Strings(), r.Strings(), r.String(), r.String(),
-				r.Bool(), r.Bool(), r.Bool(), r.Bool(), r.Bool(), r.Bool(), r.Int(), r.String(), r.String(), r.Int()}
+				r.Bool(), r.Bool(), r.Bool(), r.Bool(), r.Bool(), r.Bool(), r.Int(), r.String(), r.String(), r.Int(), r.Bool(), r.Strings(), r.String()}
 		default:
 			return nil
 		}
@@ -242,7 +242,7 @@ func TestSessionStore(t *testing.T) {
 			t.Error(err)
 		}
 	})
-	if f := h.call(t, wire.CallCreateWindow); f[len(f)-1] != 1 {
+	if f := h.call(t, wire.CallCreateWindow); f[len(f)-4] != 1 {
 		t.Errorf("CreateWindow's store = %v, want 1", f[len(f)-1])
 	}
 	got := make(chan listResult, 1)

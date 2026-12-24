@@ -60,7 +60,7 @@ type Backend struct {
 	// Main thread only.
 	windows map[int]*window
 	nextID  int
-	reqs    map[int]func(wire.Reader)
+	reqs    map[int]waiting
 	nextReq int
 	schemes map[int]*schemeRequest
 	tabs    map[int]*tabBar
@@ -89,6 +89,12 @@ type Backend struct {
 	nextSecretReq int
 }
 
+// waiting is a request without its answer yet: an event op, and no other.
+type waiting struct {
+	op uint64
+	fn func(r wire.Reader)
+}
+
 type event struct {
 	msg  []byte
 	done chan []byte // nil for an event the host does not wait for
@@ -103,7 +109,7 @@ func New() *Backend {
 		Backend: unsupported.New(),
 		notify:  make(chan struct{}, 1),
 		windows: map[int]*window{},
-		reqs:    map[int]func(wire.Reader){},
+		reqs:    map[int]waiting{},
 		schemes: map[int]*schemeRequest{},
 		tabs:    map[int]*tabBar{},
 		notes:   map[string]bool{},
@@ -350,21 +356,27 @@ func deliver(msg []byte, onUI bool) []byte {
 	return <-done
 }
 
-// request numbers an asynchronous answer, which an event brings with the
+// request numbers an asynchronous answer, which an event op brings with the
 // number: fn decodes the rest of it. Main thread only.
-func (b *Backend) request(fn func(r wire.Reader)) int {
+func (b *Backend) request(op uint64, fn func(r wire.Reader)) int {
 	b.nextReq++
-	b.reqs[b.nextReq] = fn
+	b.reqs[b.nextReq] = waiting{op, fn}
 	return b.nextReq
 }
 
-// answer runs the function waiting for the answer req of an event.
-func (b *Backend) answer(req int, r wire.Reader) {
-	if fn := b.reqs[req]; fn != nil {
+// answer runs the function waiting for the answer req of the event op. An
+// event of another kind answers nothing: the result of a page's script is no
+// answer to a call of a plugin's or to a dialog.
+func (b *Backend) answer(op uint64, req int, r wire.Reader) {
+	if q, ok := b.reqs[req]; ok && q.op == op {
 		delete(b.reqs, req)
-		fn(r)
+		q.fn(r)
 	}
 }
+
+// LocksOrigins reports whether the host holds a page to its
+// PageOptions.OnlyOrigins.
+func (b *Backend) LocksOrigins() bool { return mapsSchemes }
 
 func (b *Backend) NewWindow(opts *platform.WindowOptions, h platform.WindowHandler) (platform.Window, error) {
 	return b.newWindow(opts, h)
@@ -388,7 +400,7 @@ func (b *Backend) PopupMenu(m *platform.Menu, pw platform.Window, pos *platform.
 		x, y = float64(pos.X), float64(pos.Y)
 	}
 	picked, done := 0, false
-	req := b.request(func(r wire.Reader) {
+	req := b.request(wire.EventMenuPicked, func(r wire.Reader) {
 		var e wire.MenuPickedEvent
 		e.Decode(&r)
 		picked, done = e.Item, true
@@ -444,7 +456,7 @@ func (b *Backend) WebViewAvailable() bool                { return true }
 func (b *Backend) ReplaceFile(target, repl string) error { return os.Rename(repl, target) }
 
 func (b *Backend) ShowNotification(n *platform.Notification, done func(error)) {
-	req := b.request(func(r wire.Reader) {
+	req := b.request(wire.EventNotifyDone, func(r wire.Reader) {
 		var e wire.NotifyDoneEvent
 		e.Decode(&r)
 		done(errorOf(e.Error))

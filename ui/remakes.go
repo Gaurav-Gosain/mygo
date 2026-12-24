@@ -257,10 +257,10 @@ func dynamicSite(pcs []uintptr) (at string, found bool) {
 	first := ""
 	for {
 		f, more := frames.Next()
-		if f.PC != 0 && !strings.Contains(f.Function, "internal/reactive.") && (!strings.Contains(f.Function, "mygo/ui.") || strings.HasSuffix(f.File, "_test.go")) {
+		if f.PC != 0 && !strings.Contains(f.Function, "internal/reactive.") && (!strings.Contains(f.Function, "mygo/v2/ui.") || strings.HasSuffix(f.File, "_test.go")) {
 			return fmt.Sprintf("%s:%d", f.File, f.Line), true
 		}
-		if first == "" && f.PC != 0 && !strings.Contains(f.Function, "mygo/ui.Dynamic") && !strings.Contains(f.Function, "mygo/ui.newDynamic") {
+		if first == "" && f.PC != 0 && !strings.Contains(f.Function, "mygo/v2/ui.Dynamic") && !strings.Contains(f.Function, "mygo/v2/ui.newDynamic") {
 			first = fmt.Sprintf("%s:%d", f.File, f.Line)
 		}
 		if !more {

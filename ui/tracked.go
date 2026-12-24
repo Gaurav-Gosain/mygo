@@ -59,9 +59,9 @@ func readByApp() bool {
 	for {
 		f, more := frames.Next()
 		if getter {
-			return !strings.Contains(f.Function, "mygo/ui.") || strings.HasSuffix(f.File, "_test.go")
+			return !strings.Contains(f.Function, "mygo/v2/ui.") || strings.HasSuffix(f.File, "_test.go")
 		}
-		getter = strings.Contains(f.Function, "mygo/ui.(*Context).")
+		getter = strings.Contains(f.Function, "mygo/v2/ui.(*Context).")
 		if !more {
 			return false
 		}

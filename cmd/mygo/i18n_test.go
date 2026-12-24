@@ -230,7 +230,7 @@ func TestI18nApp(t *testing.T) {
 	checkout, _ := filepath.Abs(filepath.Join("..", ".."))
 	sum, _ := os.ReadFile(filepath.Join(checkout, "go.sum"))
 	writeFiles(t, dir, map[string]string{
-		"go.mod":          "module demo-app\n\ngo " + goVersion() + "\n\nrequire github.com/Gaurav-Gosain/mygo/v2 v0.0.0\n\nreplace github.com/Gaurav-Gosain/mygo/v2 => " + checkout + "\n",
+		"go.mod":          "module demo-app\n\ngo " + goVersion() + "\n\nrequire github.com/Gaurav-Gosain/mygo/v2 v2.0.0\n\nreplace github.com/Gaurav-Gosain/mygo/v2 => " + checkout + "\n",
 		"go.sum":          string(sum),
 		jsonConfig:        `{"i18n": {}}`,
 		"locales/en.json": `{"files": "{n, plural, one {# file} other {# files}}"}`,

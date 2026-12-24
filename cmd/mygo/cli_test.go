@@ -318,7 +318,7 @@ func TestNativeTemplate(t *testing.T) {
 	}
 	checkout, _ := filepath.Abs(filepath.Join("..", ".."))
 	sum, _ := os.ReadFile(filepath.Join(checkout, "go.sum"))
-	gomod := "module demo-app\n\ngo " + goVersion() + "\n\nrequire github.com/Gaurav-Gosain/mygo/v2 v0.0.0\n\nreplace github.com/Gaurav-Gosain/mygo/v2 => " + checkout + "\n"
+	gomod := "module demo-app\n\ngo " + goVersion() + "\n\nrequire github.com/Gaurav-Gosain/mygo/v2 v2.0.0\n\nreplace github.com/Gaurav-Gosain/mygo/v2 => " + checkout + "\n"
 	if os.WriteFile(filepath.Join(dir, "go.mod"), []byte(gomod), 0o644) != nil || os.WriteFile(filepath.Join(dir, "go.sum"), sum, 0o644) != nil {
 		t.Fatal("cannot write the module")
 	}

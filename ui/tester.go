@@ -345,7 +345,7 @@ func untrackedAt() string {
 	frames := runtime.CallersFrames(pcs[:n])
 	for {
 		f, more := frames.Next()
-		if !strings.Contains(f.Function, "internal/reactive.") && (!strings.Contains(f.Function, "mygo/ui.") || strings.HasSuffix(f.File, "_test.go")) {
+		if !strings.Contains(f.Function, "internal/reactive.") && (!strings.Contains(f.Function, "mygo/v2/ui.") || strings.HasSuffix(f.File, "_test.go")) {
 			return fmt.Sprintf("%s:%d", f.File, f.Line)
 		}
 		if !more {

@@ -209,7 +209,7 @@ func writeProject(dir, tmpl string, data templateData, local string, tool bool) 
 		if err != nil {
 			return err
 		}
-		gomod += fmt.Sprintf("\ntool %s\n\nrequire github.com/Gaurav-Gosain/mygo/v2 v0.0.0\n\nreplace github.com/Gaurav-Gosain/mygo/v2 => %s\n", cliTool, abs)
+		gomod += fmt.Sprintf("\ntool %s\n\nrequire github.com/Gaurav-Gosain/mygo/v2 v2.0.0\n\nreplace github.com/Gaurav-Gosain/mygo/v2 => %s\n", cliTool, abs)
 	}
 	if err := os.WriteFile(filepath.Join(dir, "go.mod"), []byte(gomod), 0o644); err != nil {
 		return err

@@ -43,7 +43,7 @@ func main() {
 			}
 			switch {
 			case strings.HasSuffix(path, ".go"):
-				if !bytes.Contains(src, []byte("mygo/ui")) && !bytes.Contains(src, []byte("mygo/style")) && !bytes.HasPrefix(src, []byte("package ui")) && !bytes.Contains(src, []byte("\npackage ui\n")) {
+				if !bytes.Contains(src, []byte("mygo/v2/ui")) && !bytes.Contains(src, []byte("mygo/v2/style")) && !bytes.HasPrefix(src, []byte("package ui")) && !bytes.Contains(src, []byte("\npackage ui\n")) {
 					return nil
 				}
 				out, changed, err = uimigrate.Attrs(path, src)

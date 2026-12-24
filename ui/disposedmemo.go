@@ -60,7 +60,7 @@ func funcSite(f any) (at string, app bool) {
 // app's rather than internal/reactive's or package ui's (but in its
 // tests), as untrackedAt tells.
 func appFunc(name, file string) bool {
-	return !strings.Contains(name, "internal/reactive.") && (!strings.Contains(name, "mygo/ui.") || strings.HasSuffix(file, "_test.go"))
+	return !strings.Contains(name, "internal/reactive.") && (!strings.Contains(name, "mygo/v2/ui.") || strings.HasSuffix(file, "_test.go"))
 }
 
 // disposedMemos are the reports of disposed memos while Testers ran,

@@ -19,6 +19,7 @@ import (
 // moved.
 const (
 	handleReach    = 22
+	farOff         = 1e5
 	caretHandleFor = 4 * time.Second
 )
 
@@ -80,6 +81,12 @@ func (f *fingers) textClient() platform.TextInputClient {
 	if ed == nil {
 		return nil
 	}
+	if a, ok := ed.(*clientEditor); ok {
+		// Read-only, input methods leave it, while fingers select in it.
+		touch := *a
+		touch.touch = true
+		return contentClient{&touch}
+	}
 	if a, ok := ed.inputState().Client.(*clientEditor); ok {
 		return contentClient{a}
 	}
@@ -107,16 +114,22 @@ func (f *fingers) handles() (c platform.TextInputClient, start, end platform.Rec
 		return nil, start, end, sel, false
 	}
 	sel = c.Selection().Range
-	var got bool
-	if start, _, got = c.BoundsForRange(platform.TextRange{Start: sel.Start, End: sel.Start}); !got {
+	r := e.absRect(t.id)
+	start, _, gotStart := c.BoundsForRange(platform.TextRange{Start: sel.Start, End: sel.Start})
+	end, _, gotEnd := c.BoundsForRange(platform.TextRange{Start: sel.End, End: sel.End})
+	if !gotStart && !gotEnd && t.held == handleNone {
 		return nil, start, end, sel, false
 	}
-	if end, _, got = c.BoundsForRange(platform.TextRange{Start: sel.End, End: sel.End}); !got {
-		return nil, start, end, sel, false
+	// A client that scrolls itself has no place for an end out of view:
+	// it stands far above or below, for the other to stay and to drag.
+	if !gotStart {
+		start = platform.RectF{X: float64(r.X), Y: float64(r.Y) - farOff}
+	}
+	if !gotEnd {
+		end = platform.RectF{X: float64(r.X), Y: float64(r.Y+r.H) + farOff}
 	}
 	// Hidden as what holds the text scrolled it away.
-	r := e.absRect(t.id)
-	if end.Y+end.H < float64(r.Y)-1 || start.Y > float64(r.Y+r.H)+1 {
+	if t.held == handleNone && (end.Y+end.H < float64(r.Y)-1 || start.Y > float64(r.Y+r.H)+1) {
 		return nil, start, end, sel, false
 	}
 	return c, start, end, sel, true
@@ -268,7 +281,7 @@ func (f *fingers) showEditMenu() {
 	}
 	var x, y float64
 	if _, a, b, _, ok := f.handles(); ok {
-		x, y = (a.X+b.X)/2, a.Y
+		x, y = (a.X+b.X)/2, max(a.Y, float64(e.absRect(e.focused).Y))
 	} else {
 		r := e.absRect(e.focused)
 		x, y = float64(r.X+r.W/2), float64(r.Y)

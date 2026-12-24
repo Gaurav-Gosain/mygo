@@ -100,6 +100,9 @@ type clientEditor struct {
 	id  nodeID
 	gen uint32
 	c   TextInputClient
+	// touch is the client as fingers have it (touch_text.go): they select
+	// in a read-only text too.
+	touch bool
 }
 
 // client returns the client while its element has the focus, and input
@@ -108,7 +111,7 @@ func (a *clientEditor) client() TextInputClient {
 	if !a.focused() {
 		return nil
 	}
-	if o, ok := a.c.(TextInputOptions); ok && o.ReadOnly() {
+	if o, ok := a.c.(TextInputOptions); ok && !a.touch && o.ReadOnly() {
 		return nil
 	}
 	return a.c

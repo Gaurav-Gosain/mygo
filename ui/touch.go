@@ -145,6 +145,17 @@ func (el Element) DragAxis(d style.Axis) Element {
 	return el
 }
 
+// FingerPans says the element's OnPointer selects as a mouse does, as a
+// text's: on a touch screen a finger moving on it scrolls, and one held
+// still chooses a word where the element has a TextInputClient. Taps still
+// reach OnPointer. Call it after OnPointer.
+func (el Element) FingerPans() Element {
+	if id := el.node(); id != 0 {
+		el.c.e.x(id).fingerPans = true
+	}
+	return el
+}
+
 // OnLongPress runs fn when a finger holds the element still for half a
 // second, on a touch screen, or as long as the system's long press takes
 // where the user sets it (Android's): the press then clicks nothing as it
@@ -304,6 +315,9 @@ type touchPan struct {
 	// target is what the finger pans, and axes the way it locked to.
 	target nodeID
 	axes   panAxes
+	// straight is the way the finger set out along, of what scrolls itself
+	// both ways (OnScroll): it keeps to it. 0 for one that went across both.
+	straight panAxes
 	// holds is the element waiting for a long press.
 	holds nodeID
 	// edge says it swipes back from the screen's edge, and edgeRTL
@@ -573,6 +587,10 @@ func (f *fingers) pointer(ev *platform.SurfaceEvent) bool {
 				f.cancelPress()
 			}
 			t.target, t.axes = f.panTarget(t.x0, t.y0, axis)
+			t.straight = 0
+			if small, big := min(abs32(dx), abs32(dy)), max(abs32(dx), abs32(dy)); small < big/2 {
+				t.straight = axis
+			}
 			f.dismissKeyboardOnPan(t.x0, t.y0)
 			// From where it went down, past the slop: the content does
 			// not jump.
@@ -581,6 +599,7 @@ func (f *fingers) pointer(ev *platform.SurfaceEvent) bool {
 		dx, dy := t.lx-x, t.ly-y
 		t.lx, t.ly = x, y
 		t.sample(f.now(), ev.TouchTime, x, y)
+		dx, dy = t.keepStraight(dx, dy)
 		f.pan(t.target, t.axes, t.x0, t.y0, dx, dy, false)
 		return true
 	case platform.PointerUp, platform.PointerCancel:
@@ -643,6 +662,7 @@ func (f *fingers) pointer(ev *platform.SurfaceEvent) bool {
 		if was.axes&panY == 0 {
 			vy = 0
 		}
+		vx, vy = was.keepStraight(vx, vy)
 		if o := f.overOf(was.target); o != nil && o.raw != ([2]float32{}) {
 			if tx := e.ext[was.target]; tx != nil && tx.touch != nil && tx.touch.refreshing != nil &&
 				-o.over[1] >= refreshDistance() && !tx.touch.refreshing.Peek() {
@@ -789,6 +809,9 @@ func (f *fingers) overScroller(x, y float32) bool {
 		if v, h := f.scrollsAlong(id); v || h {
 			return true
 		}
+		if xe := e.ext[id]; xe != nil && xe.fingerPans && xe.onScroll != nil {
+			return true
+		}
 	}
 	return false
 }
@@ -850,6 +873,17 @@ func (t *touchPan) sample(now time.Time, hostTime float64, x, y float32) {
 	copy(t.samples[1:], t.samples[:len(t.samples)-1])
 	t.samples[0] = touchSample{now, x, y}
 	t.n = min(t.n+1, len(t.samples))
+}
+
+// keepStraight leaves what goes along the way the finger set out.
+func (t *touchPan) keepStraight(dx, dy float32) (float32, float32) {
+	switch t.straight {
+	case panX:
+		return dx, 0
+	case panY:
+		return 0, dy
+	}
+	return dx, dy
 }
 
 // lift adds where the finger lifted, as sample does, for velocity: but
@@ -1137,9 +1171,11 @@ func (f *fingers) pan(target nodeID, axes panAxes, x, y, dx, dy float32, momentu
 		return false // disabled since the pan began
 	}
 	for id := e.aroundDisabled(e.deepHit(Point{x, y})); id != 0 && id != target; id = e.n(id).parent {
-		if xe := e.ext[id]; xe != nil && xe.onScroll != nil && xe.virt == nil {
+		if xe := e.ext[id]; xe != nil && xe.onScroll != nil && (xe.virt == nil || xe.appScroll) {
 			took := false
 			fn := xe.onScroll
+			// What an OnScroll of the app hears, as of a touchpad.
+			e.wheel = ScrollEvent{X: x, Y: y, DX: dx, DY: dy, Precise: true, Momentum: momentum}
 			e.handle(func() { took = fn(dx, dy) })
 			if took {
 				return true

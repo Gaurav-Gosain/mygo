@@ -93,7 +93,7 @@ func (ed *editor) mount(c *ui.Context, st *State, buf *Buffer, opts func() optio
 		}
 		root.AccessChildren(ed.accessLinesFn)
 	}
-	root.OnKey(ed.onKey).OnPointer(ed.onPointer).OnScroll(func(ev ui.ScrollEvent) bool { return ed.onScroll(ev.Distance()) }).
+	root.OnKey(ed.onKey).OnPointer(ed.onPointer).FingerPans().OnScroll(func(ev ui.ScrollEvent) bool { return ed.onScroll(ev.Distance()) }).
 		OnHover(ed.onHover).OnFocus(ed.onFocus).ContextMenu(ed.menu).Draw(ed.paintBackground)
 	ed.root = root
 	root.Children(func() {

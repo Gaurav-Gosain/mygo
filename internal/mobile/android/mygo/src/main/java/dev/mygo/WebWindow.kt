@@ -727,7 +727,7 @@ object Schemes {
         val body = BodyStream()
     }
 
-    fun request(window: Long, r: WebResourceRequest, bodies: Bodies): WebResourceResponse {
+    internal fun request(window: Long, r: WebResourceRequest, bodies: Bodies): WebResourceResponse {
         val req = next.incrementAndGet()
         val p = Pending()
         pending[req] = p

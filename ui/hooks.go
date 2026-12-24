@@ -94,6 +94,12 @@ type TextInputState struct {
 // method composes (Element.TextClient).
 type compositionRefuser interface{ RefusesComposition() bool }
 
+// keyboardChooser is a TextClient that says whether on-screen keyboards
+// correct and capitalize what is typed into it (Element.TextClient).
+type keyboardChooser interface {
+	Keyboard() (autocorrect, capitalize bool)
+}
+
 // textClient makes a TextClient the element's text editor.
 type textClient struct{ tc TextClient }
 
@@ -117,8 +123,17 @@ func (c textClient) pointerOver(x, y float32) style.CursorShape {
 }
 func (c textClient) inputState() platform.TextInputState {
 	s := c.tc.TextInputState()
-	return platform.TextInputState{Active: true, Caret: rectF(s.Caret), Text: s.Text, Start: s.Start, End: s.End,
-		Traits: platform.TextTraits{Multiline: s.Multiline}}
+	traits := platform.TextTraits{Multiline: s.Multiline}
+	if k, ok := c.tc.(keyboardChooser); ok {
+		autocorrect, capitalize := k.Keyboard()
+		if !autocorrect {
+			traits.Autocorrect = platform.AutocorrectOff
+		}
+		if !capitalize {
+			traits.Capitalize = platform.CapitalizeNone
+		}
+	}
+	return platform.TextInputState{Active: true, Caret: rectF(s.Caret), Text: s.Text, Start: s.Start, End: s.End, Traits: traits}
 }
 
 // TextClient makes the element an editor that input methods type into,
@@ -139,6 +154,9 @@ func (c textClient) inputState() platform.TextInputState {
 // composes in it, and when it refuses, as a terminal the dead key of a
 // key it sent as Alt, Compose is not called and the input method gives
 // the composition up (macOS) rather than compose the next key with it.
+// A method Keyboard() (autocorrect, capitalize bool) tells phones whether
+// their keyboard corrects and capitalizes what is typed, as a terminal
+// wants neither; without it the keyboard does as it does by default.
 // A method PrimarySelectionText() string supplies the selected text for the
 // system PRIMARY selection, where available.
 func (el Element) TextClient(tc TextClient) Element {

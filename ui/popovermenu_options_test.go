@@ -499,3 +499,35 @@ func TestMenuSeparatorStyle(t *testing.T) {
 		t.Errorf("the menu button's separator is %v, want %v wide", b, plain.W-24)
 	}
 }
+
+// TestMenuUnderAFinger: a menu that a finger opens highlights no item until
+// one is touched, and Menu.HighlightStyle takes the place of the theme's
+// highlight.
+func TestMenuUnderAFinger(t *testing.T) {
+	var lit []bool
+	red := style.RGB(200, 10, 10)
+	tt := NewTester(func() {
+		Box().Style(style.Width(200), style.Height(40)).Label("Area").PopoverMenuButton(func(m *Menu) {
+			m.HighlightStyle(style.Background(red))
+			m.Item("Open").OnHighlight(func(on bool) { lit = append(lit, on) })
+			m.Item("Close")
+		})
+	}, 400, 400)
+	tt.FingerDown(Point{X: 20, Y: 20})
+	tt.FingerUp(Point{X: 20, Y: 20})
+	row, ok := tt.AccessByRole(RoleMenuItem, "Open")
+	if !ok {
+		t.Fatalf("a tap did not open the menu: %q", tt.Texts())
+	}
+	if len(lit) != 0 {
+		t.Errorf("a tap highlighted the first item: %v", lit)
+	}
+	tt.Key(0, KeyDown)
+	if len(lit) != 1 || !lit[0] {
+		t.Fatalf("the down key told %v, not one highlight", lit)
+	}
+	r, g, b, _ := tt.Image().At(int(row.Bounds.X+row.Bounds.W-14), int(row.Bounds.Y+row.Bounds.H/2)).RGBA()
+	if r>>8 != 200 || g>>8 != 10 || b>>8 != 10 {
+		t.Errorf("the highlight is %d %d %d, not the menu's own", r>>8, g>>8, b>>8)
+	}
+}

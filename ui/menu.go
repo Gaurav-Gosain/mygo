@@ -56,6 +56,10 @@ type Menu struct {
 	itemStyled bool
 	sepStyle   style.Attr
 	sepStyled  bool
+	// hiStyle is the look of the highlighted item in place of the theme's
+	// (HighlightStyle), when hiStyled.
+	hiStyle  style.Attr
+	hiStyled bool
 	// e and owner are the window and the element the menu opened on, for
 	// EditItems.
 	e     *engine
@@ -97,7 +101,7 @@ func (m *Menu) Separator() { m.add("", platform.MenuItemSeparator) }
 // fills.
 func (m *Menu) Submenu(label string, build func(m *Menu)) *MenuItem {
 	it := m.add(label, platform.MenuItemSubmenu)
-	it.sub = &Menu{e: m.e, owner: m.owner, style: m.style, styled: m.styled, itemStyle: m.itemStyle, itemStyled: m.itemStyled, sepStyle: m.sepStyle, sepStyled: m.sepStyled}
+	it.sub = &Menu{e: m.e, owner: m.owner, style: m.style, styled: m.styled, itemStyle: m.itemStyle, itemStyled: m.itemStyled, sepStyle: m.sepStyle, sepStyled: m.sepStyled, hiStyle: m.hiStyle, hiStyled: m.hiStyled}
 	build(it.sub)
 	return it
 }
@@ -179,6 +183,18 @@ func (m *Menu) ItemStyle(attrs ...style.Attr) *Menu {
 //	m.SeparatorStyle(s.Margin(4, 8))
 func (m *Menu) SeparatorStyle(attrs ...style.Attr) *Menu {
 	m.sepStyle, m.sepStyled = style.Of(m.sepStyle, style.Of(attrs...)), true
+	return m
+}
+
+// HighlightStyle styles the highlighted item of the menu as drawn in the
+// window, in place of the theme's Accent and AccentText, and that of its
+// submenus made after it: a quiet gray under a finger. An item keeps the
+// text colors it has at rest, so choose a background they are legible on.
+// The system's menus take no style from it.
+//
+//	m.HighlightStyle(s.Background(gray))
+func (m *Menu) HighlightStyle(attrs ...style.Attr) *Menu {
+	m.hiStyle, m.hiStyled = style.Of(m.hiStyle, style.Of(attrs...)), true
 	return m
 }
 
@@ -614,7 +630,8 @@ func (el Element) menuTriggerWith(build func(m *Menu), drawn, button bool, open 
 	// press toggle it. A finger taps it instead, as Android's views click
 	// as it lifts within the slop: one that goes on to swipe pans what
 	// scrolls around it and opens nothing.
-	el.OnClick(func() { t.toggle(true) })
+	// Nothing is highlighted under a finger, which has no pointer to show.
+	el.OnClick(func() { t.toggle(!e.byFinger) })
 	x := e.x(id)
 	prev := x.onPointer
 	x.fingerPans = prev == nil || x.fingerPans
@@ -1027,6 +1044,7 @@ func (dm *drawnMenu) update(m *Menu) {
 	// styles and its width.
 	m.maxWidth, m.maxSet, m.style, m.styled = old.maxWidth, old.maxSet, old.style, old.styled
 	m.itemStyle, m.itemStyled, m.sepStyle, m.sepStyled = old.itemStyle, old.itemStyled, old.sepStyle, old.sepStyled
+	m.hiStyle, m.hiStyled = old.hiStyle, old.hiStyled
 	k := 0
 	if marks, icons := menuRoom(m); marks == dm.marks && icons == dm.icons {
 		for k < len(old.items) && k < len(m.items) && sameMenuItem(old.items[k], m.items[k]) {
@@ -1206,6 +1224,9 @@ func (dm *drawnMenu) rowIn(i int, it *MenuItem) nodeID {
 			// Reached by the keys where menusReachUnavailable.
 			return style.Of(style.Background(style.Palette.SurfaceHover), style.TextColor(style.Palette.TextMuted))
 		}
+		if sel.Is(i) && dm.m.hiStyled {
+			return style.Of(own, dm.m.hiStyle)
+		}
 		if sel.Is(i) {
 			// Red where it is legible on the highlight, else the
 			// highlight's text color, as red on the default blue is not.
@@ -1221,7 +1242,7 @@ func (dm *drawnMenu) rowIn(i int, it *MenuItem) nodeID {
 		// keys and the submenu's arrow muted, as they are on the other
 		// rows; on a saturated one TextMuted all but disappears, and
 		// they take the highlight's text.
-		if t := c.Theme(); sel.Is(i) && !it.disabled && !mutedLegibleOn(t.TextMuted, t.Accent, t.AccentText) {
+		if t := c.Theme(); sel.Is(i) && !it.disabled && !dm.m.hiStyled && !mutedLegibleOn(t.TextMuted, t.Accent, t.AccentText) {
 			return style.TextColor(style.Palette.AccentText)
 		}
 		return mutedStyle()

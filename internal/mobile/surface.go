@@ -97,12 +97,12 @@ func (s *surface) lowMemory() { s.send(platform.SurfaceEvent{Kind: platform.Surf
 
 // back hands Android's back to the content: Escape, which closes a menu
 // or a dialog, then the Back key, as a mouse's back button, which a
-// Router takes to go back. It reports whether the content took either.
+// Router takes to go back. The element with the focus sees neither, as a
+// terminal would send the Escape to its program. It reports whether the
+// content took either.
 func (s *surface) back() bool {
 	for _, k := range []platform.Key{platform.KeyEscape, platform.KeyBack} {
-		taken := s.send(platform.SurfaceEvent{Kind: platform.KeyPressed, Key: k})
-		s.send(platform.SurfaceEvent{Kind: platform.KeyReleased, Key: k})
-		if taken {
+		if s.send(platform.SurfaceEvent{Kind: platform.KeyPressed, Key: k, Back: true}) {
 			return true
 		}
 	}

@@ -191,7 +191,8 @@ object HostImpl : HostCalls {
     /** The window in front: the visible window highest on screen. */
     fun front(): HostWindow? {
         Navigation.topSheetWindow()?.let { return it }
-        return windows.values.filter { it.view.isShown }.maxByOrNull { w ->
+        // A web view that a surface holds is a part of the surface's page.
+        return windows.values.filter { it.holder == null && it.view.isShown }.maxByOrNull { w ->
             var depth = 0
             var v: View? = w.view
             while (v != null && v !== root) {

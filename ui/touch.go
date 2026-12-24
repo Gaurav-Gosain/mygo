@@ -1779,7 +1779,7 @@ func (f *fingers) endEdgeSwipe(was touchPan, x, speed float32) {
 		d, speed = -d, -speed
 	}
 	if d > f.e.width/2 || speed > swipeThrow {
-		f.e.key(KeyEvent{Key: KeyBack})
+		f.e.systemBack(KeyBack)
 	}
 	// Going back took the page, unless something else took the key.
 	if f.back != nil {

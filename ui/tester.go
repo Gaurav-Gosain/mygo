@@ -821,6 +821,19 @@ func (t *Tester) Key(mods Modifiers, key Key) {
 	t.Frame()
 }
 
+// Back goes back as Android's button or gesture does: what is open closes,
+// or the page goes back. It reports whether the content took it: the app
+// goes to the background when it did not.
+func (t *Tester) Back() bool {
+	defer t.Frame()
+	for _, k := range []Key{KeyEscape, KeyBack} {
+		if t.e.event(platform.SurfaceEvent{Kind: platform.KeyPressed, Key: platform.Key(k), Back: true}) {
+			return true
+		}
+	}
+	return false
+}
+
 // composingKey reports whether a key pressed with mods goes to the input
 // method rather than to the content, as the focused client of text input
 // composes: the Tester's stand-in for the filter of each platform's input

@@ -445,6 +445,10 @@ func (e *engine) event(ev platform.SurfaceEvent) bool {
 		}
 		defer e.insp.handled()
 	}
+	if ev.Kind == platform.KeyPressed && ev.Back {
+		e.accessUrgent = true
+		return e.systemBack(Key(ev.Key))
+	}
 	if ev.Kind == platform.KeyPressed || ev.Kind == platform.KeyReleased || ev.Kind == platform.SurfaceBlur {
 		e.byPosition(&ev)
 	}
@@ -1369,6 +1373,26 @@ func (e *engine) rawKey(k KeyEvent) bool {
 		return took
 	})
 	return took
+}
+
+// systemBack has the system's back, as KeyEscape and then KeyBack, close
+// what is open or go back, and reports whether something took it. The
+// element with the focus does not see it: a terminal would send the Escape
+// to its program.
+func (e *engine) systemBack(key Key) bool {
+	k := KeyEvent{Key: key}
+	switch {
+	case key == KeyEscape && e.gesture != nil && e.gesture.escape(),
+		e.spatial != nil && (e.spatial.key(k, true) || e.spatial.key(k, false)),
+		e.overlayKeys != nil && e.overlayKeys(k),
+		key == KeyEscape && e.escapeLayer():
+		return true
+	}
+	if s := e.shortcutFor(0, key); s != nil {
+		e.handle(s.fn)
+		return true
+	}
+	return key == KeyEscape && e.escape != nil && e.escape()
 }
 
 func (e *engine) key(k KeyEvent) bool {

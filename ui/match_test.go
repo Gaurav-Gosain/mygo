@@ -968,3 +968,35 @@ func TestFlyInsideOneThatGlides(t *testing.T) {
 		t.Errorf("once over, the hero is at %v (flying %v)", r, flown(tt, hero))
 	}
 }
+
+// TestFlyWithoutItsTransition checks an element that loses its transition on
+// its way: it stands in its place, and paints there.
+func TestFlyWithoutItsTransition(t *testing.T) {
+	open, moves := NewSignal(false), NewSignal(true)
+	var to Element
+	tt := NewTester(func() {
+		Box().Style(style.Width(400), style.Height(300)).Children(func() {
+			Box().Style(style.Position(style.Absolute), style.Left(20), style.Top(30), style.Width(40), style.Height(20), Animate(flying))
+			Show(open, func() {
+				to = Box().Style(style.Position(style.Absolute), style.Left(200), style.Top(200), style.Width(40), style.Height(20), style.Background(style.RGB(0, 0, 255)),
+					style.Dynamic(func() style.Attr {
+						if moves.Get() {
+							return Animate(flying)
+						}
+						return style.Of()
+					}))
+			})
+		})
+	}, 400, 300)
+	open.Set(true)
+	tt.Frame()
+	tt.Advance(34 * time.Millisecond)
+	moves.Set(false)
+	tt.Frame()
+	if b := tt.e.shownRect(to.node()); b != (Rect{200, 200, 40, 20}) {
+		t.Errorf("without its transition it shows at %v", b)
+	}
+	if p := tt.Image().RGBAAt(220, 210); p.B < 250 {
+		t.Errorf("without its transition it paints %v", p)
+	}
+}

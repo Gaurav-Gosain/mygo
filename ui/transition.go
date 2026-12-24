@@ -963,6 +963,9 @@ func (e *engine) stopMotion(id nodeID) {
 		m.held = false
 		defer e.heldShows()
 	}
+	if ms, _ := m.match.(*matchState); ms != nil {
+		e.endMatch(id, m, ms)
+	}
 	n.flags &^= flagEntering | flagCollapsing
 	if content == nil && drag == nil && scroll == nil {
 		n.flags &^= flagMoving

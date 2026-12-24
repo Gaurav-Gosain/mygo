@@ -1925,6 +1925,9 @@ type DeviceBackend interface {
 	// Haptic plays a haptic: "selection", "light", "medium", "heavy",
 	// "success", "warning" or "error".
 	Haptic(kind string)
+	// SetHaptics turns every haptic of the app on or off, those of
+	// TouchSurface too.
+	SetHaptics(on bool)
 	// SetSystemBars sets the color of the icons of the system's bars,
 	// "auto", "light" or "dark", and whether the bars hide.
 	SetSystemBars(style string, hidden bool)

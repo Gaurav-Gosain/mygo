@@ -82,6 +82,10 @@ type drag struct {
 	axis     style.Axis
 	at       *ui.Signal[float32]
 	dragging *ui.Signal[bool]
+	// pos, when set, is where the element shows in place of at: a press
+	// catches it there on its way, and release sends it on, at the speed
+	// of the finger.
+	pos *ui.Animated
 	// bounds returns how far it goes each way from where it rests, past
 	// which it follows less and less far.
 	bounds  func() (lo, hi float32)
@@ -90,7 +94,9 @@ type drag struct {
 	lo, hi  float32
 	// moved says the last press moved past a tap's slop: its release is no
 	// click.
-	moved   bool
+	moved bool
+	// going says that pos follows the finger since its first move.
+	going   bool
 	from    float32
 	samples [4]sample
 	n       int
@@ -134,8 +140,14 @@ func (d *drag) pointer(ev ui.PointerEvent) {
 		if ev.Button != 0 {
 			return
 		}
-		d.start = v - d.at.Peek()
-		d.from, d.moved = v, false
+		d.start = v
+		if d.pos != nil {
+			d.pos.Stop()
+			d.start -= d.pos.Peek()
+		} else {
+			d.start -= d.at.Peek()
+		}
+		d.from, d.moved, d.going = v, false, false
 		d.lo, d.hi = float32(math.Inf(-1)), float32(math.Inf(1))
 		if d.bounds != nil {
 			d.lo, d.hi = d.bounds()
@@ -148,16 +160,29 @@ func (d *drag) pointer(ev ui.PointerEvent) {
 			return
 		}
 		d.sample(now, v)
+		if d.pos != nil && !d.going {
+			// From where the finger is now, past the slop it went before
+			// the drag took it: what it holds does not jump.
+			d.going = true
+			d.start += v - d.from
+		}
 		if abs(v-d.from) > 8 {
 			d.moved = true
 		}
-		d.at.Set(band(v-d.start, d.lo, d.hi))
+		if to := band(v-d.start, d.lo, d.hi); d.pos != nil {
+			d.pos.Jump(to)
+		} else {
+			d.at.Set(to)
+		}
 	case ui.PointerRelease, ui.PointerCancel:
 		if !d.dragging.Peek() {
 			return
 		}
 		d.sample(now, v)
 		pos := d.at.Peek()
+		if d.pos != nil {
+			pos = d.pos.Peek()
+		}
 		vel := float32(0)
 		if ev.Kind == ui.PointerRelease {
 			vel = d.velocity(now)

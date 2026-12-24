@@ -52,6 +52,7 @@ type Backend struct {
 	signaled atomic.Bool
 	woken    atomic.Bool
 	quit     atomic.Bool
+	still    atomic.Bool // set by SetHaptics
 
 	mu      sync.Mutex
 	events  []event

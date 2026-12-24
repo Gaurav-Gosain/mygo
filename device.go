@@ -35,6 +35,17 @@ func (*HapticsModule) play(kind string) {
 	})
 }
 
+// SetEnabled turns the haptics of the app on, as they are at first, or off:
+// those it plays, and those that its views play for a finger, as for a long
+// press, for an app with a setting of its own.
+func (*HapticsModule) SetEnabled(on bool) {
+	App.WhenReady(func() {
+		if d, ok := device(); ok {
+			d.SetHaptics(on)
+		}
+	})
+}
+
 // Selection plays the tick of a choice changing, as a picker's wheel.
 func (h *HapticsModule) Selection() { h.play("selection") }
 

@@ -1743,8 +1743,8 @@ func (f *fingers) longPress() {
 
 // haptic plays a feel of the system's, on a device that has them.
 func (f *fingers) haptic(kind string) {
-	if h, ok := f.e.host.(*windowHost); ok {
-		if s, ok := h.conn.Surface.(platform.TouchSurface); ok {
+	if h, ok := f.e.host.(touchSurfaceHost); ok {
+		if s := h.touchSurface(); s != nil {
 			s.Haptic(kind)
 		}
 	}

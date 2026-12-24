@@ -82,13 +82,14 @@ type testTouch struct {
 	menu      []string
 	menuAt    Point
 	magnifier *Point
+	haptics   []string
 }
 
 func (h *testHost) touchSurface() platform.TouchSurface { return &h.touch }
 
 func (h *testHost) stackSurface() platform.StackSurface { return h.stack }
 
-func (s *testTouch) Haptic(string) {}
+func (s *testTouch) Haptic(kind string) { s.haptics = append(s.haptics, kind) }
 func (s *testTouch) ShowEditMenu(x, y float64, actions []string) {
 	s.menu, s.menuAt = actions, Point{float32(x), float32(y)}
 }
@@ -103,6 +104,10 @@ func (s *testTouch) SetBackAvailable(bool) {}
 // a text a finger edits ("cut", "copy", "paste", "selectAll"), and
 // where, nil while none shows.
 func (t *Tester) EditMenu() ([]string, Point) { return t.h.touch.menu, t.h.touch.menuAt }
+
+// Haptics returns the haptics that the window's views played for fingers so
+// far, as "medium" for a long press.
+func (t *Tester) Haptics() []string { return t.h.touch.haptics }
 
 // Magnifier reports where the system's magnifier shows, as a finger
 // drags a text's handle.

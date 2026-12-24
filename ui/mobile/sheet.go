@@ -25,7 +25,18 @@ type SheetOptions struct {
 	Background style.Color
 	// Label names it for assistive technology.
 	Label string
+	// Animation is how it comes up, goes to a detent and leaves, Snappy
+	// when nil. A spring goes on at the speed of the finger that let go.
+	Animation *ui.Animation
+	// Shown, if set, follows how far in it shows, frame by frame: 0 out of
+	// the window, 1 at its tallest detent, as for what is under it to step
+	// back with it.
+	Shown *ui.Signal[float32]
 }
+
+// fading is how long a sheet takes to fade while the system asks for less
+// motion.
+const fading = 150 * time.Millisecond
 
 // closing is how long a sheet or a drawer takes to go, before it leaves
 // the window.
@@ -69,44 +80,85 @@ func Sheet(open *ui.Signal[bool], o SheetOptions, content func()) {
 	if bg != style.Transparent {
 		shadow = style.Shadow(style.BoxShadow{Y: -2, Blur: 16, Color: style.RGBA(0, 0, 0, 0.18)})
 	}
-	// detent is the detent it rests at, closed for none; shown
-	// says it is in the window, which it stays in as it goes down.
+	motion := ui.Snappy
+	if o.Animation != nil {
+		motion = *o.Animation
+	}
+	// detent is the detent it rests at, closed for none; shown says it is
+	// in the window. It leaves the window as it closes, so that what is
+	// under it takes the pointer at once, and goes down as it leaves.
 	const closed = -1
 	detent := ui.NewSignal(closed)
 	shown := ui.NewSignal(false)
+	size := c.Size()
+	// place is where it rests: to is how far down from its tallest detent,
+	// span its height, both of a window as high as window.
+	type place struct{ to, span, window float32 }
+	at := func() place {
+		h, t, i := size.Get().Height, tall(), detent.Get()
+		if i == closed {
+			return place{t * h, t * h, h}
+		}
+		ds := detents()
+		return place{(t - ds[min(i, len(ds)-1)]) * h, t * h, h}
+	}
+	now := func() place { return ui.Untrack(at) }
+	// y is how far down it shows and dim how dark it is behind it. They are
+	// painted without a binding, so they go on as it leaves the window.
+	y, dim := ui.NewAnimated(now().to, motion), ui.NewAnimated(0, motion)
 	d := newDrag(c, style.Vertical)
-	stop := func() {} // cancels the timer set, as the sheet goes
-	ui.OnCleanup(func() { stop() })
-	ui.Watch(open.Get, func(o, _ bool) {
-		if o {
-			shown.Set(true)
-			// From below the window, up to the first detent.
-			stop()
-			stop = c.After(time.Millisecond, func() {
-				if open.Peek() {
-					detent.Set(0)
-				}
-			})
-		} else if shown.Peek() {
-			detent.Set(closed)
-			d.stop()
-			stop()
-			stop = c.After(closing, func() {
-				if !open.Peek() {
-					shown.Set(false)
-				}
-			})
+	d.pos = y
+	send := func(velocity float32) {
+		a := motion
+		if a.Duration == 0 && velocity != 0 {
+			a.Spring.Velocity = velocity
+		}
+		y.Animate(now().to, a)
+	}
+	thrown := float32(0)
+	ui.Watch(at, func(p, was place) {
+		switch v := y.Velocity(); {
+		case p.window != was.window:
+			d.dragging.Set(false)
+			y.Jump(p.to)
+			y.Stop()
+		case p.span != was.span:
+			// Its top stays where it shows as its height changes.
+			y.Jump(y.Peek() + p.span - was.span)
+			if d.dragging.Peek() {
+				d.start -= p.span - was.span
+				d.lo, d.hi = d.bounds()
+				return
+			}
+			send(v)
+		case p.to != was.to && !d.dragging.Peek():
+			send(thrown)
+		}
+		thrown = 0
+	})
+	ui.Watch(func() float32 {
+		span := tall() * size.Get().Height
+		if span <= 0 {
+			return 0
+		}
+		return max(0, min(1-y.Get()/span, 1))
+	}, func(in, _ float32) {
+		dim.Jump(in)
+		if o.Shown != nil {
+			o.Shown.Set(in)
 		}
 	})
-	// rest is how far down the panel rests at detent i, in percent of its
-	// height (tall of the window's).
-	rest := func(i int) float32 {
-		if i == closed {
-			return 100
+	ui.Watch(open.Get, func(o, _ bool) {
+		if !o {
+			d.dragging.Set(false)
 		}
-		ds, t := detents(), tall()
-		return (t - ds[min(i, len(ds)-1)]) / t * 100
-	}
+		shown.Set(o)
+		if o {
+			detent.Set(0)
+		} else {
+			detent.Set(closed)
+		}
+	})
 	dismiss := func() {
 		if !o.NoDismiss {
 			open.Set(false)
@@ -114,55 +166,64 @@ func Sheet(open *ui.Signal[bool], o SheetOptions, content func()) {
 	}
 	safe := c.SafeArea()
 	ui.Show(shown, func() {
+		// It stays painted for as long as it takes to go down. While the
+		// system asks for less motion it fades instead.
+		stays := style.Exit(style.Opacity(0.99))
+		leaves := &ui.Transition{Opacity: true, Animation: ui.Animation{Duration: fading}, ExitDuration: closing}
+		if c.Preferences().ReduceMotion {
+			stays = style.Of(style.Enter(style.Opacity(0)), style.Exit(style.Opacity(0)))
+			leaves.ExitDuration = fading
+		}
+		stays = style.Of(stays, ui.Animate(leaves))
 		ui.Overlay(func() {
-			var panel ui.Element
-			back := ui.Box().Style(style.Dynamic(func() style.Attr {
-				frac := 1 - rest(detent.Get())/100
-				if h := ui.Untrack(panel.Bounds).H; h > 0 {
-					frac -= d.at.Get() / h
-				}
-				return style.Of(style.Position(style.Absolute), style.Left(0), style.Top(0), style.Right(0), style.Bottom(0),
-					style.Background(scrim(frac)), ui.Animate(d.transition()))
-			})).Modal().OverlayShortcut(0, ui.KeyEscape, dismiss).OnClick(dismiss)
+			back := ui.Box().Style(style.Position(style.Absolute), style.Left(0), style.Top(0), style.Right(0), style.Bottom(0), stays).
+				Modal().OverlayShortcut(0, ui.KeyEscape, dismiss).OnClick(dismiss)
 			back.Children(func() {
-				panel = ui.Column().Style(style.Dynamic(func() style.Attr {
-					return style.Of(style.Position(style.Absolute), style.Left(0), style.Right(0), style.Bottom(0), style.Height(style.Percent(tall()*100)),
-						style.Background(bg), style.Radius(overlayRadius()), shadow,
-						style.Y(d.at.Get()), style.TranslatePercent(0, rest(detent.Get())), style.Scale(1), ui.Animate(d.transition()))
-				})).Role(ui.RoleDialog).Label(o.Label).OnClick(func() {}) // clicks in it stay in it
+				ui.Box().Style(style.Position(style.Absolute), style.Left(0), style.Top(0), style.Right(0), style.Bottom(0),
+					style.Background(scrim(1)), ui.LiveOpacity(dim)).IgnoreInput(true)
+				panel := ui.Column().Style(style.Position(style.Absolute), style.Left(0), style.Right(0), style.Bottom(0),
+					style.Height(func() style.Length { return style.Percent(tall() * 100) }),
+					style.Background(bg), style.Radius(overlayRadius()), shadow, ui.LivePose(ui.AnimatedPose{Y: y})).
+					Role(ui.RoleDialog).Label(o.Label).OnClick(func() {}) // clicks in it stay in it
 				d.on(panel)
 				d.bounds = func() (float32, float32) {
-					h := panel.Bounds().H
-					at := rest(detent.Peek()) / 100 * h
-					lo, hi := -at, h-at
+					p := now()
 					if o.NoDismiss {
-						n := len(detents())
-						hi = (rest(n-1)/100)*h - at
-						for i := range n {
-							hi = max(hi, rest(i)/100*h-at)
+						hi := float32(0)
+						for _, v := range ui.Untrack(detents) {
+							hi = max(hi, p.span-v*p.window)
 						}
+						return 0, hi
 					}
-					return lo, hi
+					return 0, p.span
 				}
 				d.release = func(pos, velocity float32) {
-					h := panel.Bounds().H
-					if h <= 0 {
+					p := now()
+					if !d.moved {
+						send(0)
 						return
 					}
-					to := rest(detent.Peek())/100*h + pos + throw(velocity)
-					n := len(detents())
+					// Twice as far as a page: a sheet is long, and a short
+					// throw takes it away.
+					to := pos + 2*throw(velocity)
 					var points []float32
-					for i := range n {
-						points = append(points, rest(i)/100*h)
+					for _, v := range ui.Untrack(detents) {
+						points = append(points, p.span-v*p.window)
 					}
+					n := len(points)
 					if !o.NoDismiss {
-						points = append(points, h)
+						points = append(points, p.span)
 					}
-					if i := nearest(to, points); i < n {
-						detent.Set(i)
-					} else {
-						detent.Set(closed)
+					i := nearest(to, points)
+					switch {
+					case i == n:
+						thrown = velocity
 						open.Set(false)
+					case i == detent.Peek():
+						send(velocity)
+					default:
+						thrown = velocity
+						detent.Set(i)
 					}
 				}
 				panel.Children(func() {

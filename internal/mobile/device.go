@@ -9,7 +9,13 @@ import (
 
 // What phones and tablets have that desktops don't (platform.DeviceBackend).
 
-func (b *Backend) Haptic(kind string) { b.call(&wire.Haptic{Kind: kind}, nil) }
+func (b *Backend) Haptic(kind string) {
+	if !b.still.Load() {
+		b.call(&wire.Haptic{Kind: kind}, nil)
+	}
+}
+
+func (b *Backend) SetHaptics(on bool) { b.still.Store(!on) }
 
 func (b *Backend) SetSystemBars(style string, hidden bool) {
 	b.call(&wire.SetSystemBars{Style: style, Hidden: hidden}, nil)

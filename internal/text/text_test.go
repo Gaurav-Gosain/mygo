@@ -1111,6 +1111,21 @@ func TestEllipsis(t *testing.T) {
 	}
 }
 
+// TestEllipsisAfterDots checks that text cut after its own dots does not end
+// in more of them.
+func TestEllipsisAfterDots(t *testing.T) {
+	s := Shared()
+	text := "./internal/billing/... ./internal/auth"
+	style := Style{Size: 16}
+	for n := len("./internal/billing/"); n < len("./internal/billing/... "); n++ {
+		w := s.Layout(Params{Text: text[:n] + "…", Style: style}).Width
+		l := s.Layout(Params{Text: text, Style: style, Width: w + 0.5, MaxLines: 1})
+		if end := l.Lines[0].End; !l.Truncated || end > 0 && l.Runes[end-1] == '.' {
+			t.Errorf("at %v wide, truncated %v, it keeps %q before the ellipsis", w, l.Truncated, string(l.Runes[:end]))
+		}
+	}
+}
+
 func TestEllipsisInlineObjectSpan(t *testing.T) {
 	s := newSystem()
 	text := "aa \uFFFC bbbbbbbbbbbb"

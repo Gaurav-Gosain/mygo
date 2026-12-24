@@ -2726,6 +2726,10 @@ func textSpan(spans []Span, end int) (Span, bool) {
 // ellipsis ends text cut short, unless Params.Ellipsis gives another.
 var ellipsis = []rune{'…'}
 
+// yields reports whether r goes before an ellipsis: a space, and a dot, which
+// with it would show as an ellipsis of six dots.
+func yields(r rune) bool { return unicode.IsSpace(r) || r == '.' || r == '…' }
+
 // ellipsize lays out the paragraph text from rune start on one line ending
 // with an ellipsis: as many of its graphemes as fit width with it (all of
 // them for 0), or nothing where width leaves no room for the ellipsis
@@ -2781,7 +2785,7 @@ func (s *System) ellipsize(text []rune, spans []Span, start int, p Params, width
 			cut = next
 		}
 	}
-	for cut > 0 && unicode.IsSpace(rest[cut-1]) {
+	for cut > 0 && yields(rest[cut-1]) {
 		cut--
 	}
 	shapeCut := func(cut int) shapedLine {
@@ -2832,7 +2836,7 @@ func (s *System) ellipsize(text []rune, spans []Span, start int, p Params, width
 			} else {
 				cut = 0
 			}
-			for cut > 0 && unicode.IsSpace(rest[cut-1]) {
+			for cut > 0 && yields(rest[cut-1]) {
 				cut--
 			}
 			out = shapeCut(cut)
@@ -2905,7 +2909,7 @@ func (s *System) ellipsizeInside(text []rune, spans []Span, start int, p Params,
 	shapeInside := func(head, tail int) (shapedLine, bool) {
 		// The ellipsis takes the place of the spaces beside it.
 		cut, resume := g[head], g[tail]
-		for cut > 0 && unicode.IsSpace(rest[cut-1]) {
+		for cut > 0 && yields(rest[cut-1]) {
 			cut--
 		}
 		for resume < len(rest) && unicode.IsSpace(rest[resume]) {

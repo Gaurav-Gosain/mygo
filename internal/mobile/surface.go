@@ -432,8 +432,10 @@ func (s *surface) touch(e *wire.TouchEvent) {
 		s.mouse(e)
 		return
 	}
+	was, down := s.fingers[e.Pointer]
 	switch e.Phase {
 	case "down":
+		s.finger(platform.TouchDown, e, e.X, e.Y)
 		s.fingers[e.Pointer] = [2]float64{e.X, e.Y}
 		if len(s.fingers) == 4 && s.w.devTools {
 			// Four fingers open the inspector, as F12 does: a phone has no such
@@ -459,13 +461,17 @@ func (s *surface) touch(e *wire.TouchEvent) {
 		} else {
 			s.taps = 1
 		}
-		s.send(platform.SurfaceEvent{Kind: platform.PointerMove, X: e.X, Y: e.Y, Touch: true, Pointer: platform.PointerTouch, Time: e.Time * 1000})
-		s.send(platform.SurfaceEvent{Kind: platform.PointerDown, X: e.X, Y: e.Y, Clicks: s.taps, Touch: true, Pointer: platform.PointerTouch, TouchTime: e.Time, Time: e.Time * 1000})
+		s.send(platform.SurfaceEvent{Kind: platform.PointerMove, X: e.X, Y: e.Y, Touch: true, Pointer: platform.PointerTouch, Pressure: e.Pressure, Time: e.Time * 1000})
+		s.send(platform.SurfaceEvent{Kind: platform.PointerDown, X: e.X, Y: e.Y, Clicks: s.taps, Touch: true, Pointer: platform.PointerTouch, Pressure: e.Pressure, TouchTime: e.Time, Time: e.Time * 1000})
 	case "move":
-		if _, ok := s.fingers[e.Pointer]; !ok {
+		if !down {
 			return
 		}
 		s.fingers[e.Pointer] = [2]float64{e.X, e.Y}
+		if was != s.fingers[e.Pointer] {
+			// Android tells of every finger as one moves.
+			s.finger(platform.TouchMove, e, e.X, e.Y)
+		}
 		if len(s.fingers) == 2 {
 			d := s.spread()
 			if s.pinchDist > 0 && d > 0 {
@@ -477,9 +483,14 @@ func (s *surface) touch(e *wire.TouchEvent) {
 			return
 		}
 		if s.touching && e.Pointer == s.primary {
-			s.send(platform.SurfaceEvent{Kind: platform.PointerMove, X: e.X, Y: e.Y, Touch: true, Pointer: platform.PointerTouch, TouchTime: e.Time, Time: e.Time * 1000})
+			s.send(platform.SurfaceEvent{Kind: platform.PointerMove, X: e.X, Y: e.Y, Touch: true, Pointer: platform.PointerTouch, Pressure: e.Pressure, TouchTime: e.Time, Time: e.Time * 1000})
 		}
 	case "up", "cancel":
+		if down && e.Phase == "up" {
+			s.finger(platform.TouchUp, e, e.X, e.Y)
+		} else if down {
+			s.finger(platform.TouchCancel, e, was[0], was[1])
+		}
 		delete(s.fingers, e.Pointer)
 		if len(s.fingers) < 2 {
 			s.pinchDist = 0
@@ -498,6 +509,16 @@ func (s *surface) touch(e *wire.TouchEvent) {
 		s.send(platform.SurfaceEvent{Kind: platform.PointerLeave, Touch: true})
 		s.lastTapX, s.lastTapY, s.lastTapTime = e.X, e.Y, e.Time
 	}
+}
+
+// finger tells of one finger as a touch of its own, besides the pointer's
+// events, for the views that follow each (ui.Element.OnTouch).
+func (s *surface) finger(kind platform.SurfaceEventKind, e *wire.TouchEvent, x, y float64) {
+	ev := platform.SurfaceEvent{Kind: kind, ID: uint64(e.Pointer), X: x, Y: y, Time: e.Time * 1000}
+	if kind == platform.TouchDown || kind == platform.TouchMove {
+		ev.Pressure = e.Pressure
+	}
+	s.send(ev)
 }
 
 // cancel ends the finger's press without a click: it lets go far outside

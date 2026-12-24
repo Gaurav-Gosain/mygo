@@ -15,11 +15,22 @@ func TestMobilePointerEventsCarryHostTimestamps(t *testing.T) {
 	for i := range phases {
 		s.touch(&wire.TouchEvent{Pointer: 1, Phase: phases[i], Kind: "touch", Time: timestamps[i]})
 	}
-	if len(handler.events) != 5 {
+	var pointer []platform.SurfaceEvent
+	for i, event := range handler.events {
+		switch event.Kind {
+		case platform.TouchDown, platform.TouchMove, platform.TouchUp:
+			if event.Time == 0 {
+				t.Fatalf("touch %d lost native event time: %+v", i, event)
+			}
+		default:
+			pointer = append(pointer, event)
+		}
+	}
+	if len(pointer) != 5 {
 		t.Fatalf("unexpected touch events: %+v", handler.events)
 	}
 	kinds := [...]platform.SurfaceEventKind{platform.PointerDown, platform.PointerMove, platform.PointerUp}
-	for i, event := range handler.events[1:4] {
+	for i, event := range pointer[1:4] {
 		if event.Kind != kinds[i] || event.TouchTime != timestamps[i] || event.Time != timestamps[i]*1000 {
 			t.Fatalf("%s lost native event time: %+v", phases[i], event)
 		}

@@ -183,3 +183,110 @@ func TestSubpixelMovingMaskedClipReusesMask(t *testing.T) {
 		}
 	}
 }
+
+func sampleMaskBilinear(img *scene.Image, maskRect [4]float32, px, py int) byte {
+	u := (float64(px) + 0.5 - float64(maskRect[0])) / float64(maskRect[2])
+	v := (float64(py) + 0.5 - float64(maskRect[1])) / float64(maskRect[3])
+	if u < 0 {
+		u = 0
+	} else if u > 1 {
+		u = 1
+	}
+	if v < 0 {
+		v = 0
+	} else if v > 1 {
+		v = 1
+	}
+	tx := u*float64(img.W) - 0.5
+	ty := v*float64(img.H) - 0.5
+	x0 := int(math.Floor(tx))
+	y0 := int(math.Floor(ty))
+	fx := tx - float64(x0)
+	fy := ty - float64(y0)
+	at := func(x, y int) float64 {
+		x = max(0, min(x, img.W-1))
+		y = max(0, min(y, img.H-1))
+		return float64(img.Pix[(y*img.W+x)*4+3])
+	}
+	c00 := at(x0, y0)
+	c10 := at(x0+1, y0)
+	c01 := at(x0, y0+1)
+	c11 := at(x0+1, y0+1)
+	top := c00*(1-fx) + c10*fx
+	bot := c01*(1-fx) + c11*fx
+	val := top*(1-fy) + bot*fy
+	return byte(math.Round(val))
+}
+
+func TestScaledMaskMidMotionError(t *testing.T) {
+	const W, H = 600, 600
+	baseOps := func(k float32) []scene.Op {
+		tx := 0.25 + (1-k)*300
+		ty := 0.25 + (1-k)*300
+		m := scene.Matrix(k, 0, 0, k, tx, ty)
+		return []scene.Op{
+			{Kind: scene.OpPushClip, Rect: scene.Rect{X: 150, Y: 150, W: 300, H: 300}, Radii: scene.Uniform(28), Transform: m},
+			{Kind: scene.OpPushClip, Rect: scene.Rect{X: 150, Y: 160, W: 300, H: 280}, Transform: m},
+			{Kind: scene.OpFill, Rect: scene.Rect{X: 150, Y: 160, W: 300, H: 280}, Color: scene.Color{R: 255, G: 255, B: 255, A: 255}, Transform: m},
+			{Kind: scene.OpPopClip},
+			{Kind: scene.OpPopClip},
+		}
+	}
+
+	for _, k := range []float32{0.25, 0.9, 0.955, 1.0, 1.5} {
+		var b Builder
+		b.NoCull, b.NoFold = true, true
+		var seedImg *scene.Image
+		b.Build(&scene.Scene{Width: W, Height: H, Moving: true, Ops: baseOps(1.0)}, func(im *scene.Image) uintptr {
+			seedImg = im
+			return uintptr(im.ID())
+		})
+		if seedImg == nil {
+			b.Release()
+			t.Fatal("expected seed mask at scale 1.0")
+		}
+		ops := baseOps(k)
+		var img *scene.Image
+		b.Build(&scene.Scene{Width: W, Height: H, Moving: true, Ops: ops}, func(im *scene.Image) uintptr {
+			img = im
+			return uintptr(im.ID())
+		})
+		if img == nil {
+			b.Release()
+			t.Logf("scale=%.3f built=%d analytic(no mask) maxDiff=0/255", k, b.MasksBuilt)
+			continue
+		}
+		in := b.Instances[0]
+		mr := in.Clip
+		if in.Transform1[3] == 2 {
+			mr = in.ClipRadii
+		}
+		refShapes := []scene.ClipShape{scene.ClipShapeOf(&ops[0], nil)}
+		ref := raster.ClipMask(nil, refShapes, image.Rect(0, 0, W, H))
+		maxDiff := 0
+		diffCount := 0
+		for py := 0; py < H; py++ {
+			for px := 0; px < W; px++ {
+				got := sampleMaskBilinear(img, mr, px, py)
+				want := ref.Pix[(py*W+px)*4+3]
+				d := int(got) - int(want)
+				if d < 0 {
+					d = -d
+				}
+				if d > 0 {
+					diffCount++
+				}
+				if d > maxDiff {
+					maxDiff = d
+				}
+			}
+		}
+		t.Logf("scale=%.3f built=%d maxDiff=%d/255 (%.1f%%) diffPixels=%d maskW=%d maskH=%d",
+			k, b.MasksBuilt, maxDiff, float64(maxDiff)*100/255, diffCount, img.W, img.H)
+		if (k == 0.25 || k == 1.0 || k == 1.5) && maxDiff != 0 {
+			b.Release()
+			t.Fatalf("scale=%.3f maxDiff=%d, want 0", k, maxDiff)
+		}
+		b.Release()
+	}
+}

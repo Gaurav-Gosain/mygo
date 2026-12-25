@@ -333,7 +333,7 @@ func scaledMovedShapes(cached, cur []scene.ClipShape) (sx, sy, tx, ty float32, o
 		tx = b0.Transform.X - sx*a0.Transform.X
 		ty = b0.Transform.Y - sy*a0.Transform.Y
 	}
-	if sx < 0.25 || sx > 1.5 || sy < 0.25 || sy > 1.5 {
+	if sx < 0.75 || sx > 1.25 || sy < 0.75 || sy > 1.25 {
 		return 0, 0, 0, 0, false
 	}
 	const posEps = 1e-2

@@ -248,6 +248,83 @@ func TestAnimationFrameRateWheelGlide(t *testing.T) {
 	}
 }
 
+func TestAnimationFrameRateTouchAndMotion(t *testing.T) {
+	open := NewSignal(false)
+	tt := NewTester(func() {
+		slide := NewAnimated(0, Animation{Duration: 200 * time.Millisecond, Ease: Linear})
+		Column().Children(func() {
+			Box().Style(style.Width(16), style.Height(16)).Draw(func(p *Painter, r Rect) { p.AnimationFrameRate(20) })
+			Box().Style(style.Width(160), style.Height(40)).OnClick(func() { open.Set(true) })
+			ScrollView().Style(style.Width(200), style.Height(200)).Children(func() {
+				Column().Style(style.Height(1000))
+			})
+			Show(open.Get, func() {
+				el := Box().Style(style.Width(100), style.Height(100), LivePose(AnimatedPose{Y: slide}))
+				sz := el.Size()
+				Watch(sz.Get, func(now, _ Size) {
+					if now.Height > 0 {
+						slide.Animate(80, Animation{Duration: 200 * time.Millisecond, Ease: Linear})
+					}
+				})
+			})
+		})
+	}, 400, 400)
+	tt.h.hz = 120
+	tt.e.enableTouch()
+	tt.e.markAll(dirtyPaint)
+	tt.Frame()
+	tt.Advance(60 * time.Millisecond)
+	if tt.h.frameRate != 20 {
+		t.Fatalf("at rest with 20 Hz dot: told the surface %v, want 20", tt.h.frameRate)
+	}
+
+	tt.e.event(platform.SurfaceEvent{Kind: platform.PointerDown, X: 100, Y: 150, Clicks: 1, Touch: true, Pointer: platform.PointerTouch})
+	if tt.h.frameRate != 0 {
+		t.Fatalf("on touch down over scroll view: told the surface %v, want 0 (120 Hz)", tt.h.frameRate)
+	}
+	for i := range 5 {
+		tt.e.event(platform.SurfaceEvent{Kind: platform.PointerMove, X: 100, Y: float64(150 - (i+1)*10), Touch: true, Pointer: platform.PointerTouch})
+		tt.Advance(8 * time.Millisecond)
+		if tt.h.frameRate != 0 {
+			t.Fatalf("drag step %d: told the surface %v, want 0 (120 Hz)", i, tt.h.frameRate)
+		}
+	}
+	tt.e.event(platform.SurfaceEvent{Kind: platform.PointerUp, X: 100, Y: 100, Clicks: 1, Touch: true, Pointer: platform.PointerTouch})
+	tt.Advance(8 * time.Millisecond)
+	if tt.h.frameRate != 0 {
+		t.Fatalf("after drag release: told the surface %v, want 0 (120 Hz)", tt.h.frameRate)
+	}
+	for range 120 {
+		tt.Advance(25 * time.Millisecond)
+		if tt.h.frameRate == 20 {
+			break
+		}
+	}
+	if tt.h.frameRate != 20 {
+		t.Fatalf("after scroll settles: told the surface %v, want 20 again", tt.h.frameRate)
+	}
+
+	tt.e.event(platform.SurfaceEvent{Kind: platform.PointerDown, X: 50, Y: 36, Clicks: 1, Touch: true, Pointer: platform.PointerTouch})
+	tt.e.event(platform.SurfaceEvent{Kind: platform.PointerUp, X: 50, Y: 36, Clicks: 1, Touch: true, Pointer: platform.PointerTouch})
+	if !open.Get() {
+		t.Fatal("tap did not trigger open")
+	}
+	tt.Frame()
+	if tt.h.frameRate != 0 {
+		t.Fatalf("first frame of motion triggered via afterFrame size watch: told %v, want 0 (120 Hz)", tt.h.frameRate)
+	}
+	for i := range 5 {
+		tt.Advance(16 * time.Millisecond)
+		if tt.h.frameRate != 0 {
+			t.Fatalf("motion frame %d: told %v, want 0 (120 Hz)", i, tt.h.frameRate)
+		}
+	}
+	tt.Advance(150 * time.Millisecond)
+	if tt.h.frameRate != 20 {
+		t.Fatalf("after motion finishes: told %v, want 20 again", tt.h.frameRate)
+	}
+}
+
 // partsView is a window of elements painting what does not move, and of
 // drawings that move: under a rounded clip that scrolls, at half opacity,
 // scaled, one over another painted after it, in a Draw and a DrawOver

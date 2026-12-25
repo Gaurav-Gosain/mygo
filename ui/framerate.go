@@ -66,7 +66,7 @@ func (p *Painter) AnimationFrameRate(fps float32) {
 	if pc == nil {
 		pc = &pacer{due: map[nodeID]uint32{}}
 		e.pacing = pc
-		e.afterFrame(func() { e.pace(pc) })
+		e.paceEnd = func() { e.pace(pc) }
 		e.unpace = func() {
 			if pc.told != 0 && !pc.timing {
 				e.tellRate(pc, 0)
@@ -97,14 +97,10 @@ func (p *Painter) AnimationFrameRate(fps float32) {
 	})
 }
 
-// pace tells the surface how often the display need refresh after a
-// frame: at the rate the drawings asked for while nothing else moves (a
-// track, a finger, a wheel's glide, a frame loop: engine.moves), else at
-// its own (0).
 func (e *engine) pace(pc *pacer) {
 	rate := pc.rate
 	pc.rate = 0
-	if len(e.again) > 0 || e.moves() || len(pc.due) == 0 {
+	if len(e.again) > 0 || e.moves() || e.needsFrame() || e.pressed != 0 || e.gesture != nil || (e.touch != nil && e.touch.touching()) || len(pc.due) == 0 {
 		rate = 0
 	}
 	e.tellRate(pc, rate)

@@ -495,6 +495,9 @@ func (e *engine) event(ev platform.SurfaceEvent) bool {
 		e.pointerTime, e.tiltX, e.tiltY, e.twist = ev.Time, ev.TiltX, ev.TiltY, ev.Twist
 		e.lastTouch = ev.Touch
 	}
+	if e.unpace != nil && (ev.Kind == platform.PointerDown || ev.Kind == platform.PointerScroll || (ev.Touch && ev.Kind >= platform.PointerMove && ev.Kind <= platform.PointerUp)) {
+		e.unpace()
+	}
 	if ev.Touch && e.touch == nil && touchOnDemand != nil {
 		touchOnDemand(e)
 	}

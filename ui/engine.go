@@ -516,7 +516,8 @@ type engine struct {
 	// unpace has the display refresh at its own rate again, for a frame
 	// asked for while the drawings asking for a rate had it refresh less
 	// often (framerate.go); nil until one asks.
-	unpace func()
+	unpace  func()
+	paceEnd func()
 	// spanPaint is what Painter.TextSpans paints a layout's runs with,
 	// kept from one call to the next: a *textNode, which a field of its
 	// type would link the painting of rich text into every app.
@@ -1228,6 +1229,9 @@ func (e *engine) frame(now time.Time) {
 	}
 	if d, ok := e.gesture.(*dragger); ok {
 		d.reover()
+	}
+	if e.paceEnd != nil {
+		e.paceEnd()
 	}
 	e.tellAccess()
 	e.updateTextInput()

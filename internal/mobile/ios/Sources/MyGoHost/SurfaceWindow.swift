@@ -10,6 +10,7 @@ final class SurfaceWindow: HostWindow, UITextInput, UIPointerInteractionDelegate
     private var link: CADisplayLink?
     private var frameWanted = false
     private var idleTicks = 0
+    private var requestedRate: Double = 0
     private var sheetScroll: UIPanGestureRecognizer?
     private var fingers: [ObjectIdentifier: Int] = [:]
     private var nextFinger = 1
@@ -137,6 +138,8 @@ final class SurfaceWindow: HostWindow, UITextInput, UIPointerInteractionDelegate
     /// ScrollToContainer web view) to native UI as a scroll event.
     func forwardWheel(_ g: UIPanGestureRecognizer) {
         if g.state == .began { wheelLast = .zero }
+        requestedRate = 0
+        applyFrameRate()
         let t = g.translation(in: self)
         let p = g.location(in: self)
         // Against the fingers, as what it moves is the view down the content.
@@ -189,19 +192,27 @@ final class SurfaceWindow: HostWindow, UITextInput, UIPointerInteractionDelegate
         link?.isPaused = false
     }
 
-    /// The link's rate while the content asks for a frame each refresh.
     private static let displayRate = CAFrameRateRange(minimum: 80, maximum: 120, preferred: 120)
 
-    /// Has the link tick fps times a second while frames follow each other,
-    /// or at the display's rate for 0: a ProMotion display then refreshes as
-    /// often, and a drawing asking for fewer frames wakes the app no more.
+    private func applyFrameRate() {
+        if !fingers.isEmpty || Host.shared.root.isKeyboardAnimating || requestedRate <= 0 {
+            link?.preferredFrameRateRange = SurfaceWindow.displayRate
+            return
+        }
+        let f = Float(requestedRate)
+        link?.preferredFrameRateRange = CAFrameRateRange(minimum: f, maximum: f, preferred: f)
+    }
+
     func setFrameRate(_ fps: Double) {
-        let f = Float(fps)
-        link?.preferredFrameRateRange = fps > 0 ? CAFrameRateRange(minimum: f, maximum: f, preferred: f) : SurfaceWindow.displayRate
+        requestedRate = fps
+        applyFrameRate()
     }
 
     @objc private func tick(_ l: CADisplayLink) {
         Host.shared.root.stepKeyboard(at: l.targetTimestamp)
+        if Host.shared.root.isKeyboardAnimating {
+            applyFrameRate()
+        }
         // Keep the link unpaused across consecutive frames so ProMotion stays
         // locked at 120 Hz while scrolling, dragging, or animating; pause on
         // the first idle tick once no finger is touching, or after a brief
@@ -360,13 +371,14 @@ final class SurfaceWindow: HostWindow, UITextInput, UIPointerInteractionDelegate
                 fingers[key] = nil
             }
         }
-        // A finger landing anywhere puts the edit menu away, as UIKit's text
-        // views do; one on the menu reaches the menu, not this view.
         hideEditMenu()
+        requestedRate = 0
         send(t, "down")
+        applyFrameRate()
         requestFrame()
     }
     override func touchesMoved(_ t: Set<UITouch>, with e: UIEvent?) {
+        requestedRate = 0
         for touch in t {
             if let coalesced = e?.coalescedTouches(for: touch), coalesced.count > 1 {
                 for sample in coalesced {
@@ -376,17 +388,19 @@ final class SurfaceWindow: HostWindow, UITextInput, UIPointerInteractionDelegate
                 sendOne(touch, sample: touch, "move")
             }
         }
-        // Arm this refresh on the main thread so CADisplayLink.tick queues
-        // Event.frame behind these touches in the same VSync instead of
-        // waiting for Go's async RequestFrame round-trip.
+        applyFrameRate()
         requestFrame()
     }
     override func touchesEnded(_ t: Set<UITouch>, with e: UIEvent?) {
+        requestedRate = 0
         send(t, "up")
+        applyFrameRate()
         requestFrame()
     }
     override func touchesCancelled(_ t: Set<UITouch>, with e: UIEvent?) {
+        requestedRate = 0
         send(t, "cancel")
+        applyFrameRate()
         requestFrame()
     }
 

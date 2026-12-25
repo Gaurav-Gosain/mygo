@@ -693,3 +693,49 @@ func BenchmarkOverscrollStretchText(b *testing.B) {
 		tt.Frame()
 	}
 }
+
+// TestEnterScaleAnimationUsesBucketOnFirstFrame checks that text entering with
+// a scale animation rasterizes at its scale bucket on the very first frame
+// while motion is active, avoiding throwaway exact-scale glyphs, while
+// stationary scaled text still rasterizes at its exact scale on first paint.
+func TestEnterScaleAnimationUsesBucketOnFirstFrame(t *testing.T) {
+	show := NewSignal(false)
+	var box Element
+	enterMove := &Transition{Animation: Animation{Duration: 200 * time.Millisecond, Ease: EaseOut}, Pose: true}
+	tt := newScaleTester(func() {
+		Show(show.Get, func() {
+			box = Box().Style(
+				style.Position(style.Absolute),
+				style.Left(40),
+				style.Top(40),
+				Animate(enterMove),
+				style.Enter(style.Scale(0.93)),
+			).Children(func() {
+				Text("Menu item").Style(style.FontSize(18))
+			})
+		})
+	}, 300, 140, 1)
+	show.Set(true)
+	tt.Frame()
+	k := shownScale(box)
+	q, _ := rasterScaleOf(t, tt.scene(), k)
+	if !unscaled(q) {
+		t.Fatalf("first frame of entering scale %.3f rasterized at %.3f, want bucket 1.0", k, q)
+	}
+	for range 30 {
+		if !step(tt) {
+			break
+		}
+	}
+	if q, screen := rasterScaleOf(t, tt.scene(), 1); q != 1 || !screen {
+		t.Fatalf("at rest rasterized at %.3f (screen %v), want 1.0 on screen pixels", q, screen)
+	}
+	still := newScaleTester(func() {
+		Box().Style(style.Position(style.Absolute), style.Left(40), style.Top(40), style.Pose(fromCorner(0.93))).Children(func() {
+			Text("Menu item").Style(style.FontSize(18))
+		})
+	}, 300, 140, 1)
+	if q, screen := rasterScaleOf(t, still.scene(), 0.93); math.Abs(float64(q-0.93)) > 1e-3 || !screen {
+		t.Fatalf("stationary scale 0.93 rasterized at %.3f (screen %v), want 0.93 on screen pixels", q, screen)
+	}
+}

@@ -177,7 +177,7 @@ func (p *Painter) rasterScale(id nodeID, bits uint32, w *scaleWatch, k, most flo
 	exact = false
 	if w != nil {
 		first := w.note(p.e.paints, k, at)
-		exact = w.last == 0 || w.last == k
+		exact = (w.last == 0 && !p.e.moves()) || w.last == k
 		if !exact && first && !unscaled(k) && scaleBucket(k) != k {
 			// Drawn at its bucket while it changes: at k itself once it
 			// stays.

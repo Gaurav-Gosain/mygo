@@ -315,6 +315,8 @@ type touchPan struct {
 	clicks int
 	x0, y0 float32 // where it went down
 	lx, ly float32 // where it was last
+	// movedAt is when it moved last, whatever its moves do.
+	movedAt time.Time
 	// target is what the finger pans, and axes the way it locked to.
 	target nodeID
 	axes   panAxes
@@ -510,6 +512,7 @@ func (f *fingers) pointer(ev *platform.SurfaceEvent) bool {
 		if !t.down {
 			return false
 		}
+		t.movedAt = f.now()
 		if f.tx.held != handleNone {
 			f.dragHandle(x, y)
 			return true
@@ -1506,6 +1509,12 @@ func (f *fingers) tick(now time.Time) bool {
 		moving = true
 	}
 	if f.t.down && (f.t.edge || f.t.panning || f.tx.held != handleNone) {
+		moving = true
+	}
+	// So does a finger whose moves the app follows itself (OnTouch,
+	// OnPointer), as a terminal's or a sheet's: without this its frames came
+	// at half the display's rate. One that rests asks for none.
+	if f.t.down && !f.t.movedAt.IsZero() && now.Sub(f.t.movedAt) < touchStopped {
 		moving = true
 	}
 	if dt > 0 {

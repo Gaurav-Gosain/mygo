@@ -97,7 +97,7 @@ func (e *engine) mergeQueued() {
 			continue
 		}
 		x.layersQueued = false
-		e.setStyle(q.id, e.mergeLayers(q.id))
+		e.setStyle(q.id, e.mergeLayers(q.id, true))
 	}
 	e.layersDue = e.layersDue[:0]
 }
@@ -141,7 +141,7 @@ func (e *engine) setLayer(id nodeID, k int, v uint32) uint32 {
 		return e.composeStyle(id)
 	}
 	e.putLayer(id, k, v)
-	return e.mergeLayers(id)
+	return e.mergeLayers(id, false)
 }
 
 // putLayer sets layer k of the app's style of id, which has layers, to v
@@ -156,7 +156,7 @@ func (e *engine) putLayer(id nodeID, k int, v uint32) {
 
 // mergeLayers makes the app's style of id, which has layers, of them,
 // and returns the style of id it makes.
-func (e *engine) mergeLayers(id nodeID) uint32 {
+func (e *engine) mergeLayers(id nodeID, updating bool) uint32 {
 	n := e.n(id)
 	t := &e.styles
 	x := e.ext[id]
@@ -188,6 +188,24 @@ func (e *engine) mergeLayers(id nodeID) uint32 {
 		return e.composeStyle(id)
 	case count == 2 && allShared:
 		n.app = t.merged(first, second)
+		return e.composeStyle(id)
+	case allShared || !updating:
+		m := t.take()
+		*m = *t.get(first)
+		seenFirst := false
+		for _, l := range ls {
+			v := uint32(l)
+			if v == 0 {
+				continue
+			}
+			if !seenFirst {
+				seenFirst = true
+				continue
+			}
+			t.merge(m, t.get(v))
+		}
+		n.app = t.internp(m)
+		t.give()
 		return e.composeStyle(id)
 	}
 	// Ping-pong between two hashOwn slots (as single-layer Dynamic does) so

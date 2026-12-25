@@ -40,7 +40,11 @@ type engine struct {
 	// tidyChecked, that a node was retired outside a frame since the
 	// last recycle, which asked whether the window shows.
 	tidyAsked, tidyChecked bool
-	styles                 styleTable
+	styles          styleTable
+	stylesRetired   int
+	stylesLastGrown int
+	stylesQuiet     uint8
+	stylesQuietAt   time.Time
 	// replacing is the group of a Dynamic making its elements anew, in
 	// building, a group aside: the elements it holds besides building
 	// leave once the run went through, which an element made meanwhile
@@ -1072,6 +1076,7 @@ func (e *engine) frame(now time.Time) {
 			e.close()
 			return
 		}
+		e.maybeRestStyles()
 		if !e.closed && e.needsFrame() {
 			if e.outOfSight() {
 				e.held = true

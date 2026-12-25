@@ -208,10 +208,14 @@ func (h *styleHost) BindEval(id, gen uint32, x style.Attr) {
 		// other layers, which alone hold it, one changed in place (own).
 		v := e.boundStyle(el, k)
 		if id := el.node(); id != 0 && e.n(id).styled == appLayers {
-			var changed bool
-			v, changed = t.ownChanged(v, m)
-			if again && !changed {
-				return restyled{}
+			if !again {
+				v = t.internp(m)
+			} else {
+				var changed bool
+				v, changed = t.ownChanged(v, m)
+				if !changed {
+					return restyled{}
+				}
 			}
 		} else if v == 0 || !t.valid(v) || !t.get(v).equal(m) {
 			v = t.fresh(m)

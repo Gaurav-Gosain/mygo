@@ -782,6 +782,9 @@ func (e *engine) recycle() {
 	if len(e.retired) == 0 {
 		return
 	}
+	e.stylesRetired += len(e.retired)
+	e.stylesQuiet = 0
+	releaseStyles := !(inspectorBuilt && e.insp != nil && e.insp.keepsStyles())
 	hasWidest := len(e.widest) > 0
 	hasClips := len(e.clips) > 0
 	hasAltH := len(e.altHeight) > 0
@@ -792,9 +795,21 @@ func (e *engine) recycle() {
 		e.free = f
 	}
 	for _, id := range e.retired {
-		// A new generation, and removed until made again: Elements of the
-		// node it was are no longer valid, though it is free.
 		old := &e.nodes[id]
+		if releaseStyles {
+			e.styles.releaseOwn(old.app)
+			if x := e.ext[id]; x != nil {
+				e.styles.releaseOwn(x.appPing[0])
+				e.styles.releaseOwn(x.appPing[1])
+				if old.styled == appLayers {
+					for _, l := range x.layers {
+						if l&layerBound != 0 {
+							e.styles.releaseOwn(uint32(l))
+						}
+					}
+				}
+			}
+		}
 		isText := old.kind == kindText
 		gen := old.gen + 1
 		*old = node{gen: gen, flags: flagRemoved}

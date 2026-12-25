@@ -5,6 +5,7 @@ import (
 	"reflect"
 	"slices"
 	"sync/atomic"
+	"time"
 	"unsafe"
 
 	sa "github.com/Gaurav-Gosain/mygo/v2/internal/styleattr"
@@ -787,32 +788,38 @@ func (t *styleTable) own(id uint32, s *cstyle) uint32 {
 // An own layer only feeds mergeLayers and is never an element's rstyle, so
 // layout never reads its meta and updateMeta is skipped.
 func (t *styleTable) ownChanged(id uint32, s *cstyle) (uint32, bool) {
-	if id != 0 && t.valid(id) && t.hashed[id&styleSlotMask] == hashOwn {
+	if id != 0 && t.valid(id) {
 		slot := id & styleSlotMask
 		o := &t.list[slot]
-		if mo, ms := sa.Mask(o.p()), sa.Mask(s.p()); *mo == *ms && !sa.HasStates(s.p()) {
-			// The same units, the only bytes either holds (an attribute
-			// writes the units it marks), and no states: those alone
-			// compared and copied, not all of a style.
-			if setUnits(o, s, ms) {
-				if !t.logical && o.logical() {
+		if t.hashed[slot] == hashOwn {
+			if mo, ms := sa.Mask(o.p()), sa.Mask(s.p()); *mo == *ms && !sa.HasStates(s.p()) {
+				if setUnits(o, s, ms) {
+					if !t.logical && o.logical() {
+						t.logical = true
+					}
+					return id, true
+				}
+				return id, false
+			}
+			if !o.equal(s) {
+				if sa.HasStates(s.p()) {
+					t.canonStates(s)
+				}
+				*o = *s
+				if !t.logical && o.anyLogical() {
 					t.logical = true
 				}
 				return id, true
 			}
 			return id, false
 		}
-		if !o.equal(s) {
-			if sa.HasStates(s.p()) {
-				t.canonStates(s)
-			}
-			*o = *s
-			if !t.logical && o.anyLogical() {
-				t.logical = true
-			}
-			return id, true
+		s.canon()
+		if sa.HasStates(s.p()) {
+			t.canonStates(s)
 		}
-		return id, false
+		if o.equal(s) {
+			return id, false
+		}
 	}
 	return t.addOwn(s), true
 }
@@ -831,6 +838,26 @@ func (t *styleTable) addOwn(s *cstyle) uint32 {
 	t.same[slot], t.hashed[slot] = 0, hashOwn
 	t.grown++
 	return slot | uint32(t.gens[slot])<<styleSlotBits
+}
+
+func (t *styleTable) releaseOwn(id uint32) {
+	if id == 0 {
+		return
+	}
+	slot := id & styleSlotMask
+	if slot >= uint32(len(t.list)) || uint32(t.gens[slot]) != id>>styleSlotBits || t.hashed[slot] != hashOwn {
+		return
+	}
+	nextGen := (t.gens[slot] + 1) & styleGenMask
+	if nextGen == 0 {
+		return
+	}
+	t.list[slot] = cstyle{}
+	t.meta[slot] = layMeta{}
+	t.same[slot] = 0
+	t.hashed[slot] = hashYoung
+	t.gens[slot] = nextGen
+	t.free = append(t.free, slot)
 }
 
 // setUnits copies the units of mask m from s to o, and reports whether
@@ -856,6 +883,7 @@ func (e *engine) sweepStyles() {
 			e.insp.keepStyles(t)
 		}
 	})
+	e.stylesLastGrown = 0
 }
 
 // A styleHolder is a node's widget or view that keeps ids of styles its
@@ -931,6 +959,10 @@ func (e *engine) restStyles() {
 	}
 	t := &e.styles
 	e.sweepStyles()
+	e.stylesRetired = 0
+	e.stylesQuiet = 0
+	e.stylesQuietAt = time.Time{}
+	e.stylesLastGrown = t.grown
 	packed, moved := e.compactStyles()
 	if !packed {
 		return
@@ -943,6 +975,45 @@ func (e *engine) restStyles() {
 	end := len(t.list) - len(t.free)
 	t.free = slices.DeleteFunc(t.free, func(slot uint32) bool { return int(slot) >= end })
 	t.cut(end)
+}
+
+const styleQuietWait = 250 * time.Millisecond
+
+func (e *engine) maybeRestStyles() {
+	if e.stylesRetired == 0 {
+		return
+	}
+	t := &e.styles
+	if len(t.list) <= 256 || e.moves() || (e.touch != nil && e.touch.touching()) || e.pressed != 0 || e.gesture != nil {
+		e.stylesQuiet = 0
+		e.stylesQuietAt = time.Time{}
+		e.stylesLastGrown = t.grown
+		return
+	}
+	if t.grown < e.stylesLastGrown || t.grown-e.stylesLastGrown > 4 {
+		e.stylesLastGrown = t.grown
+		e.stylesQuiet = 0
+		e.stylesQuietAt = time.Time{}
+		return
+	}
+	e.stylesLastGrown = t.grown
+	if e.stylesQuiet == 0 {
+		e.stylesQuietAt = e.now
+	}
+	e.stylesQuiet++
+	if e.stylesQuiet < 2 {
+		return
+	}
+	if e.stylesQuiet < 12 && (e.stylesQuietAt.IsZero() || e.now.Sub(e.stylesQuietAt) < styleQuietWait) {
+		return
+	}
+	if e.stylesRetired < 16 && 2*len(t.free) <= len(t.list) {
+		e.stylesRetired = 0
+		e.stylesQuiet = 0
+		e.stylesQuietAt = time.Time{}
+		return
+	}
+	e.restStyles()
 }
 
 // compactStyles moves the styles held in slots above the table's lowest

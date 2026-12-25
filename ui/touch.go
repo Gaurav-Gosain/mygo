@@ -480,7 +480,7 @@ func (f *fingers) pointer(ev *platform.SurfaceEvent) bool {
 			f.hideEditMenu()
 			return true
 		}
-		f.textDown()
+		f.textDown(Point{x, y})
 		f.catchBounces()
 		if f.fl.on {
 			// A finger stops content flinging, and taps nothing.

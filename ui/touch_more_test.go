@@ -504,3 +504,30 @@ func TestTouchScrollInClickableInDraggable(t *testing.T) {
 		t.Errorf("after pause+drag down: draggable %v, scroll %v (was %v)", off.Peek(), scroll.Y(), yBefore)
 	}
 }
+
+// A tap on what keeps the focus, as a button over a text input, shows neither
+// the caret's handle nor the edit menu of the input.
+func TestTouchKeepFocusShowsNoEditMenu(t *testing.T) {
+	tt := NewTester(func() {
+		Column().Style(style.Width(style.Fill), style.Height(style.Fill)).Children(func() {
+			TextInput(NewSignal("hello")).Style(style.Width(200)).AutoFocus()
+			Box().Style(style.Width(100), style.Height(60)).KeepFocus().OnClick(func() {})
+		})
+	}, 300, 300)
+	in, _ := tt.Find("hello")
+	for range 3 {
+		tt.Advance(time.Second)
+		tt.FingerDown(Point{20, in.Y + in.H + 40})
+		tt.FingerUp(Point{20, in.Y + in.H + 40})
+		tt.Advance(16 * time.Millisecond)
+		if menu, _ := tt.EditMenu(); menu != nil {
+			t.Fatalf("a tap beside the input shows its menu: %q", menu)
+		}
+		if f := tt.e.touch.(*fingers); f.tx.id != 0 {
+			t.Fatal("a tap beside the input shows its caret's handle")
+		}
+	}
+	if on, _ := tt.TextInputActive(); !on {
+		t.Error("the input lost the focus")
+	}
+}

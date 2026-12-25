@@ -52,6 +52,9 @@ type touchText struct {
 	tapFocus nodeID
 	tapSel   platform.TextRange
 	tapMenu  bool
+	// tapOn is what the finger landed on.
+	tapOn    nodeID
+	tapOnGen uint32
 }
 
 // touchSurfaceHost is the side of a host whose surface is a touch
@@ -304,9 +307,13 @@ func (f *fingers) hideEditMenu() {
 }
 
 // textDown notes what has the focus as a finger lands, with its
-// selection, and takes the edit menu away, as a finger landing does.
-func (f *fingers) textDown() {
+// selection, and what it lands on, and takes the edit menu away, as a
+// finger landing does.
+func (f *fingers) textDown(p Point) {
 	t := &f.tx
+	if t.tapOn = f.e.hit(p); t.tapOn != 0 {
+		t.tapOnGen = f.e.n(t.tapOn).gen
+	}
 	t.tapFocus, t.tapMenu, t.tapSel = f.e.focused, t.menu, platform.TextRange{}
 	if f.e.focused != 0 && f.e.n(f.e.focused).flags&flagTextInput != 0 {
 		if c := f.textClient(); c != nil {
@@ -319,11 +326,14 @@ func (f *fingers) textDown() {
 // textTapped follows a finger's tap, once the window took it: on a text
 // input, which it placed the caret of, the caret's handle shows, and
 // tapped again on the caret, the menu of what can be done there, unless
-// it showed as the finger landed, as on phones.
+// it showed as the finger landed, as on phones. A tap elsewhere that
+// leaves the focus where it is (KeepFocus) shows neither: the text input
+// may be under what was tapped.
 func (f *fingers) textTapped() {
 	e, t := f.e, &f.tx
 	id := e.focused
-	if id == 0 || e.n(id).flags&flagTextInput == 0 {
+	if id == 0 || e.n(id).flags&flagTextInput == 0 ||
+		!e.alive(t.tapOn, t.tapOnGen) || !e.within(t.tapOn, id) {
 		return
 	}
 	c := f.textClient()

@@ -166,13 +166,11 @@ func Sheet(open *ui.Signal[bool], o SheetOptions, content func()) {
 	}
 	safe := c.SafeArea()
 	ui.Show(shown, func() {
-		// It stays painted for as long as it takes to go down. While the
-		// system asks for less motion it fades instead.
-		stays := style.Exit(style.Opacity(0.99))
-		leaves := &ui.Transition{Opacity: true, Animation: ui.Animation{Duration: fading}, ExitDuration: closing}
+		stays := style.Exit(style.Radius(1))
+		leaves := &ui.Transition{Radius: true, Animation: ui.Animation{Duration: fading}, ExitDuration: closing}
 		if ui.Untrack(c.Preferences).ReduceMotion {
 			stays = style.Of(style.Enter(style.Opacity(0)), style.Exit(style.Opacity(0)))
-			leaves.ExitDuration = fading
+			leaves = &ui.Transition{Opacity: true, Animation: ui.Animation{Duration: fading}, ExitDuration: fading}
 		}
 		stays = style.Of(stays, ui.Animate(leaves))
 		ui.Overlay(func() {

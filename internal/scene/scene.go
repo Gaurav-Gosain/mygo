@@ -406,6 +406,9 @@ type Scene struct {
 	// scenes knows, which a Differ compared with that scene trusts rather
 	// than compare the ops again (Differ.Diff).
 	Frame, KeptFrom uint64
+	// Moving reports whether an animation or touch gesture is actively
+	// changing the scene from frame to frame.
+	Moving bool
 	Kept            []KeptRun
 	keptSpare       []KeptRun // KeepSame's
 }
@@ -502,6 +505,7 @@ func (s *Scene) eachShown(fn func(*Image)) {
 func (s *Scene) Reset(width, height int, color Color) {
 	s.Width, s.Height, s.Clear = width, height, color
 	s.Drawn = image.Point{}
+	s.Moving = false
 	// Ops and effects can keep images and effect resources alive beyond
 	// the end of the shorter list the next frame paints. An op's Image is
 	// its one pointer (TestOpPointers): let go of rather than all of the

@@ -27,7 +27,6 @@ package gpu
 
 import (
 	"fmt"
-	"image"
 	"math"
 	"slices"
 	"strings"
@@ -310,6 +309,8 @@ type Builder struct {
 	OpStart []int32
 	// Culled is how many ops the last Build left out as covered.
 	Culled, OpaqueCores int
+	// MasksBuilt is how many clip masks the last Build rasterized on the CPU.
+	MasksBuilt int
 	// Differ, unless nil, is the Differ the scenes Build is given were
 	// compared with last (scene.Differ.Diff), and remembered once drawn:
 	// Build then takes the instances of the ops it finds the same as the
@@ -346,6 +347,7 @@ type Builder struct {
 	maskShapes   []scene.ClipShape
 	maskSlots    []clipMaskSlot
 	sharedMasks  bool
+	moving       bool
 	maskUsed     int
 	frame        uint64
 	imageTexture func(*scene.Image) uintptr
@@ -458,9 +460,7 @@ type clip struct {
 	masked       bool
 	maskSlot     int
 	maskTexture  uintptr
-	// maskArea are the frame pixels the clip's mask covers, with
-	// maskTexture.
-	maskArea image.Rectangle
+	maskRect     [4]float32
 	// A rectangular axial gradient may use a one-dimensional texture.
 	gradientTexture uintptr
 	gradientArea    [4]float32
@@ -514,6 +514,8 @@ func (b *Builder) Build(s *scene.Scene, image func(*scene.Image) uintptr) *scene
 	b.markEnclosing(s)
 	b.imageTexture = image
 	b.maskUsed = 0
+	b.MasksBuilt = 0
+	b.moving = s.Moving
 	if !b.sharedMasks {
 		b.frame++
 	}

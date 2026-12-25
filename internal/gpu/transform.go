@@ -14,22 +14,22 @@ import (
 // don't use them, up to idleMaskBytes of them, so a transform that comes
 // and goes finds its masks again instead of rasterizing them.
 type clipMaskSlot struct {
-	// shapes are the clips the mask is of, their stops in stops, and area
-	// the frame pixels it covers: the clip's scissor rectangle, or more
-	// for a clip that grows (maskArea).
 	shapes []scene.ClipShape
 	stops  []scene.Stop
 	area   image.Rectangle
+	padded bool
 	image  *scene.Image
-	// frame is the last frame that used the mask, and slot the clip's
-	// place among that frame's masked clips.
-	frame uint64
-	slot  int
+	frame  uint64
+	slot   int
 }
 
 // idleMaskBytes is how much memory the masks no clip of the frame uses
 // keep, the least recently used dropped first.
 const idleMaskBytes = 32 << 20
+
+func scissorRect(sc Scissor) scene.Rect {
+	return scene.Rect{X: float32(sc.Left), Y: float32(sc.Top), W: float32(sc.Right - sc.Left), H: float32(sc.Bottom - sc.Top)}
+}
 
 func (b *Builder) prepare(in *Instance, m scene.Affine, c *clip) bool {
 	b.preparedMask = 0
@@ -47,35 +47,19 @@ func (b *Builder) prepare(in *Instance, m scene.Affine, c *clip) bool {
 		in.Transform1 = [4]float32{m.B, m.D, m.Y, 0}
 		in.Transform2 = [4]float32{m.G, m.H, 0, 0}
 		if m.Behind {
-			in.Transform2[2] = 1 // the divisor's constant term is -1
+			in.Transform2[2] = 1
 		}
 	}
 	in.Clip, in.ClipRadii = rect(c.rect), c.radii
 	if !c.masked {
 		return true
 	}
-	// Stationary clips can often reduce to one rounded rectangle, even
-	// around scaled content or a fractional scrolling viewport. Evaluate
-	// that geometry in the shader instead of rasterizing a window-sized mask.
-	if !c.moved && !c.masks {
+	if !c.masks {
 		if rounded, ok := b.analyticClip(); ok {
 			in.Clip, in.ClipRadii = rect(rounded.rect), rounded.radii
 			return true
 		}
 	}
-	// A hard clip sharing the drawing's coordinates is cheap to evaluate in
-	// the fragment shader. Keep the rounded ancestor's mask stationary even
-	// when a text input or custom clipped drawing moves within it. Drawing
-	// that a translation of the clip's moved shares them too, folded into
-	// the frame's (scene.TranslationFolder): the clip's rectangle moves.
-	// So does drawing that nothing transforms, or that a translation only
-	// moves, in a clip in the frame's coordinates (as a clip only moved
-	// is, scene.MovedClip), whose rectangle moves the other way: as a
-	// pane reaching into the rounded corners of the frame around it
-	// (markEnclosing), which then needs no mask of its own. A clip whose
-	// scale is folded into its rectangle shares the coordinates of drawing
-	// under the transform it was pushed with, as a cell of a card that an
-	// animation scales holds the cell's content (#3340).
 	shared, dx, dy, local := c.shape.Transform == m && m.Set, float32(0), float32(0), c.rect
 	if tx, ty, moved := m.Translation(); !c.shape.Transform.Set && (!m.Set || moved) {
 		dx, dy, shared = -tx, -ty, true
@@ -91,7 +75,7 @@ func (b *Builder) prepare(in *Instance, m scene.Affine, c *clip) bool {
 			}
 			in.Clip = rect(local)
 			in.Clip[0], in.Clip[1] = in.Clip[0]+dx, in.Clip[1]+dy
-			in.ClipRadii = areaRect(parent.maskArea)
+			in.ClipRadii = parent.maskRect
 			in.Transform1[3] = 2
 			return true
 		}
@@ -103,31 +87,31 @@ func (b *Builder) prepare(in *Instance, m scene.Affine, c *clip) bool {
 	if b.preparedMask == 0 {
 		return false
 	}
-	in.Clip = areaRect(c.maskArea)
+	in.Clip = c.maskRect
 	in.ClipRadii = [4]float32{}
 	in.Transform1[3] = 1
 	return true
 }
 
-// analyticClip removes clips that cover every pixel of the scissor, then
-// represents the remaining coverage with one rectangle and its corners.
-// Overlapping antialiased edges still need their multiplied pixel mask.
 func (b *Builder) analyticClip() (clip, bool) {
-	var rounded, hard *clip
+	var rounded *clip
+	var hard clip
+	hasHard := false
 	sc := b.stack[len(b.stack)-1].scissor
-	area := scene.Rect{X: float32(sc.Left), Y: float32(sc.Top), W: float32(sc.Right - sc.Left), H: float32(sc.Bottom - sc.Top)}
+	area := scissorRect(sc)
 	for i := range b.stack {
 		c := &b.stack[i]
-		// Only Metal's shader evaluates continuous corners (SplitCorners):
-		// the other renderers, which never draw them in an app, keep the
-		// mask. On Metal, a pane against the side of a rounded frame, as a
-		// sidebar, cuts the frame's curves in the shader rather than with a
-		// mask of the whole frame (#1511).
+		if c.shape.Transform.Set {
+			if clipOpaqueWithinTransformed(c, area) {
+				continue
+			}
+			return clip{}, false
+		}
 		if continuous(c.radii) && !b.contClips {
 			return clip{}, false
 		}
 		if c.radii == [4]float32{} && integerClip(c.rect) {
-			continue // the batch scissor implements these edges exactly
+			continue
 		}
 		if clipOpaqueWithin(c, area) {
 			continue
@@ -137,23 +121,41 @@ func (b *Builder) analyticClip() (clip, bool) {
 				return clip{}, false
 			}
 			rounded = c
-		} else {
-			if hard != nil {
+		} else if hasHard {
+			var ok bool
+			hard, ok = intersectAnalyticClip(hard, c.rect)
+			if !ok {
 				return clip{}, false
 			}
-			hard = c
+		} else {
+			hard, hasHard = *c, true
 		}
 	}
 	if rounded == nil {
-		if hard != nil {
-			return *hard, true
+		if hasHard {
+			return hard, true
 		}
 		return clip{rect: area}, true
 	}
-	if hard != nil {
+	if hasHard {
 		return intersectAnalyticClip(*rounded, hard.rect)
 	}
 	return *rounded, true
+}
+
+func clipOpaqueWithinTransformed(c *clip, area scene.Rect) bool {
+	if c.shape.Transform.Perspective() {
+		return false
+	}
+	inv, ok := c.shape.Transform.Inverse()
+	if !ok {
+		return false
+	}
+	local := inv.Bounds(area)
+	mx := (float32(math.Abs(float64(inv.A)))+float32(math.Abs(float64(inv.C))))*0.5 + 1
+	my := (float32(math.Abs(float64(inv.B)))+float32(math.Abs(float64(inv.D))))*0.5 + 1
+	local = scene.Rect{X: local.X - mx, Y: local.Y - my, W: local.W + 2*mx, H: local.H + 2*my}
+	return clipOpaqueWithin(c, local)
 }
 
 func integerClip(r scene.Rect) bool {
@@ -288,17 +290,105 @@ func shiftedShapes(cached, cur []scene.ClipShape) (dx, dy int, ok bool) {
 	return int(fdx), int(fdy), true
 }
 
-// naturalMaskArea returns the integer pixel intersection of shapes' own bounds
-// when it fits within a frame's dimensions, so a scrolling card entering the
-// viewport rasterizes its full mask once and reuses it across every frame as
-// it scrolls into and out of view.
-func naturalMaskArea(shapes []scene.ClipShape, fallback image.Rectangle, frame Scissor) image.Rectangle {
+func nearFloat(a, b, eps float32) bool {
+	return math.Abs(float64(a-b)) <= float64(eps)
+}
+
+func scaledMovedShapes(cached, cur []scene.ClipShape) (sx, sy, tx, ty float32, ok bool) {
+	if len(cached) != len(cur) || len(cached) == 0 {
+		return 0, 0, 0, 0, false
+	}
+	a0, b0 := &cached[0], &cur[0]
+	if a0.Masks() || b0.Masks() || a0.Continuous != b0.Continuous || a0.Transform.Set != b0.Transform.Set {
+		return 0, 0, 0, 0, false
+	}
+	if !a0.Transform.Set {
+		if a0.Rect.W <= 0 || a0.Rect.H <= 0 || b0.Rect.W <= 0 || b0.Rect.H <= 0 {
+			return 0, 0, 0, 0, false
+		}
+		sx = b0.Rect.W / a0.Rect.W
+		sy = b0.Rect.H / a0.Rect.H
+		tx = b0.Rect.X - sx*a0.Rect.X
+		ty = b0.Rect.Y - sy*a0.Rect.Y
+	} else {
+		if a0.Transform.Perspective() || b0.Transform.Perspective() || a0.Rect != b0.Rect || a0.Radii != b0.Radii {
+			return 0, 0, 0, 0, false
+		}
+		if math.Abs(float64(a0.Transform.A)) >= math.Abs(float64(a0.Transform.C)) {
+			if a0.Transform.A == 0 {
+				return 0, 0, 0, 0, false
+			}
+			sx = b0.Transform.A / a0.Transform.A
+		} else {
+			sx = b0.Transform.C / a0.Transform.C
+		}
+		if math.Abs(float64(a0.Transform.D)) >= math.Abs(float64(a0.Transform.B)) {
+			if a0.Transform.D == 0 {
+				return 0, 0, 0, 0, false
+			}
+			sy = b0.Transform.D / a0.Transform.D
+		} else {
+			sy = b0.Transform.B / a0.Transform.B
+		}
+		tx = b0.Transform.X - sx*a0.Transform.X
+		ty = b0.Transform.Y - sy*a0.Transform.Y
+	}
+	if sx < 0.25 || sx > 1.5 || sy < 0.25 || sy > 1.5 {
+		return 0, 0, 0, 0, false
+	}
+	const posEps = 1e-2
+	const matEps = 1e-4
+	for i := range cur {
+		a, b := &cached[i], &cur[i]
+		if a.Masks() || b.Masks() || a.Continuous != b.Continuous || a.Transform.Set != b.Transform.Set {
+			return 0, 0, 0, 0, false
+		}
+		if !a.Transform.Set {
+			if !nearFloat(b.Rect.X, sx*a.Rect.X+tx, posEps) ||
+				!nearFloat(b.Rect.Y, sy*a.Rect.Y+ty, posEps) ||
+				!nearFloat(b.Rect.W, sx*a.Rect.W, posEps) ||
+				!nearFloat(b.Rect.H, sy*a.Rect.H, posEps) {
+				return 0, 0, 0, 0, false
+			}
+			if a.Radii != [4]float32{} || b.Radii != [4]float32{} {
+				if math.Abs(float64(sx-sy)) > 1e-3*max(float64(sx), float64(sy)) {
+					return 0, 0, 0, 0, false
+				}
+				for k := range 4 {
+					tol := posEps + 1e-3*float32(math.Abs(float64(b.Radii[k])))
+					if !nearFloat(b.Radii[k], sx*a.Radii[k], tol) {
+						return 0, 0, 0, 0, false
+					}
+				}
+			}
+		} else {
+			if a.Transform.Perspective() || b.Transform.Perspective() || a.Rect != b.Rect || a.Radii != b.Radii {
+				return 0, 0, 0, 0, false
+			}
+			if !nearFloat(b.Transform.A, sx*a.Transform.A, matEps) ||
+				!nearFloat(b.Transform.B, sy*a.Transform.B, matEps) ||
+				!nearFloat(b.Transform.C, sx*a.Transform.C, matEps) ||
+				!nearFloat(b.Transform.D, sy*a.Transform.D, matEps) ||
+				!nearFloat(b.Transform.X, sx*a.Transform.X+tx, posEps) ||
+				!nearFloat(b.Transform.Y, sy*a.Transform.Y+ty, posEps) {
+				return 0, 0, 0, 0, false
+			}
+		}
+	}
+	return sx, sy, tx, ty, true
+}
+
+func naturalMaskArea(shapes []scene.ClipShape, fallback image.Rectangle, frame Scissor, moving bool) (image.Rectangle, bool) {
 	var b scene.Rect
 	have := false
+	hasMask := false
 	for i := range shapes {
 		sh := &shapes[i]
 		if sh.Transform.Perspective() {
-			return fallback
+			return fallback, false
+		}
+		if sh.Masks() {
+			hasMask = true
 		}
 		r := sh.Rect
 		if sh.Transform.Set {
@@ -311,19 +401,23 @@ func naturalMaskArea(shapes []scene.ClipShape, fallback image.Rectangle, frame S
 		}
 	}
 	if !have || b.Empty() {
-		return fallback
+		return fallback, false
+	}
+	pad := 0
+	if moving && !hasMask && fallback.Dx() > 1 && fallback.Dy() > 1 {
+		pad = 2
 	}
 	nat := image.Rect(
-		int(math.Floor(float64(b.X))),
-		int(math.Floor(float64(b.Y))),
-		int(math.Ceil(float64(b.X+b.W))),
-		int(math.Ceil(float64(b.Y+b.H))),
+		int(math.Floor(float64(b.X)))-pad,
+		int(math.Floor(float64(b.Y)))-pad,
+		int(math.Ceil(float64(b.X+b.W)))+pad,
+		int(math.Ceil(float64(b.Y+b.H)))+pad,
 	)
 	fw, fh := int(frame.Right-frame.Left), int(frame.Bottom-frame.Top)
-	if nat.Dx() > 0 && nat.Dy() > 0 && nat.Dx() <= fw && nat.Dy() <= fh && fallback.In(nat) {
-		return nat
+	if nat.Dx() > 0 && nat.Dy() > 0 && nat.Dx() <= fw+2*pad && nat.Dy() <= fh+2*pad && fallback.In(nat) {
+		return nat, pad > 0
 	}
-	return fallback
+	return fallback, false
 }
 
 func (b *Builder) clipTexture(c *clip, shapes []scene.ClipShape) uintptr {
@@ -331,8 +425,6 @@ func (b *Builder) clipTexture(c *clip, shapes []scene.ClipShape) uintptr {
 		return c.maskTexture
 	}
 	area := image.Rect(int(c.scissor.Left), int(c.scissor.Top), int(c.scissor.Right), int(c.scissor.Bottom))
-	// Pure integer rectangle clips are already enforced by the hardware
-	// scissor; omitting them lets masks survive scrolling across the viewport.
 	eff := b.maskShapes[:0]
 	for i := range shapes {
 		if !isScissorClip(&shapes[i]) {
@@ -341,21 +433,13 @@ func (b *Builder) clipTexture(c *clip, shapes []scene.ClipShape) uintptr {
 	}
 	b.maskShapes = eff
 	if len(eff) == 0 {
-		// Not kept in maskShapes, which would then alias the clip stack's
-		// shapes the next call appends over.
 		eff = shapes
 	}
 
-	// The mask of the same clip (exact or shifted by an integer pixel offset),
-	// in this frame or an earlier one; else the one the clip in its place had
-	// last frame, which it most likely is, changed; else a new one.
 	found, reuse := -1, -1
 	shift := image.Point{}
 	for i := range b.maskSlots {
 		m := &b.maskSlots[i]
-		// A mask of more of the frame than the clip's scissor rectangle
-		// holds the same coverage there, shifted by (dx, dy) when the clip
-		// stack translated without changing shape.
 		if dx, dy, ok := shiftedShapes(m.shapes, eff); ok {
 			pt := image.Pt(dx, dy)
 			if area.Sub(pt).In(m.area) {
@@ -373,22 +457,47 @@ func (b *Builder) clipTexture(c *clip, shapes []scene.ClipShape) uintptr {
 			}
 		}
 	}
-	if found < 0 {
-		found = reuse
-		if found < 0 {
-			found = len(b.maskSlots)
-			b.maskSlots = append(b.maskSlots, clipMaskSlot{})
-		}
+	if found >= 0 {
 		m := &b.maskSlots[found]
-		target := naturalMaskArea(eff, area, b.stack[0].scissor)
-		m.area = maskArea(target, m.image, b.stack[0].scissor)
-		m.image = raster.ClipMask(m.image, eff, m.area)
-		m.keep(eff)
-		shift = image.Point{}
+		m.frame, m.slot = b.frame, c.maskSlot
+		c.maskRect = areaRect(m.area.Add(shift))
+		c.maskTexture = b.imageTexture(m.image)
+		return c.maskTexture
+	}
+	if b.moving {
+		for i := range b.maskSlots {
+			m := &b.maskSlots[i]
+			sx, sy, tx, ty, ok := scaledMovedShapes(m.shapes, eff)
+			if !ok {
+				continue
+			}
+			rx := sx*float32(m.area.Min.X) + tx
+			ry := sy*float32(m.area.Min.Y) + ty
+			rw := sx * float32(m.area.Dx())
+			rh := sy * float32(m.area.Dy())
+			if !m.padded && (float32(area.Min.X) < rx || float32(area.Min.Y) < ry || float32(area.Max.X) > rx+rw || float32(area.Max.Y) > ry+rh) {
+				continue
+			}
+			m.frame, m.slot = b.frame, c.maskSlot
+			c.maskRect = [4]float32{rx, ry, rw, rh}
+			c.maskTexture = b.imageTexture(m.image)
+			return c.maskTexture
+		}
+	}
+	found = reuse
+	if found < 0 {
+		found = len(b.maskSlots)
+		b.maskSlots = append(b.maskSlots, clipMaskSlot{})
 	}
 	m := &b.maskSlots[found]
+	target, padded := naturalMaskArea(eff, area, b.stack[0].scissor, b.moving)
+	m.area = maskArea(target, m.image, b.stack[0].scissor)
+	m.padded = padded && target.In(m.area)
+	m.image = raster.ClipMask(m.image, eff, m.area)
+	b.MasksBuilt++
+	m.keep(eff)
 	m.frame, m.slot = b.frame, c.maskSlot
-	c.maskArea = m.area.Add(shift)
+	c.maskRect = areaRect(m.area)
 	c.maskTexture = b.imageTexture(m.image)
 	return c.maskTexture
 }

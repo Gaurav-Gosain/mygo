@@ -70,7 +70,7 @@ func (b *Builder) linearClipTexture(c *clip) {
 	if c.gradientTexture == 0 {
 		return
 	}
-	c.gradientArea = areaRect(strip.maskArea)
+	c.gradientArea = strip.maskRect
 	if vertical {
 		c.gradientArea[0], c.gradientArea[2] = pixels.X, pixels.W
 	} else {

@@ -749,6 +749,7 @@ type toucher interface {
 	settle(id nodeID)
 	// holds reports whether a finger holds container id, panning it.
 	holds(id nodeID) bool
+	touching() bool
 	// surface reads what the window's surface tells of a touch screen:
 	// its insets. lowMemory lets go of what the next frames make again.
 	surface(s platform.Surface)
@@ -1185,6 +1186,17 @@ func (e *engine) frame(now time.Time) {
 	e.paint()
 	if e.closing {
 		return
+	}
+	if e.prev != nil {
+		moving := e.moves() || (e.touch != nil && e.touch.touching())
+		e.prev.Moving = moving
+		if moving {
+			e.prev.EachCanvas(func(c *scene.Image) {
+				if c != nil && c.Scene != nil {
+					c.Scene.Moving = true
+				}
+			})
+		}
 	}
 	e.fstats.lap(phasePaint)
 	if e.needsFrame() {

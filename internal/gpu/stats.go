@@ -14,7 +14,7 @@ func (b *Builder) Summary() string {
 			opaque++
 		}
 	}
-	return fmt.Sprintf("%d instances in %d batches (%d opaque; by class general %d, plain %d, fill %d, shadow %d, glyph %d, subpixel %d, image %d), %d ops culled, %d opaque cores",
+	return fmt.Sprintf("%d instances in %d batches (%d opaque; by class general %d, plain %d, fill %d, shadow %d, glyph %d, subpixel %d, image %d), %d ops culled, %d opaque cores, %d clip masks",
 		len(b.Instances), len(b.Batches), opaque, classes[ClassGeneral], classes[ClassPlain], classes[ClassFill], classes[ClassShadow], classes[ClassGlyph],
-		classes[ClassSubpixel], classes[ClassImage], b.Culled, b.OpaqueCores)
+		classes[ClassSubpixel], classes[ClassImage], b.Culled, b.OpaqueCores, b.MasksBuilt)
 }

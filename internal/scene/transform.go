@@ -140,7 +140,7 @@ func MovedClip(r Rect, m Affine) (Rect, Affine) {
 // that the transform maps it to (Affine.Bounds).
 func MovedClipOp(op *Op) Op {
 	o := *op
-	if m := o.Transform; scalesAlongAxes(m) && (m.A == m.D || o.Radii == [4]float32{}) &&
+	if m := o.Transform; scalesAlongAxes(m) && (uniformScale(m.A, m.D) || o.Radii == [4]float32{}) &&
 		o.Paint == PaintSolid && o.Image == nil {
 		o.Rect = m.Bounds(o.Rect)
 		for i := range o.Radii {
@@ -157,6 +157,13 @@ func MovedClipOp(op *Op) Op {
 	o.Rect, o.Transform = r, Affine{}
 	o.moveGradient(dx, dy)
 	return o
+}
+
+func uniformScale(a, d float32) bool {
+	if a == d {
+		return true
+	}
+	return math.Abs(float64(a-d)) <= 1e-5*max(float64(a), float64(d))
 }
 
 // scalesAlongAxes reports whether m scales by a positive factor along

@@ -379,6 +379,8 @@ func newFingers(e *engine) toucher {
 	return f
 }
 
+func (f *fingers) touching() bool { return f.t.down }
+
 func (f *fingers) setBackSwiper(s backSwiper) bool {
 	if f.back != nil {
 		return false

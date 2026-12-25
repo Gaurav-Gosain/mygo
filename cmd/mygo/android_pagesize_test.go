@@ -234,15 +234,15 @@ func TestAPKPageSizeProblems(t *testing.T) {
 	}
 }
 
-// Go for Android links for 16 KB pages, after the user's own CGO_LDFLAGS,
-// which it keeps.
+// Go for Android packs the relocations, before the user's own CGO_LDFLAGS,
+// which it keeps, and links for 16 KB pages, after them.
 func TestAndroidCgoLDFlags(t *testing.T) {
 	for user, want := range map[string]string{
-		"":                               "-Wl,-z,max-page-size=16384",
-		"  ":                             "-Wl,-z,max-page-size=16384",
-		"-L/opt/lib -lfoo":               "-L/opt/lib -lfoo -Wl,-z,max-page-size=16384",
-		"-Wl,-z,max-page-size=4096":      "-Wl,-z,max-page-size=4096 -Wl,-z,max-page-size=16384",
-		"-Wl,-z,max-page-size=65536 -lm": "-Wl,-z,max-page-size=65536 -lm -Wl,-z,max-page-size=16384",
+		"":                               "-Wl,--pack-dyn-relocs=android -Wl,-z,max-page-size=16384",
+		"  ":                             "-Wl,--pack-dyn-relocs=android -Wl,-z,max-page-size=16384",
+		"-L/opt/lib -lfoo":               "-Wl,--pack-dyn-relocs=android -L/opt/lib -lfoo -Wl,-z,max-page-size=16384",
+		"-Wl,-z,max-page-size=4096":      "-Wl,--pack-dyn-relocs=android -Wl,-z,max-page-size=4096 -Wl,-z,max-page-size=16384",
+		"-Wl,-z,max-page-size=65536 -lm": "-Wl,--pack-dyn-relocs=android -Wl,-z,max-page-size=65536 -lm -Wl,-z,max-page-size=16384",
 	} {
 		if got := androidCgoLDFlags(user); got != want {
 			t.Errorf("androidCgoLDFlags(%q) = %q, want %q", user, got, want)

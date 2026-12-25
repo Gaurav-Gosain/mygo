@@ -469,6 +469,8 @@ type styleTable struct {
 	// grown counts the styles made since the last sweep, which sweeps
 	// once it passes next.
 	grown, next int
+	// sweeps counts the sweeps (stylePing.follow).
+	sweeps uint32
 	// resolved maps a style id, states and a direction (resolveKey) to the id of the
 	// style with its states' styles merged over it, its logical sides
 	// made physical.
@@ -913,6 +915,16 @@ func (t *styleTable) keep(id *uint32) {
 // them, and compaction moves them (compactStyles).
 func (e *engine) eachStyleID() {
 	t := &e.styles
+	if d, ok := e.gesture.(*dragger); ok {
+		// The looks of the copies its sources drag (DragLook), which no
+		// element holds.
+		for _, s := range d.sources {
+			t.keep(&s.look)
+		}
+		if d.active != nil {
+			t.keep(&d.active.look)
+		}
+	}
 	for i := range e.nodes {
 		n := &e.nodes[i]
 		t.keep(&n.base)
@@ -922,6 +934,13 @@ func (e *engine) eachStyleID() {
 		x := e.ext[i]
 		if x == nil {
 			continue
+		}
+		for k, id := range x.appPing {
+			// The slot the element does not hold is swept: its id would
+			// name another's style once its generation comes round.
+			if id != n.app {
+				x.appPing[k] = 0
+			}
 		}
 		if n.styled == appLayers {
 			for k, l := range x.layers {
@@ -984,7 +1003,7 @@ func (e *engine) maybeRestStyles() {
 		return
 	}
 	t := &e.styles
-	if len(t.list) <= 256 || e.moves() || (e.touch != nil && e.touch.touching()) || e.pressed != 0 || e.gesture != nil {
+	if len(t.list) <= 256 || e.moves() || (e.touch != nil && e.touch.touching()) || e.pressed != 0 || (e.gesture != nil && e.gesture.dragging()) {
 		e.stylesQuiet = 0
 		e.stylesQuietAt = time.Time{}
 		e.stylesLastGrown = t.grown
@@ -1101,6 +1120,7 @@ func (t *styleTable) due() bool { return t.grown > t.next }
 func (t *styleTable) sweep(held func(t *styleTable)) {
 	live := slices.Grow(t.sweepLive[:0], len(t.list))[:len(t.list)]
 	t.sweepLive = live
+	t.sweeps++
 	clear(live)
 	live[0] = true // the empty style's
 	held(t)

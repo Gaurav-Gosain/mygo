@@ -245,19 +245,42 @@ func (h *styleHost) BindWhen(id, gen uint32, x style.Attr) {
 	}, restyleTo)
 }
 
+// stylePing is the two slots of a Dynamic's own the binding makes its
+// styles in by turns (dynamicID), as of the table's sweep sweeps.
+type stylePing struct {
+	ids    [2]uint32
+	sweeps uint32
+}
+
+// follow forgets the ids of the slots the table swept, or moved
+// (compactStyles), since the last: all but prev, which the element holds.
+// Their slots are another's, or will be, under the same id once their
+// generation comes round.
+func (p *stylePing) follow(t *styleTable, prev uint32) {
+	if p.sweeps == t.sweeps && (p.ids[0] == prev || p.ids[1] == prev) {
+		return
+	}
+	for i, id := range p.ids {
+		if id != prev {
+			p.ids[i] = 0
+		}
+	}
+	p.sweeps = t.sweeps
+}
+
 // BindDynamic binds x, a Dynamic: one binding giving attributes anew.
 func (h *styleHost) BindDynamic(id, gen uint32, x style.Attr) {
 	el := Element{(*Context)(h), nodeID(id), gen}
 	k := el.c.e.addLayer(el.id, true)
 	src, _, fn := sa.Words(x)
 	again := false
-	var ping [2]uint32
+	var ping stylePing
 	reactive.Bind(func() restyled {
 		e := el.c.e
 		x := sa.Read[style.Attr](sa.Src(src), fn)
 		id := el.node()
 		own := id != 0 && e.n(id).styled == appLayers
-		var pp *[2]uint32
+		var pp *stylePing
 		if !own && !(inspectorBuilt && e.insp != nil) {
 			pp = &ping
 		}
@@ -365,7 +388,7 @@ func (t *styleTable) decodeAll(m *cstyle, x style.Attr) {
 // A bundle made as the function ran is in a style of its own, prev, the
 // one before, kept if the same: among other layers (own), changed in
 // place (styleTable.own).
-func (t *styleTable) dynamicID(x style.Attr, prev uint32, own bool, ping *[2]uint32) uint32 {
+func (t *styleTable) dynamicID(x style.Attr, prev uint32, own bool, ping *stylePing) uint32 {
 	op := sa.OpOf(&x)
 	if op == nil {
 		return 0
@@ -403,15 +426,11 @@ func (t *styleTable) dynamicID(x style.Attr, prev uint32, own bool, ping *[2]uin
 			// while keeping prev intact for restyle's styleDiff.
 			pi := 0
 			if ping != nil {
-				if ping[0] != prev && ping[1] != prev {
-					// The element holds neither: they are another's, or
-					// will be, as after a compaction (compactStyles).
-					*ping = [2]uint32{}
-				}
-				if ping[0] == prev {
+				ping.follow(t, prev)
+				if ping.ids[0] == prev {
 					pi = 1
 				}
-				if oldID := ping[pi]; oldID != 0 && t.valid(oldID) && t.hashed[oldID&styleSlotMask] == hashOwn {
+				if oldID := ping.ids[pi]; oldID != 0 && t.valid(oldID) && t.hashed[oldID&styleSlotMask] == hashOwn {
 					slot := oldID & styleSlotMask
 					if nextGen := (t.gens[slot] + 1) & styleGenMask; nextGen != 0 {
 						m := &t.list[slot]
@@ -429,7 +448,7 @@ func (t *styleTable) dynamicID(x style.Attr, prev uint32, own bool, ping *[2]uin
 						t.updateMeta(slot)
 						t.gens[slot] = nextGen
 						id := slot | uint32(nextGen)<<styleSlotBits
-						ping[pi] = id
+						ping.ids[pi] = id
 						return id
 					}
 				}
@@ -447,7 +466,7 @@ func (t *styleTable) dynamicID(x style.Attr, prev uint32, own bool, ping *[2]uin
 			id := t.commit(slot, 0)
 			if ping != nil {
 				t.hashed[slot] = hashOwn
-				ping[pi] = id
+				ping.ids[pi] = id
 			}
 			return id
 		}

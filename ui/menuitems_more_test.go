@@ -36,7 +36,8 @@ func shownText(t *testing.T, tt *Tester, s string) Rect {
 }
 
 // ink is the color of the pixel of text s that contrasts most with the
-// menu's panel beside it: the color the text is drawn in.
+// menu's panel beside it: the color the text is drawn in. It looks at the
+// middle half of the line, where no letter of the lines beside it reaches.
 func ink(t *testing.T, tt *Tester, s string) style.Color {
 	t.Helper()
 	r := shownText(t, tt, s)
@@ -45,7 +46,7 @@ func ink(t *testing.T, tt *Tester, s string) style.Color {
 	p := img.RGBAAt(int((r.X-3)*sc), int((r.Y+r.H/2)*sc))
 	bg := style.RGB(p.R, p.G, p.B)
 	best, ratio := bg, 1.0
-	for y := int(r.Y * sc); y <= int((r.Y+r.H)*sc); y++ {
+	for y := int((r.Y + r.H/4) * sc); y <= int((r.Y+r.H*3/4)*sc); y++ {
 		for x := int(r.X * sc); x <= int((r.X+r.W)*sc); x++ {
 			p := img.RGBAAt(x, y)
 			c := style.RGB(p.R, p.G, p.B)

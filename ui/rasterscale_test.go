@@ -4,8 +4,12 @@ import (
 	"fmt"
 	"image"
 	"math"
+	"sync"
 	"testing"
 	"time"
+
+	"golang.org/x/image/font/gofont/gobold"
+	"golang.org/x/image/font/gofont/goregular"
 
 	"github.com/Gaurav-Gosain/mygo/v2/internal/scene"
 	"github.com/Gaurav-Gosain/mygo/v2/style"
@@ -15,18 +19,31 @@ import (
 // as the cards of #1840: a title, a line of body text and a rule. place
 // places and poses it.
 func scaleCard(s float32, place func() style.Attr) Element {
+	registerScaleFont()
 	black := style.RGB(0, 0, 0)
 	base := style.Of(style.Width(320*s), style.Height(120*s), style.Background(style.RGB(255, 255, 255)),
 		style.BorderWidth(1*s), style.BorderColor(black), style.Radius(16*s))
 	return Box().Style(style.Dynamic(func() style.Attr { return style.Of(base, place()) })).Children(func() {
 		Text("Scaled text 0123").Style(style.Position(style.Absolute), style.Left(15*s), style.Top(11*s),
-			style.FontSize(20*s), style.FontWeight(style.Bold), style.TextColor(black))
+			style.Font(scaleFont), style.FontSize(20*s), style.FontWeight(style.Bold), style.TextColor(black))
 		Text("The quick brown fox jumps").Style(style.Position(style.Absolute), style.Left(15*s), style.Top(43*s),
-			style.FontSize(14*s), style.TextColor(black))
+			style.Font(scaleFont), style.FontSize(14*s), style.TextColor(black))
 		Box().Style(style.Position(style.Absolute), style.Left(15*s), style.Top(83*s),
 			style.Width(290*s), style.Height(1*s), style.Background(black))
 	})
 }
+
+// scaleFont is the font of these tests. How sharp a text is, and how its height
+// follows its size, depends on the font: the system's differs per machine.
+const scaleFont = "MyGo Scale Test"
+
+var registerScaleFont = sync.OnceFunc(func() {
+	for _, data := range [][]byte{goregular.TTF, gobold.TTF} {
+		if err := RegisterFont(data, scaleFont); err != nil {
+			panic(err)
+		}
+	}
+})
 
 // posedAt places a card absolutely at (x, y), posed by pose.
 func posedAt(x, y float32, pose style.Transform) func() style.Attr {
@@ -478,12 +495,14 @@ func TestScaledTextGrowsWithScale(t *testing.T) {
 }
 
 func testScaledTextGrowsWithScale(t *testing.T, frame func(*Tester) *image.RGBA) {
+	registerScaleFont()
+	// A bar: hinting moves the top of a letter to a whole pixel.
 	scale := float32(1.02)
 	var canvas Element
 	tt := newScaleTester(func() {
 		canvas = Box().Style(style.Position(style.Absolute), style.Width(200), style.Height(200), style.Background(style.RGB(255, 255, 255))).
 			Draw(func(p *Painter, r Rect) {
-				l := p.ShapeText("l", style.FontSize(48), 0)
+				l := p.ShapeText("|", style.Of(style.Font(scaleFont), style.FontSize(48)), 0)
 				p.Transform(Scaling(scale, scale).Around(100, 100), func() {
 					p.Text(l, 90, 70, style.RGB(0, 0, 0))
 				})

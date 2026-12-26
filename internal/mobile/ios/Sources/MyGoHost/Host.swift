@@ -16,6 +16,8 @@ final class Host: NSObject, HostCalls, UNUserNotificationCenterDelegate, UIDocum
     var windows: [Int: HostWindow] = [:]
     /// The windows on screen, the one in front last.
     var pickers: [UIDocumentPickerViewController: Int] = [:]
+    /// The folders of the copies being exported, to remove once they are.
+    var exports: [UIDocumentPickerViewController: String] = [:]
 
     /// The view controller to present over: the root, or what it presents.
     var presenter: UIViewController {
@@ -308,12 +310,19 @@ final class Host: NSObject, HostCalls, UNUserNotificationCenterDelegate, UIDocum
     }
 
     func documentPicker(_ p: UIDocumentPickerViewController, didPickDocumentsAt urls: [URL]) {
+        removeExport(p)
         guard let req = pickers.removeValue(forKey: p) else { return }
         for u in urls where !u.isFileURL || u.hasDirectoryPath { _ = u.startAccessingSecurityScopedResource() }
         Go.send(Event.filesResult(req: req, paths: urls.map { $0.path }, error: ""))
     }
 
+    private func removeExport(_ p: UIDocumentPickerViewController) {
+        guard let dir = exports.removeValue(forKey: p) else { return }
+        try? FileManager.default.removeItem(atPath: dir)
+    }
+
     func documentPickerWasCancelled(_ p: UIDocumentPickerViewController) {
+        removeExport(p)
         guard let req = pickers.removeValue(forKey: p) else { return }
         Go.send(Event.filesResult(req: req, paths: [], error: ""))
     }
@@ -686,12 +695,14 @@ final class Host: NSObject, HostCalls, UNUserNotificationCenterDelegate, UIDocum
             try FileManager.default.createDirectory(atPath: dir, withIntermediateDirectories: true)
             try FileManager.default.copyItem(at: URL(fileURLWithPath: c.path), to: named)
         } catch {
+            try? FileManager.default.removeItem(atPath: dir)
             Go.send(Event.filesResult(req: c.req, paths: [], error: error.localizedDescription))
             return
         }
         let p = UIDocumentPickerViewController(forExporting: [named], asCopy: true)
         p.delegate = self
         pickers[p] = c.req
+        exports[p] = dir
         present(p)
     }
 

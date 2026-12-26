@@ -32,6 +32,33 @@ func TestScrollIntoViewNearestContainer(t *testing.T) {
 	}
 }
 
+// A page that slides in moves a row of tabs and its tabs alike: a tab
+// comes into view as it does in a page at rest.
+func TestScrollIntoViewInAPosedPage(t *testing.T) {
+	for _, away := range []float32{0, 180, -180} {
+		at := NewScrollState()
+		var tab Element
+		tt := NewTester(func() {
+			Box().Style(style.Width(style.Fill), style.Height(style.Fill), style.Pose(style.Transform{X: away})).Children(func() {
+				Row().Style(style.Width(style.Fill), style.Overflow(style.ScrollX)).TrackScroll(at).Children(func() {
+					for i := range 8 {
+						b := Box().Style(style.Width(100), style.Height(40), style.NoShrink(true))
+						if i == 3 {
+							b.Ref(&tab)
+						}
+					}
+				})
+			})
+		}, 200, 200)
+		tt.Frame()
+		tab.ScrollIntoView(ScrollIntoViewOptions{NearestContainer: true})
+		tt.Frame()
+		if at.X() != 200 {
+			t.Errorf("in a page %v away the row is at %v; want 200", away, at.X())
+		}
+	}
+}
+
 // The scope stays at the innermost container though it has nothing to
 // scroll: the containers around it don't move.
 func TestScrollIntoViewNearestContainerFits(t *testing.T) {

@@ -80,12 +80,21 @@ func (el Element) ScrollIntoView(o ScrollIntoViewOptions) {
 		e.wake()
 		return
 	}
-	r := e.shownBox(id)
+	// r is where the element shows in the container in turn: the poses
+	// under the container move it, and its own and those around it, as of
+	// a page that slides in, move both alike.
+	r, flies := e.poseBy(id, e.absRect(id)), e.n(id).lifted
+	outOf := func(p nodeID) nodeID {
+		if !flies {
+			r, flies = e.poseBy(p, r), e.n(p).lifted
+		}
+		return e.n(p).parent
+	}
 	var a []Animation
 	if o.Animation != nil {
 		a = append(a, *o.Animation)
 	}
-	for p := e.n(id).parent; p != 0; p = e.n(p).parent {
+	for p := e.n(id).parent; p != 0; p = outOf(p) {
 		x := e.ext[p]
 		if x == nil {
 			continue
@@ -199,16 +208,22 @@ func (e *engine) shownBox(id nodeID) Rect { return e.posedRect(id, e.absRect(id)
 // box bounding it. A caret or a range of a posed text shows there.
 func (e *engine) posedRect(id nodeID, r Rect) Rect {
 	for a := id; a != 0; a = e.n(a).parent {
-		if e.n(a).flags&(flagPosed|flagMoving) == 0 || e.n(a).kind == kindGroup {
-			continue
-		}
-		if m, ok := e.matrixOf(a, e.absRect(a)); ok {
-			b := m.Bounds(rectScene(r))
-			r = Rect{b.X, b.Y, b.W, b.H}
-		}
+		r = e.poseBy(a, r)
 		if e.n(a).lifted {
 			break // flying, out of the poses around it
 		}
+	}
+	return r
+}
+
+// poseBy returns r where the pose of a alone shows it.
+func (e *engine) poseBy(a nodeID, r Rect) Rect {
+	if e.n(a).flags&(flagPosed|flagMoving) == 0 || e.n(a).kind == kindGroup {
+		return r
+	}
+	if m, ok := e.matrixOf(a, e.absRect(a)); ok {
+		b := m.Bounds(rectScene(r))
+		r = Rect{b.X, b.Y, b.W, b.H}
 	}
 	return r
 }

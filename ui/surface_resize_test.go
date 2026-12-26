@@ -103,6 +103,51 @@ func TestResizeDuringBuildUsesCurrentSurface(t *testing.T) {
 	}
 }
 
+// invalidatedGPU is a recordingGPU that draws nothing for a scene it has drawn,
+// as Metal's does, until Invalidate.
+type invalidatedGPU struct {
+	recordingGPU
+	last  *scene.Scene
+	drawn int
+}
+
+func (g *invalidatedGPU) Render(s *scene.Scene) error {
+	if s != g.last {
+		g.drawn++
+	}
+	g.last = s
+	return g.recordingGPU.Render(s)
+}
+func (g *invalidatedGPU) Invalidate() { g.last = nil }
+
+// TestStaleSurfaceDrawsAgain: a surface that may have lost the last frame gets
+// it once more, whole, though nothing changed, and only once.
+func TestStaleSurfaceDrawsAgain(t *testing.T) {
+	h, s, _ := resizeHost(t, func() { Text("still") })
+	g := &invalidatedGPU{}
+	newGPU = func(platform.SurfaceNative) (gpuRenderer, error) { return g, nil }
+	frame := func() { h.event(platform.SurfaceEvent{Kind: platform.SurfaceFrame}) }
+	for range 3 {
+		frame()
+	}
+	was := g.drawn
+	frame()
+	if was == 0 || g.drawn != was {
+		t.Fatalf("an idle frame drew: %d, then %d", was, g.drawn)
+	}
+	s.asked = 0
+	h.event(platform.SurfaceEvent{Kind: platform.SurfaceStale})
+	if s.asked == 0 {
+		t.Fatal("no frame asked for")
+	}
+	for range 3 {
+		frame()
+	}
+	if g.drawn != was+1 {
+		t.Errorf("drew %d times after the surface went stale, want 1", g.drawn-was)
+	}
+}
+
 // TestSurfaceResizeDuringFrameSchedulesRelayout: native layout resizing
 // the surface during the frame drawing asks for another frame, which lays
 // out at the new size and asks for none after it.

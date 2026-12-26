@@ -701,6 +701,35 @@ func TestRequestFrameDeferredInBackground(t *testing.T) {
 	wait.Until(t, "the deferred frame to be asked for", func() bool { return h.called(wire.CallRequestFrame) })
 }
 
+// An app that comes back draws one whole frame, also when nothing changed and
+// nothing was held back: the screen may have lost the last one.
+func TestReturnDrawsAWholeFrame(t *testing.T) {
+	b, h := startBackend(t)
+	_, wh := surfaceWindow(t, b, h)
+	bg := func(on bool) {
+		h.onUI(func() {
+			deliver(encodeEvent(func(wr *wire.Writer) {
+				wr.Uvarint(wire.EventBackground)
+				wr.Bool(on)
+			}), true)
+		})
+		settle(h)
+	}
+	onMain(b, func() { b.windows[1].s.pending = false })
+	bg(true)
+	h.mu.Lock()
+	h.calls = nil
+	h.mu.Unlock()
+	if n := wh.kinds(platform.SurfaceStale); n != 0 {
+		t.Fatalf("%d stale events before the return", n)
+	}
+	bg(false)
+	wait.Until(t, "a frame to be asked for", func() bool { return h.called(wire.CallRequestFrame) })
+	if n := wh.kinds(platform.SurfaceStale); n != 1 {
+		t.Fatalf("%d stale events after one return", n)
+	}
+}
+
 // A pen (an Apple Pencil, a stylus) presses, moves and lifts as a pointer
 // of its own, with its pressure, as on the desktop; a mouse stays a mouse.
 func TestPenIsAPen(t *testing.T) {

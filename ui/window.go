@@ -79,8 +79,9 @@ type gpuRenderer interface {
 	Release()
 }
 
-// invalidator is a GPU renderer that draws only what changed into a target
-// a resize makes anew: Invalidate has the next frame draw whole.
+// invalidator is a GPU renderer that draws only what changed: Invalidate has
+// the next frame draw whole, as into a target a resize makes anew, or for a
+// screen that may have lost the last one (SurfaceStale).
 type invalidator interface{ Invalidate() }
 
 // deferringRenderer is a GPU renderer whose frame may draw nothing while
@@ -642,6 +643,15 @@ func (h *windowHost) event(ev platform.SurfaceEvent) bool {
 		}
 		h.size()
 		e.wake()
+		return false
+	case platform.SurfaceStale:
+		if r, ok := h.gpu.(invalidator); ok {
+			r.Invalidate()
+		}
+		if h.last != nil {
+			h.unshown = true
+			h.requestFrame()
+		}
 		return false
 	case platform.SurfaceFrame:
 		// At the display's time for the frame, where the host gives one;

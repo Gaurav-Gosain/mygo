@@ -190,12 +190,15 @@ func (s *surface) draw(paced bool, at float64) {
 	}
 }
 
-// foreground draws the frame the background held back.
+// foreground draws a whole frame as the app comes back, also when nothing
+// changed. While the app is out of sight the system owns what its layers hold,
+// and says nowhere that it still shows the last frame: should it not, an idle
+// app would stay black until something changed. No such loss was seen, and one
+// frame costs little.
 func (s *surface) foreground() {
-	if s.deferred {
-		s.deferred = false
-		s.RequestFrame()
-	}
+	s.deferred = false
+	s.send(platform.SurfaceEvent{Kind: platform.SurfaceStale})
+	s.RequestFrame()
 }
 
 // SetFrameRate has the host's display link tick fps times a second while

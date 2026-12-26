@@ -696,6 +696,10 @@ const (
 	// SurfaceLowMemory reports that the system is short of memory: the
 	// content lets go of what it can make again.
 	SurfaceLowMemory
+	// SurfaceStale reports that the screen may no longer have the last
+	// frame, as after an app of a phone was out of sight: the content draws
+	// all of it again, also when nothing changed.
+	SurfaceStale
 	// SurfaceBackGesture reports the system's gesture of going back as it
 	// goes, Android's predictive back: Text is "started", "progress" with
 	// how far in Scale, from 0 to 1, or "cancelled"; going back comes as the

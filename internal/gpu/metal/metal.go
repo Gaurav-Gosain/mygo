@@ -2173,6 +2173,10 @@ func (r *Renderer) forgetFrames() {
 	r.diff.Invalidate()
 }
 
+// Invalidate has the next frame draw whole, also when it is the same as the
+// last one.
+func (r *Renderer) Invalidate() { r.forgetFrames() }
+
 // fit sizes the layer and its drawables for frames of w×h pixels at
 // scale, and as its view, and reports whether they changed.
 func (r *Renderer) fit(w, h int, scale float64) (changed bool) {

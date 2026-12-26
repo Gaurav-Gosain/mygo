@@ -1,6 +1,7 @@
 package ui
 
 import (
+	"fmt"
 	"testing"
 	"time"
 
@@ -601,5 +602,54 @@ func TestMenuLeavesTheKeyboard(t *testing.T) {
 	typing("the keys chose an item")
 	if chosen != "Open" || open() {
 		t.Fatalf("the keys chose %q, open %v", chosen, open())
+	}
+}
+
+// TestMenuOverTheKeyboard: a menu and its submenu end over what covers the
+// bottom of the window, also as it comes while they show, and scroll there.
+func TestMenuOverTheKeyboard(t *testing.T) {
+	tt := NewTester(func() {
+		Box().Style(style.Width(120), style.Height(40), style.MarginTop(30)).Label("Area").PopoverMenuButton(func(m *Menu) {
+			for i := range 11 {
+				m.Item(fmt.Sprintf("Item %d", i+1))
+			}
+			m.Submenu("More", func(m *Menu) {
+				for i := range 5 {
+					m.Item(fmt.Sprintf("Deep %d", i+1))
+				}
+			})
+		})
+	}, 500, 500)
+	const keyboard = 260
+	inside := func(when, first string) {
+		t.Helper()
+		row, ok := tt.AccessByRole(RoleMenuItem, first)
+		if !ok {
+			t.Fatalf("%s: no %s: %q", when, first, tt.Texts())
+		}
+		var menu Rect
+		for _, n := range tt.AccessAll() {
+			if b := n.Bounds; n.Role == RoleMenu && b.X <= row.Bounds.X && b.X+b.W >= row.Bounds.X+row.Bounds.W {
+				menu = b
+			}
+		}
+		if menu.H < 60 || menu.Y < 20 || menu.Y+menu.H > 500-keyboard {
+			t.Errorf("%s: the menu is at %v, and the keyboard starts at %d", when, menu, 500-keyboard)
+		}
+	}
+	tt.SetInsets(20, 0, keyboard, 0)
+	tt.Click("Area")
+	inside("opened over the keyboard", "Item 1")
+	tt.Key(0, KeyEscape)
+	tt.SetInsets(20, 0, 0, 0)
+	tt.Click("Area")
+	tt.SetInsets(20, 0, keyboard, 0)
+	inside("the keyboard came", "Item 1")
+	tt.Key(0, KeyEnd)
+	tt.Key(0, KeyRight)
+	tt.Frame()
+	inside("the submenu", "Deep 1")
+	if last, ok := tt.AccessByRole(RoleMenuItem, "More"); !ok || last.Bounds.Y+last.Bounds.H > 500-keyboard {
+		t.Errorf("the last item is not in sight: %v", last.Bounds)
 	}
 }

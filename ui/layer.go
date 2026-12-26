@@ -420,7 +420,7 @@ func (e *engine) layoutLayer(l *layer) {
 	// Right to left, a layer below or above what opens it starts at its
 	// right, as a context menu opens to the left of the pointer.
 	rtl := e.rtlAt(l.anchor)
-	along := func(start, size, length, room float32, mirror bool) float32 {
+	along := func(start, size, length, low, room float32, mirror bool) float32 {
 		var v float32
 		align := l.place.Align
 		if mirror {
@@ -440,12 +440,15 @@ func (e *engine) layoutLayer(l *layer) {
 		default:
 			v = start
 		}
-		return max(min(v, room-margin-length), margin)
+		return max(min(v, room-margin-length), low+margin)
 	}
+	// The panel stays out from under what covers the window's edges, the
+	// keyboard of a phone above all, or its last rows cannot be reached.
+	top, bottom := float32(e.insets.Top), e.height-float32(e.insets.Bottom)
 	switch side {
 	case SideBottom, SideTop:
-		below := e.height - margin - (a.Y + a.H + gap)
-		above := a.Y - gap - margin
+		below := bottom - margin - (a.Y + a.H + gap)
+		above := a.Y - gap - margin - top
 		if side == SideBottom && h > below && above > below {
 			side = SideTop
 		} else if side == SideTop && h > above && below > above {
@@ -460,7 +463,7 @@ func (e *engine) layoutLayer(l *layer) {
 		if side == SideTop {
 			y = a.Y - gap - h
 		}
-		x = along(a.X, a.W, w, e.layerWidth(l), rtl)
+		x = along(a.X, a.W, w, 0, e.layerWidth(l), rtl)
 		if l.anchor == 0 && a.W == 0 {
 			// At a point, as a context menu: after it, or before it
 			// right to left, and on the other side where the window has
@@ -484,8 +487,8 @@ func (e *engine) layoutLayer(l *layer) {
 		} else if side == SideLeft && w > left && right > left {
 			side = SideRight
 		}
-		y = along(a.Y, a.H, h, e.height, false)
-		h = min(h, max(e.height-2*margin, 0))
+		h = min(h, max(bottom-top-2*margin, 0))
+		y = along(a.Y, a.H, h, top, bottom, false)
 		x = a.X + a.W + gap
 		if side == SideLeft {
 			x = a.X - gap - w

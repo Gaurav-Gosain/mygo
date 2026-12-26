@@ -942,6 +942,10 @@ func (dm *drawnMenu) show(keys bool) {
 	}
 	dm.l.dismiss = dm.close
 	dm.aimed = -1
+	leaves := !keys && dm.leavesFocus()
+	if leaves {
+		dm.l.flags |= layerKeepFocus
+	}
 	c.pushLayer(&dm.l, func(panel Element) {
 		dm.panel = panel
 		dm.build()
@@ -951,10 +955,48 @@ func (dm *drawnMenu) show(keys bool) {
 		dm.setHi(dm.step(-1, 1), true)
 	case dm.hi.Peek() >= 0:
 		dm.setHi(dm.hi.Peek(), true)
-	case dm.parent == nil:
+	case dm.parent == nil && !leaves:
 		// A submenu the pointer opened leaves the keys to its parent.
 		c.e.setFocus(dm.panel.id, false)
 	}
+}
+
+// leavesFocus reports whether the menu leaves the focus where it is: a
+// finger opened it while a text input has the focus, and taking it would
+// hide the screen's keyboard and move what is under the menu, only to
+// bring both back as it closes. A submenu does as its parent.
+func (dm *drawnMenu) leavesFocus() bool {
+	if dm.parent != nil {
+		return dm.parent.l.flags&layerKeepFocus != 0
+	}
+	e := dm.c.e
+	return e.byFinger && e.focused != 0 && e.n(e.focused).flags&flagTextInput != 0
+}
+
+// takeKey has the menu showing take k from the text input it left the
+// focus with (leavesFocus), and reports whether it did: Escape closes it,
+// and the arrows that go through the items take the focus to it first.
+func (e *engine) takeKey(k KeyEvent) bool {
+	t, _ := e.menuOpen.(*menuTrigger)
+	if t == nil || t.dm == nil || t.dm.l.flags&layerKeepFocus == 0 || k.Mods != 0 {
+		return false
+	}
+	dm := t.dm
+	for dm.sub != nil {
+		dm = dm.sub
+	}
+	if e.focused == 0 || e.within(e.focused, dm.l.root) {
+		return false
+	}
+	switch k.Key {
+	case KeyDown, KeyUp:
+		e.setFocus(dm.panel.id, false)
+		return dm.key(k)
+	case KeyEscape:
+		dm.close()
+		return true
+	}
+	return false
 }
 
 // build makes the menu's panel and rows.
@@ -1442,6 +1484,9 @@ func (dm *drawnMenu) setHi(i int, keys bool) {
 		return
 	}
 	e := dm.c.e
+	if !keys && dm.l.flags&layerKeepFocus != 0 && !e.within(e.focused, dm.l.root) {
+		return // the text input keeps it (leavesFocus)
+	}
 	// The keys show the focus, as its tip shows for them; the highlight
 	// is its ring.
 	e.setFocus(dm.rows[i], keys)

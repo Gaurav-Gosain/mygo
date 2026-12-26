@@ -1405,7 +1405,7 @@ func (e *engine) key(k KeyEvent) bool {
 	if k.Key == KeyEscape && e.gesture != nil && e.gesture.escape() {
 		return true
 	}
-	if e.spatial != nil && e.spatial.key(k, true) {
+	if e.takeKey(k) || e.spatial != nil && e.spatial.key(k, true) {
 		return true
 	}
 	took := false

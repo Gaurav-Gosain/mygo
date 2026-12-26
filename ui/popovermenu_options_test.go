@@ -531,3 +531,75 @@ func TestMenuUnderAFinger(t *testing.T) {
 		t.Errorf("the highlight is %d %d %d, not the menu's own", r>>8, g>>8, b>>8)
 	}
 }
+
+// TestMenuLeavesTheKeyboard: a menu that a finger opens from a button that
+// keeps the focus leaves it with the text input, so the screen's keyboard
+// stays, also as an item is chosen. The arrows still reach the menu, and
+// Escape closes it.
+func TestMenuLeavesTheKeyboard(t *testing.T) {
+	text := NewSignal("")
+	chosen := ""
+	tt := NewTester(func() {
+		Box().Style(style.Direction(style.Vertical)).Children(func() {
+			TextInput(text).Label("Note")
+			Box().Style(style.Width(200), style.Height(40)).Label("Area").KeepFocus().PopoverMenuButton(func(m *Menu) {
+				m.Item("Open").OnClick(func() { chosen = "Open" })
+				m.Submenu("More", func(m *Menu) {
+					m.Item("Deep").OnClick(func() { chosen = "Deep" })
+				})
+			})
+		})
+	}, 400, 400)
+	tap := func(role AccessRole, name string) {
+		t.Helper()
+		n, ok := tt.AccessByRole(role, name)
+		if !ok {
+			t.Fatalf("no %s: %q", name, tt.Texts())
+		}
+		p := Point{X: n.Bounds.X + n.Bounds.W/2, Y: n.Bounds.Y + n.Bounds.H/2}
+		tt.FingerDown(p)
+		tt.FingerUp(p)
+	}
+	typing := func(when string) {
+		t.Helper()
+		if on, _ := tt.TextInputActive(); !on {
+			t.Fatalf("the keyboard goes as %s", when)
+		}
+	}
+	open := func() bool { _, ok := tt.AccessByRole(RoleMenuItem, "Open"); return ok }
+	tap(RoleTextField, "Note")
+	typing("the input takes the focus")
+
+	tap(RoleMenuButton, "Area")
+	typing("the menu opens")
+	tap(RoleMenuItem, "Open")
+	typing("an item is chosen")
+	if chosen != "Open" || open() {
+		t.Fatalf("chose %q, open %v", chosen, open())
+	}
+
+	tap(RoleMenuButton, "Area")
+	tap(RoleMenuItem, "More")
+	typing("a submenu opens")
+	tap(RoleMenuItem, "Deep")
+	typing("an item of the submenu is chosen")
+	if chosen != "Deep" || open() {
+		t.Fatalf("chose %q, open %v", chosen, open())
+	}
+
+	tap(RoleMenuButton, "Area")
+	tt.Key(0, KeyEscape)
+	typing("Escape closes the menu")
+	if open() {
+		t.Fatal("Escape does not close the menu")
+	}
+
+	chosen = ""
+	tap(RoleMenuButton, "Area")
+	tt.Key(0, KeyDown)
+	tt.Key(0, KeyEnter)
+	typing("the keys chose an item")
+	if chosen != "Open" || open() {
+		t.Fatalf("the keys chose %q, open %v", chosen, open())
+	}
+}

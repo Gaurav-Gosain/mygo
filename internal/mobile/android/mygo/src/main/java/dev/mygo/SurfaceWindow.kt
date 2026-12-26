@@ -1261,7 +1261,7 @@ class Node(
 }
 
 /** The inputType of EditorInfo for an input's traits. */
-internal fun inputType(c: SetTextInputCall): Int {
+internal fun inputType(c: SetTextInputCall, maker: String = android.os.Build.MANUFACTURER ?: ""): Int {
     var t = when (c.keyboard) {
         "number" -> InputType.TYPE_CLASS_NUMBER
         "decimal" -> InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_FLAG_DECIMAL or InputType.TYPE_NUMBER_FLAG_SIGNED
@@ -1294,7 +1294,10 @@ internal fun inputType(c: SetTextInputCall): Int {
         else -> if (plain) InputType.TYPE_TEXT_FLAG_AUTO_CORRECT else 0
     }
     // Some keyboards, such as Samsung's, correct and capitalize in spite of the
-    // flags. They leave the text of a visible password as it is typed.
-    if (plain && c.capitalize == "none" && c.autocorrect == "off") t = t or InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD
+    // flags. They leave the text of a visible password as it is typed. OPPO's
+    // systems put a keyboard of their own over a password, which the person did
+    // not choose and which makes the screen black in pictures.
+    val ownKeyboard = maker.lowercase() in setOf("oppo", "oneplus", "realme")
+    if (plain && c.capitalize == "none" && c.autocorrect == "off" && !ownKeyboard) t = t or InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD
     return t
 }

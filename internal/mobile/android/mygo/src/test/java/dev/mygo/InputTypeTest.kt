@@ -5,8 +5,8 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 
 class InputTypeTest {
-    private fun of(keyboard: String = "", capitalize: String = "", autocorrect: String = "") =
-        inputType(SetTextInputCall(multiline = true, keyboard = keyboard, capitalize = capitalize, autocorrect = autocorrect))
+    private fun of(keyboard: String = "", capitalize: String = "", autocorrect: String = "", maker: String = "samsung") =
+        inputType(SetTextInputCall(multiline = true, keyboard = keyboard, capitalize = capitalize, autocorrect = autocorrect), maker)
 
     private val lines = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_MULTI_LINE
 
@@ -15,6 +15,13 @@ class InputTypeTest {
     @Test fun nothingChangesTheText() {
         val t = of(capitalize = "none", autocorrect = "off")
         assertEquals(lines or InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS or InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD, t)
+    }
+
+    // OPPO's systems open their own keyboard for a password.
+    @Test fun aSystemWithItsOwnPasswordKeyboardGetsPlainText() {
+        for (maker in listOf("OPPO", "OnePlus", "realme")) {
+            assertEquals(lines or InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS, of(capitalize = "none", autocorrect = "off", maker = maker))
+        }
     }
 
     @Test fun writingKeepsItsHelp() {
